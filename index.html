@@ -1444,7 +1444,7 @@ const BANK=[
   {display:'2π',      dec:'6.28318530717958647692528676',cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"2π is irrational — rational × irrational = irrational.",n:"2π = 6.28318... Multiplying π by 2 stays irrational."},pun:{y:"Tau (τ = 2π). Irrational either way.",n:"Rational × irrational = irrational. Always."}},
   {display:'π/2',     dec:'1.57079632679489661923132169',cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"π/2 is still irrational.",n:"π/2 = 1.5707... Can't write as p/q."},pun:{y:"Half of irrational is still irrational.",n:"Dividing irrational by rational stays irrational."}},
   {display:'π/4',     dec:'0.78539816339744830961566084',cat:'irr-dec',answer:'irr-dec',tier:3,fb:{y:"π/4 is irrational.",n:"π/4 = 0.78539... Still irrational."},pun:{y:"A quarter of π. Still infinite, still irrational.",n:"π/4 is irrational — rational multiple of irrational."}},
-  {display:'0.101001…',dec:'0.101001000100001000010000010000001',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The pattern grows — no fixed repeating block. Irrational.",n:"Each group adds an extra zero — no repeating block."},pun:{y:"Looks patterned. Isn't repeating. Sneaky irrational.",n:"A pattern ≠ a repeating block."}},
+  {display:'0.101001…',dec:'0.1010010001000010000010000001',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The pattern grows — no fixed repeating block. Irrational.",n:"Each group adds an extra zero — no repeating block."},pun:{y:"Looks patterned. Isn't repeating. Sneaky irrational.",n:"A pattern ≠ a repeating block."}},
   {display:'0.313113…',dec:'0.31311311131111311113111131111131',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The 1-runs keep growing — no repeating block. Irrational.",n:"The 1s multiply each time — never settles."},pun:{y:"More 1s each time. Never the same block twice.",n:"Growing runs → no period → irrational."}},
   {display:'0.1221221…',dec:'0.12212211222112221222212222122222',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:3,fb:{y:"The groups grow — no repeating block. Irrational.",n:"1s and 2s in groups that keep growing — irrational."},pun:{y:"Orderly chaos. Irrational beauty.",n:"No finite repeating block → irrational."}},
 ];
@@ -2226,8 +2226,10 @@ function keepTraining(){
   nextNumber();
 }
 
-buildGarland();colorIrrationalTitle();renderSplashLb();resetLbRotate();
+buildGarland();colorIrrationalTitle();
+if(new URLSearchParams(location.search).get('rd2')!=='1'){renderSplashLb();resetLbRotate();} // with ?rd2=1, js/scores.js runs the board
 </script>
+<script src="js/scores.js?v=RD2a"></script>
 <script src="js/dragon.js?v=RD1b"></script>
 </body>
 </html>
