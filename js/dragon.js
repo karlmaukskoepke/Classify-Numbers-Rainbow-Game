@@ -1,10 +1,10 @@
 /* RD1 Dragon Round: a Flappy round between streak levels.
-   Only active with ?flappy=1 in the URL. Without the flag this file does nothing.
+   On by default (live 12/20/26). ?flappy=0 turns it off (the old game, no round).
    Test helpers (flag on only): &streak=9 (start Normal at streak 9), &dragon=now (open a round when Play is pressed). */
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-if(P.get('flappy')!=='1')return;
+if(P.get('flappy')==='0')return;
 if(typeof triggerLevelUp!=='function'||typeof BANK==='undefined'||typeof MODES==='undefined')return;
 
 // ── CONSTANTS (old Number Dragon values, per 60 Hz frame, at 768 px screen height) ──
