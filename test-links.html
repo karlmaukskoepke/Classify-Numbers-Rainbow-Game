@@ -21,7 +21,7 @@ li{margin:4px 0;}
 
 <div class="card">
   <h2>RD1 Dragon Round (LIVE for students since 12/20; ?flappy=0 turns it off)</h2>
-  <div class="tag">FLAG DEFAULT OFF</div>
+  <div class="tag">LIVE</div>
   <p class="dim">Students on the normal link get the Dragon Round. Add <code>?flappy=0</code> to see the old game without it.</p>
   <ul>
     <li><a href="./?flappy=1&amp;streak=9">./?flappy=1&amp;streak=9</a>: press Play, answer one number right, and the Dragon Round opens (Normal to MEGA).</li>
@@ -47,6 +47,10 @@ li{margin:4px 0;}
   <p class="dim">Students on the normal link see today's game. Everything below needs <code>?rd2=1</code>. Until the Apps Script URL is pasted into <code>js/scores.js</code> (line 1), scores save on this computer only.</p>
   <ul>
     <li><a href="./?rd2=1">./?rd2=1</a>: new high-score board (splash tabs ALL · P1 · P2 · P4 · P9, game-over card with Math period buttons).</li>
+    <li><a href="./?rd2=1&amp;streak=9">./?rd2=1&amp;streak=9</a>: press Play, answer one right, and the Normal to MEGA round opens (same as today, plus the bigger "Now find:" label).</li>
+    <li><a href="./?rd2=1&amp;dragon=crazy">./?rd2=1&amp;dragon=crazy</a>: press Play and the CRAZY round opens (look-alikes, speed ×1.1).</li>
+    <li><a href="./?rd2=1&amp;dragon=ultra">./?rd2=1&amp;dragon=ultra</a>: the ULTRA round (x² and √x zones, speed ×1.2).</li>
+    <li><a href="./?rd2=1&amp;dragon=insane">./?rd2=1&amp;dragon=insane</a>: the INSANE round (zones + drifting portals, speed ×1.3).</li>
   </ul>
   <p><b>Click and see: high scores</b></p>
   <ul>
@@ -57,6 +61,20 @@ li{margin:4px 0;}
     <li>Rude initials: "Try different initials", boxes clear, type again.</li>
     <li>Save shows "Saving…", then the board (top 8 of ALL) with your row highlighted, or "Your best: 214 (P4)" under it if you are not in the top 8.</li>
     <li>Nothing scrolls at 1366x768 or 1920x1080.</li>
+  </ul>
+  <p><b>Click and see: harder Dragon Rounds</b></p>
+  <ul>
+    <li>The intro card has one gold "New:" line: CRAZY "New: look-alikes. 3.14 is not π!", ULTRA "New: zones change your number. Decide what you carry.", INSANE "New: moving portals." (MEGA has none.)</li>
+    <li>CRAZY: about half the gates pair π, √2, √3 or √5 with a stand-in (3.14, 22/7, 3.1416, 1.414, 1.732, 2.236). Take the stand-in when IRRATIONAL is asked and the line says e.g. "3.14 is rational: it stops. π never does."</li>
+    <li>CRAZY: eat 3.14 and the tail is short (3 beads); eat 22/7 and it is a long repeating 142857 stripe with "…".</li>
+    <li>ULTRA: 3 of the 8 gates (never the first) have a glowing band before them labelled x² or √x. It lights up when you pass the gate before it.</li>
+    <li>Fly through the band: the egg changes to e.g. "(√7)²" or "√9", the tail stays the same, the sky goes dark, and the top says WHAT ARE YOU CARRYING? with the expression under it.</li>
+    <li>That gate's portals say RATIONAL and IRRATIONAL. After you go through (right or wrong), the tail changes to the true value: (√7)² snaps down to one bead "7", √5 grows a long tail, (π)² stays long, √(1/4) becomes 0.5. A line says e.g. "(√7)² = 7, rational".</li>
+    <li>Wrong zone gate with a heart left: you lose the heart but keep flying, so you still see the tail change.</li>
+    <li>INSANE: as ULTRA, and the portals slowly drift up and down together (small ▲ / ▼ arrows show which way), never into the top or floor.</li>
+    <li>Each level is a little faster: MEGA ×1.0, CRAZY ×1.1, ULTRA ×1.2, INSANE ×1.3. The time between gates stays the same.</li>
+    <li>"Now find:" above the target word is bigger and white with a dark shadow.</li>
+    <li>Without <code>?rd2=1</code>: every round is the plain RD1 round, as live today.</li>
   </ul>
 </div>
 </body>

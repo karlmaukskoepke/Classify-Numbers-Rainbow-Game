@@ -1,11 +1,14 @@
 /* RD1 Dragon Round: a Flappy round between streak levels.
    On by default (live 12/20/26). ?flappy=0 turns it off (the old game, no round).
-   Test helpers (flag on only): &streak=9 (start Normal at streak 9), &dragon=now (open a round when Play is pressed). */
+   Test helpers (flag on only): &streak=9 (start Normal at streak 9), &dragon=now (open a round when Play is pressed).
+   RD2 (?rd2=1 only, default off): harder rounds by the level being earned (CRAZY look-alikes, ULTRA x²/√x zones,
+   INSANE zones + drifting portals), a small speed step per level; &dragon=crazy|ultra|insane opens that round. */
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
 if(P.get('flappy')==='0')return;
 if(typeof triggerLevelUp!=='function'||typeof BANK==='undefined'||typeof MODES==='undefined')return;
+var RD2=P.get('rd2')==='1';
 
 // ── CONSTANTS (old Number Dragon values, per 60 Hz frame, at 768 px screen height) ──
 var GATES_TOTAL=8,HEARTS=2;
@@ -20,11 +23,73 @@ var RAINBOW=DC.slice(1);   // digit colors 1-9 for the rainbow theme
 
 // ── STATE ──
 var S=1,W=0,H=0,R=DR_R0,GATE_THICK=GATE_THICK0,EDGE=EDGE_BUFFER0,CELL=CELL0;
-var root,cv,cx,elWord,elNowFind,elMsg,elGate,elHearts,elIntro,elCount,elEnd,elEndTitle,elEndSub,elTop;
+var root,cv,cx,elWord,elNowFind,elMsg,elGate,elHearts,elIntro,elCount,elEnd,elEndTitle,elEndSub,elTop,elCarry=null,elNew=null;
 var D={open:false,state:'off',next:null,tier:1,used:null,gates:[],particles:[],stars:[],tailSegs:[],tailCells:[],
   cur:null,dr:{x:0,y:0,vy:0},hearts:HEARTS,passed:0,spawned:0,target:'rational',switchIn:2,
   theme:0,themeGoal:0,invinc:0,explodeT:0,finishT:0,msgT:0,lastT:0,tf:0,
-  autopilot:'off',timeScale:1,freeze:false,log:[]};
+  autopilot:'off',timeScale:1,freeze:false,log:[],
+  cfg:null,plan:null,carry:null,reveal:null,neutral:0};
+
+// ── RD2: round content by the level being earned ──
+var PLAIN={kind:'plain',speed:1,drift:false,news:''};
+var ROUNDS={
+  mega:  {kind:'plain', speed:1.0,drift:false,news:''},
+  crazy: {kind:'look',  speed:1.1,drift:false,news:'New: look-alikes. 3.14 is not π!'},
+  ultra: {kind:'zones', speed:1.2,drift:false,news:'New: zones change your number. Decide what you carry.'},
+  insane:{kind:'zones', speed:1.3,drift:true, news:'New: moving portals.'}
+};
+var ZONE_LEAD_S=1.5,DRIFT_FRAC=0.10,DRIFT_PERIOD_F=180; // zone ~1.5 s before its gate; drift ±10% H, 3 s period
+function B(disp){for(var i=0;i<BANK.length;i++)if(BANK[i].display===disp)return BANK[i];return null;}
+function N(display,dec,answer,repeat){var o={display:display,dec:dec,answer:answer,tier:1,dragonOnly:true};if(repeat)o.repeat=repeat;return o;}
+// Look-alike stand-ins: RATIONAL (they end, or are a fraction). Dragon-only, not in the main BANK.
+var LOOK=[
+  {irr:'π', rat:N('3.14','3.14','frac-term'),why:'stops'},
+  {irr:'π', rat:N('22/7','3.142857','frac-rep','142857'),why:'repeats'},
+  {irr:'√2',rat:N('1.414','1.414','frac-term'),why:'stops'},
+  {irr:'√3',rat:N('1.732','1.732','frac-term'),why:'stops'},
+  {irr:'√5',rat:N('2.236','2.236','frac-term'),why:'stops'},
+  {irr:'π', rat:N('3.1416','3.1416','frac-term'),why:'stops'}
+];
+// Zone inputs. op 'sq' = x², 'rt' = √x; res = the simplified value. Grouped by the result we want (R/I) and the input's type.
+function zi(inp,op,res){return{inp:inp,op:op,res:res,expr:op==='sq'?'('+inp.display+')²':(/^[0-9]+$/.test(inp.display)?'√'+inp.display:'√('+inp.display+')')};}
+var SQRT_DEC={'10':'3.16227766016837933199889354'};
+function sqrtNum(n){var b=B('√'+n);return b||N('√'+n,SQRT_DEC[n],'irr-sqrt');}
+function whole(n){return N(String(n),String(n),'whole');}
+var ZIN={
+  R_rat:[zi(whole(4),'rt',whole(2)),zi(whole(9),'rt',whole(3)),zi(whole(16),'rt',whole(4)),zi(whole(25),'rt',whole(5)),
+         zi(whole(36),'rt',whole(6)),zi(whole(49),'rt',whole(7)),
+         zi(N('1/4','0.25','frac-term'),'rt',N('0.5','0.5','frac-term')),
+         zi(N('4/9','0.4444444444','frac-rep','4'),'rt',N('2/3','0.6666666666','frac-rep','6')),
+         zi(N('3/4','0.75','frac-term'),'sq',N('9/16','0.5625','frac-term')),
+         zi(N('1/2','0.5','frac-term'),'sq',N('1/4','0.25','frac-term')),
+         zi(N('0.5','0.5','frac-term'),'sq',N('0.25','0.25','frac-term')),
+         zi(N('1.5','1.5','frac-term'),'sq',N('2.25','2.25','frac-term')),
+         zi(N('2/3','0.6666666666','frac-rep','6'),'sq',N('4/9','0.4444444444','frac-rep','4')),
+         zi(N('1/3','0.3333333333','frac-rep','3'),'sq',N('1/9','0.1111111111','frac-rep','1'))],
+  R_irr:[2,3,5,6,7,11].map(function(n){return zi(sqrtNum(n),'sq',whole(n));}),
+  I_rat:[2,3,5,6,7,10,11].map(function(n){return zi(whole(n),'rt',sqrtNum(n));}),
+  I_irr:[zi(B('π')||N('π','3.14159265358979323846264338','irr-dec'),'sq',N('π²','9.869604401089358618834490999','irr-dec')),
+         zi(B('2π')||N('2π','6.28318530717958647692528676','irr-dec'),'sq',N('4π²','39.47841760435743447533796399','irr-dec')),
+         zi(B('π/2')||N('π/2','1.57079632679489661923132169','irr-dec'),'sq',N('π²/4','2.467401100272339654708622749','irr-dec'))]
+};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function makePlan(cfg){
+  var plan={look:{},zoneAt:{}};
+  if(cfg.kind==='look'){shuffle([1,2,3,4,5,6,7,8]).slice(0,4).forEach(function(i){plan.look[i]=true;});}
+  if(cfg.kind==='zones'){
+    // 3 of the 8 gates, never the first, never two in a row (the gate before a zone is a normal gate)
+    var picks;do{picks=shuffle([2,3,4,5,6,7,8]).slice(0,3).sort(function(a,b){return a-b;});}
+    while(picks[1]-picks[0]<2||picks[2]-picks[1]<2);
+    var want=shuffle(['R','I',Math.random()<0.5?'R':'I']);
+    picks.forEach(function(g,i){plan.zoneAt[g]=want[i];});
+  }
+  return plan;
+}
+function portalParent(p){return p.word||parentOf(p.num);}
+function pickZin(list){
+  var avail=list.filter(function(z){return !D.used.has(z.inp.display);});if(!avail.length)avail=list;
+  var z=avail[Math.floor(Math.random()*avail.length)];D.used.add(z.inp.display);return z;
+}
 
 // ── HELPERS ──
 function parentOf(num){return ZONE_PARENT[num.answer];}
@@ -101,21 +166,49 @@ function resize(){
   D.dr.x=W*0.3;
   D.stars=[];for(var i=0;i<200;i++)D.stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.2,a:Math.random()*0.5+0.1,tw:Math.random()*Math.PI*2});
 }
-function spacing(){return Math.max(SPACING0,SPACING0*S);}
-function speed(){return SPEED0*S;}
+function spdMult(){return D.cfg?D.cfg.speed:1;}
+function spacing(){return Math.max(SPACING0,SPACING0*S)*spdMult();} // same seconds between gates at every speed
+function speed(){return SPEED0*S*spdMult();}
 
 // ── GATES: two portals in non-adjacent zones, energy walls elsewhere ──
 function spawnGate(x){
   var avail=[1,2,3,4],p1,p2;
   do{p1=avail[Math.floor(Math.random()*4)];p2=avail[Math.floor(Math.random()*4)];}while(p1===p2||Math.abs(p1-p2)===1);
-  var pair=pickPair(),ratTop=Math.random()<0.5;
+  var ratTop=Math.random()<0.5;
   var zoneH=(H-EDGE*2)/ZONE_N;
   var portalH=Math.max(100*S*0.8,Math.min(200,zoneH*1.1));
   var zs=[p1,p2].sort(function(a,b){return a-b;});
-  var nums=ratTop?[pair.rat,pair.irr]:[pair.irr,pair.rat];
-  var portals=zs.map(function(z,i){var cy=EDGE+z*zoneH+zoneH/2;return{cy:cy,y1:cy-portalH/2,y2:cy+portalH/2,num:nums[i]};});
   D.spawned++;
-  D.gates.push({x:x,portals:portals,scored:false,flash:0,fc:'',alpha:1,dying:false,idx:D.spawned});
+  var idx=D.spawned,plan=D.plan||{look:{},zoneAt:{}},g={x:x,scored:false,flash:0,fc:'',alpha:1,dying:false,idx:idx,kind:'num'};
+  var items; // [{num}|{word}] for [rational side, irrational side]
+  if(plan.zoneAt[idx]){
+    g.kind='words';items=[{word:'rational'},{word:'irrational'}];
+    g.zone={dx:-ZONE_LEAD_S*60*speed(),w:70*S,op:null,zin:null,state:'hidden',alpha:0};
+  } else if(plan.zoneAt[idx+1]){
+    g.kind='prezone';var want=plan.zoneAt[idx+1];
+    var zr=pickZin(ZIN[want+'_rat']),zir=pickZin(ZIN[want+'_irr']);
+    items=[{num:zr.inp,zin:zr},{num:zir.inp,zin:zir}];
+  } else if(plan.look[idx]){
+    var la=LOOK.filter(function(l){return !D.used.has(l.rat.display);});if(!la.length)la=LOOK;
+    var lk=la[Math.floor(Math.random()*la.length)];D.used.add(lk.rat.display);
+    var irrN=B(lk.irr);g.kind='look';items=[{num:lk.rat,look:lk},{num:irrN,look:lk}];
+  } else {
+    var pair=pickPair();items=[{num:pair.rat},{num:pair.irr}];
+  }
+  var ordered=ratTop?items:[items[1],items[0]];
+  g.portals=zs.map(function(z,i){var cy=EDGE+z*zoneH+zoneH/2,o={cy:cy,y1:cy-portalH/2,y2:cy+portalH/2,cy0:cy};for(var k in ordered[i])o[k]=ordered[i][k];return o;});
+  if(D.cfg&&D.cfg.drift){ // move both portals together, ±10% H, never into the top/floor buffer
+    var top=Math.min(g.portals[0].y1,g.portals[1].y1),bot=Math.max(g.portals[0].y2,g.portals[1].y2);
+    var minOff=EDGE-top,maxOff=(H-EDGE)-bot,amp=Math.max(0,Math.min(DRIFT_FRAC*H,(maxOff-minOff)/2));
+    g.drift={amp:amp,c:Math.min(Math.max(0,minOff+amp),maxOff-amp),ph:Math.random()*Math.PI*2,half:portalH/2,off:0};
+    applyDrift(g);
+  }
+  D.gates.push(g);
+}
+function driftOff(g,tf){return g.drift.c+g.drift.amp*Math.sin(2*Math.PI*tf/DRIFT_PERIOD_F+g.drift.ph);}
+function applyDrift(g){
+  var off=driftOff(g,D.tf);g.drift.off=off;
+  g.portals.forEach(function(p){p.cy=p.cy0+off;p.y1=p.cy-g.drift.half;p.y2=p.cy+g.drift.half;});
 }
 
 // ── PARTICLES ──
@@ -138,6 +231,12 @@ function sparkle(x,y){
 // ── HUD / TEXT ──
 function renderWord(){
   elWord.innerHTML='';
+  if(D.carry){ // RD2 zones: classify what you carry
+    elWord.className='dr-word carry';elWord.textContent='WHAT ARE YOU CARRYING?';
+    if(elCarry){elCarry.textContent=D.carry.zin.expr;elCarry.classList.add('show');}
+    return;
+  }
+  if(elCarry)elCarry.classList.remove('show');
   var word=D.target==='rational'?'RATIONAL':'IRRATIONAL';
   elWord.className='dr-word '+D.target;
   for(var i=0;i<word.length;i++){
@@ -163,8 +262,8 @@ function updateHud(){
   elGate.textContent='Gate '+Math.min(GATES_TOTAL,D.passed+1)+' / '+GATES_TOTAL;
   elHearts.textContent='❤️'.repeat(Math.max(0,D.hearts))+'🖤'.repeat(Math.max(0,HEARTS-D.hearts));
 }
-function showMsg(text){
-  elMsg.textContent=text;elMsg.classList.remove('show');void elMsg.offsetWidth;elMsg.classList.add('show');
+function showMsg(text,good){
+  elMsg.textContent=text;elMsg.classList.toggle('good',!!good);elMsg.classList.remove('show');void elMsg.offsetWidth;elMsg.classList.add('show');
   clearTimeout(showMsg._t);showMsg._t=setTimeout(function(){elMsg.classList.remove('show');},MSG_MS);
 }
 
@@ -181,6 +280,8 @@ function openRound(next){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   resize();
   D.gates=[];D.particles=[];D.hearts=HEARTS;D.passed=0;D.spawned=0;D.invinc=0;D.switchWait=0;D.log=[];
+  D.cfg=RD2?(ROUNDS[next]||PLAIN):PLAIN;D.plan=makePlan(D.cfg);D.carry=null;D.reveal=null;D.neutral=0;
+  if(elNew)elNew.textContent=D.cfg.news;
   D.dr.y=H*0.5;D.dr.vy=0;
   var start=current||BANK[0];D.used.add(start.display);setNumber(start);initTailSegs();
   setTarget(Math.random()<0.5?'rational':'irrational',false);D.theme=D.themeGoal;
@@ -236,8 +337,10 @@ function closeRound(success){
 
 // ── PASS / CRASH ──
 function passGate(g,portal){
+  if(g.kind==='words')return passWordGate(g,portal);
   g.scored=true;g.dying=true;D.passed++;
   var correct=false;
+  if(g.kind==='prezone')armZone(g,portal);
   if(portal){
     setNumber(portal.num); // the dragon eats the number: egg + tail rebuild
     correct=parentOf(portal.num)===D.target;
@@ -248,7 +351,7 @@ function passGate(g,portal){
   } else {
     g.flash=35;g.fc='rgba(247,37,133,0.28)';
     D.hearts--;
-    showMsg(portal?numText(portal.num)+' is '+parentOf(portal.num):'Crashed into the wall!');
+    showMsg(portal?(portal.look?lookMsg(portal):numText(portal.num)+' is '+parentOf(portal.num)):'Crashed into the wall!');
     explode(D.dr.x,D.dr.y);
   }
   updateHud();
@@ -259,8 +362,53 @@ function passGate(g,portal){
     if(D.switchIn<=0){if(correct)trySwitch();else D.switchWait=MSG_MS;}
   }
 }
+function lookMsg(p){
+  var l=p.look;
+  if(p.num===l.rat)return l.rat.display+' is rational: it '+l.why+'. '+l.irr+' never does.';
+  return l.irr+' is irrational: it never ends or repeats. '+l.rat.display+' '+l.why+'.';
+}
+// RD2 zones: the gate before a zone decides the zone type from what the dragon ate there
+function armZone(g,portal){
+  var ng=D.gates.filter(function(x){return x.idx===g.idx+1;})[0];
+  if(!ng||!ng.zone)return;
+  if(portal&&portal.zin){ng.zone.op=portal.zin.op;ng.zone.zin=portal.zin;ng.zone.state='shown';D.log.push({ev:'zoneArmed',idx:ng.idx,op:portal.zin.op,input:portal.zin.inp.display});return;}
+  // crashed into the wall before a zone: nothing suitable is carried, so the zone fizzles and the next gate is a normal one
+  ng.zone=null;ng.kind='num';var pair=pickPair(),rt=Math.random()<0.5;
+  ng.portals.forEach(function(p){delete p.word;});
+  ng.portals[0].num=rt?pair.rat:pair.irr;ng.portals[1].num=rt?pair.irr:pair.rat;
+  D.log.push({ev:'zoneFizzle',idx:ng.idx});
+}
+function enterZone(g){
+  var z=g.zone;z.state='passed';
+  D.carry={zin:z.zin,gate:g.idx};
+  D.cur={display:z.zin.expr,dec:'',answer:z.zin.inp.answer}; // egg shows the expression; the tail does NOT change yet
+  renderWord();
+  D.log.push({ev:'zone',idx:g.idx,op:z.op,expr:z.zin.expr,tf:D.tf,tailLen:D.tailCells.length});
+}
+function passWordGate(g,portal){
+  g.scored=true;g.dying=true;D.passed++;
+  var c=D.carry||{zin:{expr:numText(D.cur),res:D.cur}},res=c.zin.res,par=parentOf(res);
+  var correct=!!portal&&portal.word===par;
+  var line=(c.zin.expr===res.display?res.display+' is ':c.zin.expr+' = '+res.display+', ')+par;
+  D.carry=null;renderWord();
+  D.log.push({ev:'gate',idx:g.idx,kind:'words',word:portal?portal.word:null,expr:c.zin.expr,res:res.display,correct:correct,target:'carry',tf:D.tf});
+  if(correct){g.flash=20;g.fc='rgba(46,204,142,0.2)';sparkle(D.dr.x,D.dr.y);showMsg(line,true);startReveal(res);}
+  else{
+    g.flash=35;g.fc='rgba(247,37,133,0.28)';D.hearts--;showMsg(line);
+    if(!portal||D.hearts<=0){explode(D.dr.x,D.dr.y);setNumber(res);D.log.push({ev:'reveal',idx:g.idx,res:res.display,tf:D.tf,instant:true});}
+    else startReveal(res);  // wrong word but still flying: let them watch the tail become the true value
+  }
+  updateHud();
+}
+function startReveal(res){
+  var from=D.tailCells;setNumber(res);
+  D.reveal={t:0,dur:1100,from:from,to:D.tailCells};
+  D.log.push({ev:'reveal',idx:D.passed,res:res.display,tf:D.tf,from:tailDigitCount(from),to:tailDigitCount(D.tailCells)});
+}
 function trySwitch(){
   var d=nextGateDist();
+  var ng=D.gates.filter(function(g){return !g.scored;})[0];
+  if(D.carry||(ng&&ng.kind==='words')||D.plan&&D.plan.zoneAt[D.passed+1]){D.switchIn=1;return;} // not into a zone gate
   if(d===null||d>=speed()*60*1.5){
     setTarget(D.target==='rational'?'irrational':'rational',true);
     D.switchIn=Math.random()<0.5?2:3;
@@ -283,6 +431,9 @@ function respawn(){
 function step(dt,ms){
   D.tf+=dt;
   D.theme+=(D.themeGoal-D.theme)*Math.min(1,0.05*dt);
+  D.neutral+=((D.carry?1:0)-D.neutral)*Math.min(1,0.08*dt);
+  if(D.reveal){D.reveal.t+=ms;if(D.reveal.t>=D.reveal.dur)D.reveal=null;}
+  D.gates.forEach(function(g){if(g.zone){var za=g.zone.state==='hidden'?0:g.zone.state==='shown'?1:0.25;g.zone.alpha+=(za-g.zone.alpha)*Math.min(1,0.08*dt);}});
   D.gates.forEach(function(g){if(g.flash>0)g.flash-=dt;if(g.dying)g.alpha=Math.max(0,g.alpha-0.045*dt);});
   D.particles.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.1*dt;if(!p.spark)p.rot=(p.rot||0)+(p.rv||0)*dt;p.life-=p.decay*dt;});
   D.particles=D.particles.filter(function(p){return p.life>0;});
@@ -308,7 +459,9 @@ function step(dt,ms){
   if(st==='finishing'){D.finishT-=ms;if(D.finishT<=0)endRound(D.hearts>0);return;}
   var sp=speed();
   for(var i=0;i<D.gates.length;i++){
-    var g=D.gates[i];g.x-=sp*dt;if(g.scored)continue;
+    var g=D.gates[i];g.x-=sp*dt;if(g.drift)applyDrift(g);
+    if(g.zone&&g.zone.state==='shown'&&dr.x>=g.x+g.zone.dx+g.zone.w/2)enterZone(g); // no collision: flying through transforms the number
+    if(g.scored)continue;
     if(dr.x-R>g.x+GATE_THICK){
       var chosen=null;
       for(var j=0;j<g.portals.length;j++){var p=g.portals[j];if(dr.y>=p.y1-R&&dr.y<=p.y2+R){chosen=p;break;}}
@@ -328,9 +481,14 @@ function step(dt,ms){
 }
 function autopilot(){
   var g=D.gates.filter(function(g){return !g.scored;})[0];if(!g)return;
-  var want=D.autopilot==='correct'?D.target:(D.target==='rational'?'irrational':'rational');
-  var p=g.portals.filter(function(p){return parentOf(p.num)===want;})[0];
-  var ty=D.autopilot==='wall'?(g.portals[0].y2+g.portals[1].y1)/2:(D.autopilot==='floor'?H:p.cy);
+  var zk=g.kind==='words'?(D.carry?D.carry.zin:(g.zone&&g.zone.zin)):null; // test autopilot reads the zone as soon as it is armed
+  var goal=g.kind==='words'?parentOf(zk?zk.res:D.cur):D.target;
+  var right=D.autopilot==='correct'||(D.autopilot==='wrongzone'&&g.kind!=='words'); // 'wrongzone': right everywhere except the zone gates
+  var want=right?goal:(goal==='rational'?'irrational':'rational');
+  var p=g.portals.filter(function(p){return portalParent(p)===want;})[0];
+  var cy=p.cy;
+  if(g.drift){var fr=Math.max(0,(g.x-D.dr.x)/speed());cy=p.cy0+driftOff(g,D.tf+Math.min(fr,40));} // aim where the portal will be
+  var ty=D.autopilot==='wall'?(g.portals[0].y2+g.portals[1].y1)/2:(D.autopilot==='floor'?H:cy);
   if(D.autopilot==='floor')return;
   if(D.dr.y>ty+6*S&&D.dr.vy>-1.5*S)flap();
 }
@@ -373,6 +531,7 @@ function drawBg(){
     cx.fillStyle='rgba(8,6,22,0.68)';cx.fillRect(0,0,W,H);
     cx.restore();
   }
+  if(D.neutral>0.01){cx.fillStyle='rgba(9,9,14,'+(0.93*D.neutral)+')';cx.fillRect(0,0,W,H);} // neutral dark sky: classify what you carry
   var t=D.tf*0.007;
   for(var i=0;i<D.stars.length;i++){var s=D.stars[i];
     cx.globalAlpha=s.a*(0.6+0.4*Math.sin(t+s.tw));cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fill();}
@@ -418,11 +577,35 @@ function drawPortalFront(x,p,a,t){
   // the number: big, white, on a dark pill
   cx.save();cx.globalAlpha=a;
   var fs=Math.round(30*S),family="'Space Mono',monospace";
+  if(p.word){fs=Math.round(21*S);family='Orbitron,monospace';}
   cx.font='700 '+fs+'px '+family;
-  var tw=cx.measureText(numText(p.num)).width,padX=12*S,padY=8*S;
+  var label=p.word?p.word.toUpperCase():numText(p.num);
+  var tw=cx.measureText(label).width,padX=12*S,padY=8*S;
   cx.fillStyle='rgba(6,4,18,0.88)';cx.strokeStyle=col+'aa';cx.lineWidth=2;
   cx.beginPath();cx.roundRect(pcx-tw/2-padX,p.cy-fs/2-padY,tw+padX*2,fs+padY*2,[10*S]);cx.fill();cx.stroke();
-  cx.fillStyle='#fff';drawNum(p.num,pcx,p.cy+fs*0.04,fs,family,700);
+  cx.fillStyle='#fff';
+  if(p.word){cx.textAlign='center';cx.textBaseline='middle';cx.fillText(label,pcx,p.cy+fs*0.06);}
+  else drawNum(p.num,pcx,p.cy+fs*0.04,fs,family,700);
+  cx.restore();
+}
+var ZONE_COL={sq:'#00e5ff',rt:'#ffb020'};
+function drawZone(g){
+  var z=g.zone;if(!z||z.alpha<0.02||!z.op)return;
+  var x=g.x+z.dx,w=z.w,col=ZONE_COL[z.op],t=D.tf;
+  cx.save();cx.globalAlpha=z.alpha;
+  var gr=cx.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,col+'00');gr.addColorStop(0.5,col+'55');gr.addColorStop(1,col+'00');
+  cx.fillStyle=gr;cx.fillRect(x-w*0.5,0,w*2,H);
+  cx.strokeStyle=col;cx.lineWidth=2;cx.shadowColor=col;cx.shadowBlur=18+Math.sin(t*0.1)*6;
+  cx.setLineDash([10*S,8*S]);cx.lineDashOffset=-t*1.5;
+  cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.moveTo(x+w,0);cx.lineTo(x+w,H);cx.stroke();cx.setLineDash([]);
+  var label=z.op==='sq'?'x²':'√x',fs=Math.round(46*S);
+  cx.font='900 '+fs+'px Orbitron,monospace';cx.textAlign='center';cx.textBaseline='middle';
+  [0.3,0.62].forEach(function(f){
+    var y=EDGE+(H-2*EDGE)*f;
+    cx.shadowBlur=0;cx.fillStyle='rgba(6,4,18,0.8)';cx.beginPath();cx.roundRect(x+w/2-fs*1.05,y-fs*0.68,fs*2.1,fs*1.36,[12*S]);cx.fill();
+    cx.strokeStyle=col;cx.lineWidth=2;cx.stroke();
+    cx.fillStyle='#fff';cx.shadowColor=col;cx.shadowBlur=16;cx.fillText(label,x+w/2,y+2*S);
+  });
   cx.restore();
 }
 function drawGateBack(g){
@@ -432,25 +615,52 @@ function drawGateBack(g){
   g.portals.forEach(function(p){drawPortalBack(g.x,p,g.alpha,t);});
   if(g.flash>0){cx.globalAlpha=Math.min(1,g.flash/35)*0.45;cx.fillStyle=g.fc;cx.fillRect(0,0,W,H);cx.globalAlpha=1;}
 }
-function drawGateFront(g){if(g.alpha<=0)return;var t=D.tf*0.0167;g.portals.forEach(function(p){drawPortalFront(g.x,p,g.alpha,t);});}
+function drawGateFront(g){
+  if(g.alpha<=0)return;var t=D.tf*0.0167;g.portals.forEach(function(p){drawPortalFront(g.x,p,g.alpha,t);});
+  if(g.drift&&g.drift.amp>0){ // INSANE: chevrons show which way the portals are drifting
+    var up=Math.cos(2*Math.PI*D.tf/DRIFT_PERIOD_F+g.drift.ph)<0,cxp=g.x+GATE_THICK/2,fs=Math.round(18*S);
+    cx.save();cx.globalAlpha=g.alpha*0.85;cx.fillStyle=PORTAL_COLOR;cx.shadowColor=PORTAL_COLOR;cx.shadowBlur=10;
+    cx.font='700 '+fs+'px Space Mono,monospace';cx.textAlign='center';cx.textBaseline='middle';
+    g.portals.forEach(function(p){var ch=up?'▲':'▼';cx.fillText(ch,cxp,up?p.y1-fs*0.7:p.y2+fs*0.7);});
+    cx.restore();
+  }
+}
 function drawTail(){
   var segs=D.tailSegs,cells=D.tailCells;if(!segs.length||!cells.length)return;
   var n=cells.length,i;
   cx.save();cx.strokeStyle='rgba(120,100,200,0.25)';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();
   for(i=0;i<n;i++){var sg=segs[Math.min(i+1,segs.length-1)];i===0?cx.moveTo(sg.x,sg.y):cx.lineTo(sg.x,sg.y);}
   cx.stroke();cx.restore();
-  for(i=n-1;i>=0;i--){
-    var c=cells[i],seg=segs[Math.min(i+1,segs.length-1)];
-    var sc=Math.max(0.40,1-(i/n)*0.58),r=CELL*sc,al=Math.max(0.15,1-(i/n)*0.72);
-    if(c.dot){cx.globalAlpha=al*0.6;cx.fillStyle='rgba(200,190,240,0.9)';cx.beginPath();cx.arc(seg.x,seg.y,r*0.35,0,Math.PI*2);cx.fill();cx.globalAlpha=1;continue;}
-    if(c.ellipsis){cx.globalAlpha=Math.max(0.5,al);cx.fillStyle='rgba(220,210,255,0.95)';cx.font='bold '+Math.round(Math.max(14*S,r*1.3))+'px Space Mono,monospace';
-      cx.textAlign='center';cx.textBaseline='middle';cx.fillText('…',seg.x,seg.y);cx.globalAlpha=1;continue;}
-    cx.globalAlpha=al;cx.shadowColor=c.color;cx.shadowBlur=r*0.8*al;
-    cx.fillStyle='#0a0a1a';cx.beginPath();cx.arc(seg.x,seg.y,r,0,Math.PI*2);cx.fill();
-    cx.strokeStyle=c.color;cx.lineWidth=r*0.28;cx.beginPath();cx.arc(seg.x,seg.y,r*0.78,0,Math.PI*2);cx.stroke();cx.shadowBlur=0;
-    if(r>6){cx.fillStyle='#fff';cx.font='700 '+Math.round(r*0.88)+'px Space Mono,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(c.ch,seg.x,seg.y+1);}
-    cx.globalAlpha=1;
+  if(D.reveal){drawReveal();return;}
+  for(i=n-1;i>=0;i--)drawBead(cells[i],segs[Math.min(i+1,segs.length-1)],i,n,1,1);
+}
+// RD2 reveal: the old tail is pulled into the head while the true value's tail grows out bead by bead
+function drawReveal(){
+  var rv=D.reveal,segs=D.tailSegs,p=Math.min(1,rv.t/rv.dur),i;
+  var pOld=Math.min(1,p/0.55),eo=pOld*pOld*pOld,s1=segs[1];
+  var from=rv.from,nf=from.length;
+  for(i=nf-1;i>=0;i--){
+    var sg=segs[Math.min(i+1,segs.length-1)];
+    drawBead(from[i],{x:sg.x+(s1.x-sg.x)*eo,y:sg.y+(s1.y-sg.y)*eo},i,nf,Math.max(0.05,1-eo*0.7),1-pOld);
   }
+  var to=rv.to,nt=to.length,pNew=Math.max(0,(p-0.35)/0.65);
+  for(i=nt-1;i>=0;i--){
+    var k=Math.max(0,Math.min(1,pNew*(nt+2)-i));if(k<=0)continue;
+    var pop=k<1?0.4+k*0.9:1;
+    drawBead(to[i],segs[Math.min(i+1,segs.length-1)],i,nt,pop,Math.min(1,k));
+  }
+}
+function drawBead(c,seg,i,n,scaleMul,alphaMul){
+  if(alphaMul<=0.01)return;
+  var sc=Math.max(0.40,1-(i/n)*0.58)*scaleMul,r=CELL*sc,al=Math.max(0.15,1-(i/n)*0.72)*alphaMul;
+  if(c.dot){cx.globalAlpha=al*0.6;cx.fillStyle='rgba(200,190,240,0.9)';cx.beginPath();cx.arc(seg.x,seg.y,r*0.35,0,Math.PI*2);cx.fill();cx.globalAlpha=1;return;}
+  if(c.ellipsis){cx.globalAlpha=Math.max(0.5*alphaMul,al);cx.fillStyle='rgba(220,210,255,0.95)';cx.font='bold '+Math.round(Math.max(14*S,r*1.3))+'px Space Mono,monospace';
+    cx.textAlign='center';cx.textBaseline='middle';cx.fillText('…',seg.x,seg.y);cx.globalAlpha=1;return;}
+  cx.globalAlpha=al;cx.shadowColor=c.color;cx.shadowBlur=r*0.8*al;
+  cx.fillStyle='#0a0a1a';cx.beginPath();cx.arc(seg.x,seg.y,r,0,Math.PI*2);cx.fill();
+  cx.strokeStyle=c.color;cx.lineWidth=r*0.28;cx.beginPath();cx.arc(seg.x,seg.y,r*0.78,0,Math.PI*2);cx.stroke();cx.shadowBlur=0;
+  if(r>6){cx.fillStyle='#fff';cx.font='700 '+Math.round(r*0.88)+'px Space Mono,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(c.ch,seg.x,seg.y+1);}
+  cx.globalAlpha=1;
 }
 function drawHead(x,y,vy){
   if(D.state==='exploding')return;
@@ -527,6 +737,7 @@ function drawParticles(){
 }
 function draw(){
   drawBg();
+  D.gates.forEach(drawZone);
   D.gates.forEach(drawGateBack);
   if(D.state!=='exploding')drawTail();
   drawHead(D.dr.x,D.dr.y,D.dr.vy);
@@ -583,6 +794,15 @@ function buildDom(){
     '.dr-end .dr-line{font-size:1.5rem;margin:0;}',
     '.dr-end.win .dr-line{font-family:Orbitron,monospace;font-size:2rem;color:#ffd700;}'
   ].join('\n');
+  if(RD2)css.textContent+='\n'+[
+    '.dr-nowfind{font-size:1.1rem;height:1.45rem;color:#fff;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,0.95),0 0 2px #000;}',
+    '.dr-word.carry{font-size:2.3rem;color:#f1f1f6;text-shadow:0 0 16px rgba(255,255,255,0.35),0 2px 0 rgba(0,0,0,0.7);}',
+    '.dr-carry{display:none;margin-top:4px;font-family:"Space Mono",monospace;font-weight:700;font-size:2.6rem;line-height:1.1;color:#fff;background:rgba(6,4,18,0.8);border:2px solid rgba(255,255,255,0.35);border-radius:14px;padding:2px 22px;text-shadow:0 0 14px rgba(200,190,255,0.7);}',
+    '.dr-carry.show{display:block;}',
+    '.dr-msg.good{border-color:rgba(46,204,142,0.8);}',
+    '.dr-new{font-family:Syne,sans-serif;font-weight:800;font-size:1.25rem;color:#ffd700;margin:-2px 0 12px;}',
+    '.dr-new:empty{display:none;}'
+  ].join('\n');
   document.head.appendChild(css);
   root=document.createElement('div');root.className='dr-root';root.id='dragon-round';
   root.innerHTML=
@@ -602,6 +822,11 @@ function buildDom(){
   elGate=root.querySelector('#dr-gate');elHearts=root.querySelector('#dr-hearts');elIntro=root.querySelector('#dr-intro');
   elCount=root.querySelector('#dr-count');elEnd=root.querySelector('#dr-end');elEndTitle=root.querySelector('#dr-end-title');
   elEndSub=root.querySelector('#dr-end-sub');elTop=root.querySelector('#dr-top');
+  if(RD2){
+    elCarry=document.createElement('div');elCarry.className='dr-carry';elCarry.id='dr-carry';elWord.parentNode.insertBefore(elCarry,elMsg);
+    elNew=document.createElement('div');elNew.className='dr-new';elNew.id='dr-new';
+    var hint=elIntro.querySelector('.dr-hint');elIntro.insertBefore(elNew,hint);
+  }
   root.querySelector('#dr-start').addEventListener('click',function(e){e.stopPropagation();beginCountdown();});
   cv.addEventListener('pointerdown',function(e){e.preventDefault();flap();});
   // While the round is open, Space belongs to the dragon only (capture phase, nothing underneath sees it).
@@ -631,6 +856,8 @@ window.startGame=function(){
     var s=parseInt(P.get('streak')||'',10);
     if(s>0&&mode==='normal'){streak=Math.min(s,MODES.normal.threshold-1);document.getElementById('s-streak').textContent=streak;}
     if(P.get('dragon')==='now')setTimeout(function(){if(!trainingMode&&MODES[mode].next)openRound(MODES[mode].next);},300);
+    var PREV={crazy:'mega',ultra:'crazy',insane:'ultra'},dn=P.get('dragon');
+    if(RD2&&PREV[dn])setTimeout(function(){if(trainingMode)return;mode=PREV[dn];updateModeUI();openRound(dn);},300);
   }
   return r;
 };
@@ -645,6 +872,8 @@ window.__dragon={
   set autopilot(v){D.autopilot=v;},get autopilot(){return D.autopilot;},
   set timeScale(v){D.timeScale=v;},set freeze(v){D.freeze=!!v;},
   buildTail:buildTail,tailDigitCount:tailDigitCount,openRound:openRound,setTarget:function(t){setTarget(t,true);},
-  start:beginCountdown,metrics:function(){return{W:W,H:H,S:S,R:R,speed:speed(),spacing:spacing(),dr:{x:D.dr.x,y:D.dr.y,vy:D.dr.vy}};}
+  start:beginCountdown,metrics:function(){return{W:W,H:H,S:S,R:R,EDGE:EDGE,speed:speed(),spacing:spacing(),dr:{x:D.dr.x,y:D.dr.y,vy:D.dr.vy}};},
+  get rd2(){return RD2;},get cfg(){return D.cfg;},get plan(){return D.plan;},get carry(){return D.carry;},get reveal(){return D.reveal;},
+  zin:ZIN,look:LOOK,makePlan:makePlan,rounds:ROUNDS
 };
 })();
