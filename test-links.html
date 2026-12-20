@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test links</title>
+<style>
+body{background:#0d0d1a;color:#e8e8f0;font-family:system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;line-height:1.5;}
+h1{font-size:1.4rem;}
+.card{background:#16162a;border:1px solid #33335a;border-radius:14px;padding:18px 22px;margin-bottom:20px;}
+.card h2{font-size:1.1rem;margin:0 0 4px;}
+.tag{display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.08em;background:#f72585;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:10px;}
+a{color:#9d93ff;font-weight:700;}
+ul{padding-left:20px;margin:6px 0;}
+li{margin:4px 0;}
+.dim{color:#9ca3af;font-size:0.9rem;}
+</style>
+</head>
+<body>
+<h1>Classify Numbers: test links</h1>
+
+<div class="card">
+  <h2>RD1 Dragon Round (TEST ONLY, behind ?flappy=1)</h2>
+  <div class="tag">FLAG DEFAULT OFF</div>
+  <p class="dim">Students on the normal link see no change. The Dragon Round only appears when the link has <code>?flappy=1</code>.</p>
+  <ul>
+    <li><a href="./?flappy=1&amp;streak=9">./?flappy=1&amp;streak=9</a>: press Play, answer one number right, and the Dragon Round opens (Normal to MEGA).</li>
+    <li><a href="./?flappy=1&amp;dragon=now">./?flappy=1&amp;dragon=now</a>: press Play and the Dragon Round opens straight away.</li>
+    <li><a href="./">./</a>: the plain game, unchanged (level-up at streak 10, no dragon).</li>
+  </ul>
+  <p><b>Click and see</b></p>
+  <ul>
+    <li>The intro card says DRAGON ROUND, 8 gates, 2 hearts. Start (or Space) runs a 3-2-1 countdown.</li>
+    <li>The big word at the top says RATIONAL (calm purple sky) or IRRATIONAL (rainbow sky, rainbow letters).</li>
+    <li>Each gate has two portals with a number on each. Click, tap, or press Space to flap through the one that matches the word.</li>
+    <li>The dragon's tail becomes the number it ate: 7 is one bead, 0.625 is short, 1/3 and 1/7 are long repeating stripes, √2 and π are long and mixed, with "…" on the never-ending ones.</li>
+    <li>The word changes every 2 or 3 gates, right after a gate, with a "Now find:" pulse.</li>
+    <li>A wrong portal or a crash explodes the tail, costs one heart, and shows a line like "√7 is irrational".</li>
+    <li>8 gates with a heart left: "Round complete! +10 bonus", the score goes up by 10, then the MEGA level-up plays.</li>
+    <li>Lose both hearts: "Dragon down! Back to Normal. Streak restarts." Streak goes to 0, but no main-game heart is lost.</li>
+    <li>Space never presses anything in the game underneath while the round is open.</li>
+  </ul>
+</div>
+</body>
+</html>
