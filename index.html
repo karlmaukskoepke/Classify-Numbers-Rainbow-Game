@@ -1424,10 +1424,10 @@ const BANK=[
   {display:'1/12', dec:'0.083333333',    repeat:'3',     cat:'frac-rep',answer:'frac-rep',tier:3,fb:{y:"1/12 = 0.083̄ — the 3 repeats.",n:"1/12 = 0.0833... The 3 repeats. 12 = 4×3."},pun:{y:"Starts clean, then the 3 takes over.",n:"12 = 2² × 3. The factor of 3 causes the repeat."}},
 
   // REPEATING BARE DECIMALS
-  {display:'0.3̄',     displayHTML:'0.<span class="overbar">3</span>',      dec:'0.3333333333',   repeat:'3',     cat:'frac-rep',answer:'frac-rep',tier:2,fb:{y:"0.3̄ repeats — equals 1/3.",n:"0.333... The 3 repeats without end."},pun:{y:"One third. Three repeating. The universe is consistent.",n:"Repeating decimal → rational fraction."}},
-  {display:'0.6̄',     displayHTML:'0.<span class="overbar">6</span>',      dec:'0.6666666666',   repeat:'6',     cat:'frac-rep',answer:'frac-rep',tier:2,fb:{y:"0.6̄ repeats — equals 2/3.",n:"0.666... = 2/3. Repeating decimal."},pun:{y:"Two thirds of the way to 1. Always.",n:"0.666... = 2/3. Rational."}},
-  {display:'0.09̄',    displayHTML:'0.0<span class="overbar">9</span>',     dec:'0.090909090909', repeat:'09',    cat:'frac-rep',answer:'frac-rep',tier:3,fb:{y:"0.09̄ — block 09 repeats. Equals 1/11.",n:"0.0909... Block 09 repeats."},pun:{y:"09, eternally. Very 1/11.",n:"Block 09 cycles. Rational."}},
-  {display:'0.142857̄', displayHTML:'0.<span class="overbar">142857</span>',dec:'0.142857142857', repeat:'142857',cat:'frac-rep',answer:'frac-rep',tier:3,fb:{y:"Block 142857 repeats — this is 1/7.",n:"0.142857142857... Six-digit block cycles."},pun:{y:"142857 × 7 = 999999. Really.",n:"Six-digit repeat = 1/7. Cyclic number."}},
+  {display:'0.3̄',     displayHTML:'0.<span class="overbar">3</span>',      frac:'1/3',dec:'0.3333333333',   repeat:'3',     cat:'frac-rep',answer:'frac-rep',tier:2,fb:{y:"0.3̄ repeats — equals 1/3.",n:"0.333... The 3 repeats without end."},pun:{y:"One third. Three repeating. The universe is consistent.",n:"Repeating decimal → rational fraction."}},
+  {display:'0.6̄',     displayHTML:'0.<span class="overbar">6</span>',      frac:'2/3',dec:'0.6666666666',   repeat:'6',     cat:'frac-rep',answer:'frac-rep',tier:2,fb:{y:"0.6̄ repeats — equals 2/3.",n:"0.666... = 2/3. Repeating decimal."},pun:{y:"Two thirds of the way to 1. Always.",n:"0.666... = 2/3. Rational."}},
+  {display:'0.09̄',    displayHTML:'0.0<span class="overbar">9</span>',     frac:'1/11',dec:'0.090909090909', repeat:'09',    cat:'frac-rep',answer:'frac-rep',tier:3,fb:{y:"0.09̄ — block 09 repeats. Equals 1/11.",n:"0.0909... Block 09 repeats."},pun:{y:"09, eternally. Very 1/11.",n:"Block 09 cycles. Rational."}},
+  {display:'0.142857̄', displayHTML:'0.<span class="overbar">142857</span>',frac:'1/7',dec:'0.142857142857', repeat:'142857',cat:'frac-rep',answer:'frac-rep',tier:3,fb:{y:"Block 142857 repeats — this is 1/7.",n:"0.142857142857... Six-digit block cycles."},pun:{y:"142857 × 7 = 999999. Really.",n:"Six-digit repeat = 1/7. Cyclic number."}},
 
   // IRRATIONAL SQUARE ROOTS
   {display:'√2',  dec:'1.41421356237309504880168872',cat:'irr-sqrt',answer:'irr-sqrt',tier:1,fb:{y:"√2 is irrational — non-terminating, non-repeating.",n:"√2 = 1.41421356... No repeating block, no end."},pun:{y:"The original irrational. Hippasus proved it.",n:"Proof by contradiction: assume p/q → contradiction."}},
@@ -1445,8 +1445,8 @@ const BANK=[
   {display:'π/2',     dec:'1.57079632679489661923132169',cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"π/2 is still irrational.",n:"π/2 = 1.5707... Can't write as p/q."},pun:{y:"Half of irrational is still irrational.",n:"Dividing irrational by rational stays irrational."}},
   {display:'π/4',     dec:'0.78539816339744830961566084',cat:'irr-dec',answer:'irr-dec',tier:3,fb:{y:"π/4 is irrational.",n:"π/4 = 0.78539... Still irrational."},pun:{y:"A quarter of π. Still infinite, still irrational.",n:"π/4 is irrational — rational multiple of irrational."}},
   {display:'0.101001…',dec:'0.1010010001000010000010000001',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The pattern grows — no fixed repeating block. Irrational.",n:"Each group adds an extra zero — no repeating block."},pun:{y:"Looks patterned. Isn't repeating. Sneaky irrational.",n:"A pattern ≠ a repeating block."}},
-  {display:'0.313113…',dec:'0.31311311131111311113111131111131',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The 1-runs keep growing — no repeating block. Irrational.",n:"The 1s multiply each time — never settles."},pun:{y:"More 1s each time. Never the same block twice.",n:"Growing runs → no period → irrational."}},
-  {display:'0.1221221…',dec:'0.12212211222112221222212222122222',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:3,fb:{y:"The groups grow — no repeating block. Irrational.",n:"1s and 2s in groups that keep growing — irrational."},pun:{y:"Orderly chaos. Irrational beauty.",n:"No finite repeating block → irrational."}},
+  {display:'0.313113…',dec:'0.31311311131111311111311111131111111',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:2,fb:{y:"The 1-runs keep growing — no repeating block. Irrational.",n:"The 1s multiply each time — never settles."},pun:{y:"More 1s each time. Never the same block twice.",n:"Growing runs → no period → irrational."}},
+  {display:'0.1221221…',dec:'0.1221221122111221111221111122111111',pattern:true,cat:'irr-dec',answer:'irr-dec',tier:3,fb:{y:"The groups grow — no repeating block. Irrational.",n:"1s and 2s in groups that keep growing — irrational."},pun:{y:"Orderly chaos. Irrational beauty.",n:"No finite repeating block → irrational."}},
 ];
 
 // progressive pool: returns indices eligible at current streak
@@ -1979,8 +1979,11 @@ function handleWrong(zoneId,timedOut){
   if(!gameActive)return;
   // show vocab popup with 1.8s delay (let heart animation breathe)
   setTimeout(()=>{
-    if(gameActive&&zoneId)showVocabPopup(zoneId,current.answer,current.display);
-    else if(gameActive)showVocabPopup('irr-dec',current.answer,current.display);
+    if(!gameActive)return;
+    rd3Then('miss',()=>{
+      if(gameActive&&zoneId)showVocabPopup(zoneId,current.answer,current.display);
+      else if(gameActive)showVocabPopup('irr-dec',current.answer,current.display);
+    });
   },1800);
 }
 
@@ -2005,7 +2008,7 @@ function classify(zoneId){
       document.getElementById('drag-tile').classList.add('gone');
       shakeScreen();flashScreen('flash-red');
       setTimeout(()=>{
-        if(gameActive)showVocabPopup(zoneId,current.answer,current.display);
+        if(gameActive)rd3Then('miss',()=>showVocabPopup(zoneId,current.answer,current.display));
       },400);
       return;
     }
@@ -2024,7 +2027,7 @@ function classify(zoneId){
     flashScreen('flash-gold');
     showBriefFlash('✓','var(--green)');
     checkTrainingMastery();
-    setTimeout(nextNumber,700);
+    setTimeout(()=>rd3Then('train',nextNumber),700);
     return;
   }
 
@@ -2039,6 +2042,7 @@ function classify(zoneId){
   if(score>topScore){topScore=score;localStorage.setItem('nc-topscore',topScore);document.getElementById('s-top').textContent=topScore;popVal('s-top','flash-green');}
   // mastery
   const aid=current.answer;
+  const rd3Kind=masteryDone.has(aid)?'':'learn'; // ?rd3=1: explain the first 3 sorts per bin (until its crown)
   if(!masteryDone.has(aid)){
     masteryHits[aid]=(masteryHits[aid]||0)+1;const hits=masteryHits[aid];
     const zc=ZONES.find(z=>z.id===aid)?.color||'var(--green)';
@@ -2047,11 +2051,14 @@ function classify(zoneId){
   }
   checkBadges();
   const modeData=MODES[mode];
-  if(modeData.next&&streak>=modeData.threshold){setTimeout(()=>triggerLevelUp(modeData.next),200);return;}
+  if(modeData.next&&streak>=modeData.threshold){setTimeout(()=>rd3Then(rd3Kind,()=>triggerLevelUp(modeData.next)),200);return;}
   flashScreen('flash-gold');
   showBriefFlash(isClean?'💎':'✓',isClean?'#06c9c9':'var(--green)');
-  setTimeout(nextNumber,700);
+  setTimeout(()=>rd3Then(rd3Kind,nextNumber),700);
 }
+
+// ?rd3=1 (js/explain.js) plays a short "say it" animation first; otherwise cont runs straight away.
+function rd3Then(kind,cont){if(window.RD3X)return RD3X.then(current,kind,cont);cont();}
 
 // ── NEXT NUMBER ──
 function nextNumber(){
@@ -2231,5 +2238,6 @@ if(new URLSearchParams(location.search).get('rd2')==='0'){renderSplashLb();reset
 </script>
 <script src="js/scores.js?v=RD2c"></script>
 <script src="js/dragon.js?v=RD2c"></script>
+<script src="js/explain.js?v=RD3a"></script>
 </body>
 </html>
