@@ -104,6 +104,8 @@ css.textContent=[
 'body.rd3 .zone-header .rd3-key{font-size:min(clamp(0.85rem,1.08vw,1.4rem),7.4cqw);font-weight:800;color:#fff;margin-top:4px;letter-spacing:0.02em;white-space:normal;}',
 'body.rd3 .zone-header .rd3-key b{border-bottom:2px solid currentColor;}',
 'body.rd3 .mastery-pips{margin-top:4px;}',
+// brighter bin names when the half is not opened: Normal 0.85, MEGA 0.55, CRAZY and up 0.35 (they were 0.20 / 0.08 / 0)
+'body.rd3 .parent-zone:not(.expanded):not(.collapsed) .sub-row{opacity:calc(0.35 + var(--hint-opacity,0) * 2.5);}',
 '.rd3-pword{flex-shrink:0;container-type:inline-size;text-align:center;padding:4px 4px 2px;background:rgba(0,0,0,0.45);position:relative;z-index:3;pointer-events:none;}',
 '.rd3-pword span{display:block;font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:0.1em;font-size:min(2.5rem,11.5cqw);line-height:1.15;white-space:nowrap;}',
 '.rational .rd3-pword span{color:var(--rational-glow);text-shadow:0 0 18px rgba(46,204,142,0.55);}',
@@ -198,6 +200,8 @@ var origBuild=window.buildGallery;
 window.buildGallery=function(){var r=origBuild.apply(this,arguments);decorateGallery();return r;};
 
 // Data fix shown only with rd3: the bar on 0.09̄ belongs over "09" (it is 1/11), not only the 9.
+// Data fix shown only with rd3: √11 and √13 had wrong digits after about the 17th place (exact values, 26 decimals).
+BANK.forEach(function(b){if(b.display==='√11')b.dec='3.31662479035539984911493273';if(b.display==='√13')b.dec='3.60555127546398929311922126';});
 BANK.forEach(function(b){if(b.display==='0.09̄'&&b.repeat==='09'){b.displayHTML='0.<span class="overbar">09</span>';b.display='0.0̅9̅';}});
 
 // ── PLAYER ──
