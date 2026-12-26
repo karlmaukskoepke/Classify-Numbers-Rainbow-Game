@@ -1,14 +1,14 @@
 /* RD1 Dragon Round: a Flappy round between streak levels.
    On by default (live 12/20/26). ?flappy=0 turns it off (the old game, no round).
    Test helpers (flag on only): &streak=9 (start Normal at streak 9), &dragon=now (open a round when Play is pressed).
-   RD2 (?rd2=1 only, default off): harder rounds by the level being earned (CRAZY look-alikes, ULTRA x²/√x zones,
+   RD2 (on by default since 12/26/26; ?rd2=0 off): harder rounds by the level being earned (CRAZY look-alikes, ULTRA x²/√x zones,
    INSANE zones + drifting portals), a small speed step per level; &dragon=crazy|ultra|insane opens that round. */
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
 if(P.get('flappy')==='0')return;
 if(typeof triggerLevelUp!=='function'||typeof BANK==='undefined'||typeof MODES==='undefined')return;
-var RD2=P.get('rd2')==='1';
+var RD2=P.get('rd2')!=='0';
 
 // ── CONSTANTS (old Number Dragon values, per 60 Hz frame, at 768 px screen height) ──
 var GATES_TOTAL=8,HEARTS=2;

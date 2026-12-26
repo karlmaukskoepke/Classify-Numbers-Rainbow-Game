@@ -1,10 +1,10 @@
 const SCORES_URL='https://script.google.com/macros/s/AKfycbyWqrduHlqJqHN-AWP6sy4TLaheNEuTRbMeu0gCxfiWH4RekvBJa_m1Qbbnsm-XqfSjwQ/exec';   // ← paste the Apps Script web app URL here (ends in /exec). Empty = scores stay on this computer.
-/* RD2 high-score board: Google Sheet + Apps Script backend (see Code.gs). Only active with ?rd2=1.
+/* RD2 high-score board: Google Sheet + Apps Script backend (see Code.gs). On by default since 12/26/26; ?rd2=0 brings back the old (Supabase) board.
    One line per student (best score per initials + math period), top 10, tabs ALL · P1 · P2 · P4 · P9.
    If SCORES_URL is empty or a request fails, it falls back quietly to localStorage (same API shape). */
 (function(){
 'use strict';
-if(new URLSearchParams(location.search).get('rd2')!=='1')return;
+if(new URLSearchParams(location.search).get('rd2')==='0')return;
 if(typeof triggerGameOver!=='function'||typeof saveScore!=='function')return;
 
 var PERIODS=['1','2','4','9'];
