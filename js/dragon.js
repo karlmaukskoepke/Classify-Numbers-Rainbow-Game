@@ -231,9 +231,10 @@ function sparkle(x,y){
 // ── HUD / TEXT ──
 function renderWord(){
   elWord.innerHTML='';
-  if(D.carry){ // RD2 zones: classify what you carry
+  var cw=D.carry||D.hold;
+  if(cw){ // RD2 zones: classify what you carry (held on screen while the reveal line shows)
     elWord.className='dr-word carry';elWord.textContent='WHAT ARE YOU CARRYING?';
-    if(elCarry){elCarry.textContent=D.carry.zin.expr;elCarry.classList.add('show');}
+    if(elCarry){elCarry.textContent=cw.zin.expr;elCarry.classList.add('show');}
     return;
   }
   if(elCarry)elCarry.classList.remove('show');
@@ -280,7 +281,7 @@ function openRound(next){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   resize();
   D.gates=[];D.particles=[];D.hearts=HEARTS;D.passed=0;D.spawned=0;D.invinc=0;D.switchWait=0;D.log=[];
-  D.cfg=RD2?(ROUNDS[next]||PLAIN):PLAIN;D.plan=makePlan(D.cfg);D.carry=null;D.reveal=null;D.neutral=0;
+  D.cfg=RD2?(ROUNDS[next]||PLAIN):PLAIN;D.plan=makePlan(D.cfg);D.carry=null;D.hold=null;D.reveal=null;D.neutral=0;
   if(elNew)elNew.textContent=D.cfg.news;
   D.dr.y=H*0.5;D.dr.vy=0;
   var start=current||BANK[0];D.used.add(start.display);setNumber(start);initTailSegs();
@@ -390,7 +391,9 @@ function passWordGate(g,portal){
   var c=D.carry||{zin:{expr:numText(D.cur),res:D.cur}},res=c.zin.res,par=parentOf(res);
   var correct=!!portal&&portal.word===par;
   var line=(c.zin.expr===res.display?res.display+' is ':c.zin.expr+' = '+res.display+', ')+par;
-  D.carry=null;renderWord();
+  D.carry=null;D.hold=c;clearTimeout(passWordGate._t);
+  passWordGate._t=setTimeout(function(){D.hold=null;if(D.open)renderWord();},MSG_MS); // keep the carry screen until the reveal line fades
+  renderWord();
   D.log.push({ev:'gate',idx:g.idx,kind:'words',word:portal?portal.word:null,expr:c.zin.expr,res:res.display,correct:correct,target:'carry',tf:D.tf});
   if(correct){g.flash=20;g.fc='rgba(46,204,142,0.2)';sparkle(D.dr.x,D.dr.y);showMsg(line,true);startReveal(res);}
   else{
@@ -408,7 +411,7 @@ function startReveal(res){
 function trySwitch(){
   var d=nextGateDist();
   var ng=D.gates.filter(function(g){return !g.scored;})[0];
-  if(D.carry||(ng&&ng.kind==='words')||D.plan&&D.plan.zoneAt[D.passed+1]){D.switchIn=1;return;} // not into a zone gate
+  if(D.carry||D.hold||(ng&&ng.kind==='words')||D.plan&&D.plan.zoneAt[D.passed+1]){D.switchIn=1;return;} // not into a zone gate
   if(d===null||d>=speed()*60*1.5){
     setTarget(D.target==='rational'?'irrational':'rational',true);
     D.switchIn=Math.random()<0.5?2:3;
@@ -431,7 +434,7 @@ function respawn(){
 function step(dt,ms){
   D.tf+=dt;
   D.theme+=(D.themeGoal-D.theme)*Math.min(1,0.05*dt);
-  D.neutral+=((D.carry?1:0)-D.neutral)*Math.min(1,0.08*dt);
+  D.neutral+=((D.carry||D.hold?1:0)-D.neutral)*Math.min(1,0.08*dt);
   if(D.reveal){D.reveal.t+=ms;if(D.reveal.t>=D.reveal.dur)D.reveal=null;}
   D.gates.forEach(function(g){if(g.zone){var za=g.zone.state==='hidden'?0:g.zone.state==='shown'?1:0.25;g.zone.alpha+=(za-g.zone.alpha)*Math.min(1,0.08*dt);}});
   D.gates.forEach(function(g){if(g.flash>0)g.flash-=dt;if(g.dying)g.alpha=Math.max(0,g.alpha-0.045*dt);});

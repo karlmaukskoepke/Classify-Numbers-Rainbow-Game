@@ -1,4 +1,4 @@
-const SCORES_URL='';   // ← paste the Apps Script web app URL here (ends in /exec). Empty = scores stay on this computer.
+const SCORES_URL='https://script.google.com/macros/s/AKfycbyWqrduHlqJqHN-AWP6sy4TLaheNEuTRbMeu0gCxfiWH4RekvBJa_m1Qbbnsm-XqfSjwQ/exec';   // ← paste the Apps Script web app URL here (ends in /exec). Empty = scores stay on this computer.
 /* RD2 high-score board: Google Sheet + Apps Script backend (see Code.gs). Only active with ?rd2=1.
    One line per student (best score per initials + math period), top 10, tabs ALL · P1 · P2 · P4 · P9.
    If SCORES_URL is empty or a request fails, it falls back quietly to localStorage (same API shape). */
