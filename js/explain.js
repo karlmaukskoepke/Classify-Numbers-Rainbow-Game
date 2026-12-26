@@ -145,7 +145,7 @@ css.textContent=[
 '.rd3x-frac .dv{font-size:0.42em;color:#ffd700;font-family:Syne,sans-serif;font-weight:800;}',
 '.rd3x-frac .gap{height:0.08em;}',
 // place-value walk
-'.rd3x-pv{display:flex;align-items:flex-start;justify-content:center;gap:0.42em;font-family:"Space Mono",monospace;font-weight:700;}',
+'.rd3x-pv{display:flex;align-items:flex-start;justify-content:center;gap:0.95em;font-family:"Space Mono",monospace;font-weight:700;}',
 '.rd3x-pv .cell{position:relative;display:flex;flex-direction:column;align-items:center;}',
 '.rd3x-pv .dg{color:#6d6d80;transition:color 0.2s;line-height:1.05;}',
 '.rd3x-pv .ul{width:110%;height:0.07em;border-radius:0.04em;transform:scaleX(0);transition:transform 0.2s;}',
@@ -175,7 +175,7 @@ css.textContent=[
 '.rd3x-pat .grp{display:flex;flex-direction:column;align-items:center;margin:0 0.14em;}',
 '.rd3x-pat .gd{line-height:1.05;}',
 '.rd3x-pat .br{align-self:stretch;height:0.22em;border:0.06em solid currentColor;border-top:none;border-radius:0 0 0.08em 0.08em;margin-top:0.08em;}',
-'.rd3x-pat .gl{font-family:Syne,sans-serif;font-weight:800;font-size:0.3em;margin-top:0.25em;white-space:nowrap;width:0;display:flex;justify-content:center;}'
+'.rd3x-pat .gl{font-family:Syne,sans-serif;font-weight:800;font-size:0.3em;margin-top:0.25em;white-space:nowrap;text-align:center;padding:0 0.3em;}'
 ].join('\n');
 document.head.appendChild(css);
 document.body.classList.add('rd3');
