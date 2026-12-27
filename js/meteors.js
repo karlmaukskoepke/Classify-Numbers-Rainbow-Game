@@ -1,5 +1,5 @@
 /* RD4 METEORS: a mini game between streak levels. Only with ?rd4=1 (default off: this file does nothing).
-   A rational number breaks into COUNTABLE UNIT PIECES (3/8 = 3 × 1/8); an irrational has no unit, its digits run off forever.
+   A rational number breaks into COUNTABLE UNIT PIECES (3/8 = 3 × 1/8); an irrational has no unit, its digits never stop or repeat.
    window.MeteorRound.open(next, tier, done): next = 'mega'|'crazy'|'ultra'|'insane' (the mode being earned), tier 1-3.
    done({won:true|false}) runs exactly once, after the end card and the overlay are gone. js/dragon.js owns all consequences.
    Helper: &meteors=mega|crazy|ultra|insane opens a round right after Play. All number work is exact (integers / BigInt). */
@@ -637,13 +637,13 @@ function build(){
   var dg='';'3.1622'.split('').forEach(function(ch,i){dg+=svgT(127+i*18,46+Math.sin(i*1.1)*7,ch,29,ch==='.'?'#fff':DC[+ch]);});
   root=document.createElement('div');root.className='mt-root';root.id='meteor-round';
   root.innerHTML='<canvas></canvas><div class="mt-btns">'+
-    '<button type="button" class="mt-fire mt-d" tabindex="-1"><span class="mt-key">D</span><span>Digits forever</span><small>irrational</small></button>'+
-    '<button type="button" class="mt-fire mt-f" tabindex="-1"><span class="mt-key">F</span><span>Fraction</span><small>rational</small></button></div>'+
+    '<button type="button" class="mt-fire mt-d" tabindex="-1"><span class="mt-key">D</span><span>Digits fire</span><small>irrational</small></button>'+
+    '<button type="button" class="mt-fire mt-f" tabindex="-1"><span class="mt-key">F</span><span>Fraction fire</span><small>rational</small></button></div>'+
     '<div class="mt-count">3</div>'+
     '<div class="mt-card mt-pause"><div class="mt-title">Paused</div><div class="mt-line">Click or press Space</div></div>'+
     '<div class="mt-card mt-intro"><div class="mt-title">METEORS</div><div class="mt-level"></div>'+
       '<div class="mt-how"><span class="mt-key">F</span><svg viewBox="0 0 236 76">'+rock('3/8',24)+bits+'</svg><span><span class="g">Rational?</span><br>Fraction fire breaks it into pieces.</span></div>'+
-      '<div class="mt-how"><span class="mt-key">D</span><svg viewBox="0 0 236 76">'+rock('√10',24)+dg+'</svg><span><span class="p">Irrational?</span><br>Digits fire lets its digits run forever.</span></div>'+
+      '<div class="mt-how"><span class="mt-key">D</span><svg viewBox="0 0 236 76">'+rock('√10',24)+dg+'</svg><span><span class="p">Irrational?</span><br>Its digits never stop or repeat.</span></div>'+
       '<div class="mt-rule">← → or mouse to move. Catch the pieces. Don\'t let one land!</div><div class="mt-news"></div>'+
       '<button type="button" class="mt-start">▶ Start</button></div>'+
     '<div class="mt-card mt-end"><div class="mt-title"></div><div class="mt-line"></div></div>';
