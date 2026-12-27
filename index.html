@@ -1687,7 +1687,7 @@ function triggerLevelUp(newMode){
     ultra:'Only 3 seconds. Stay sharp!',
     insane:'1.5 seconds. Pure instinct. GO!'
   };
-  document.getElementById('levelup-sub').textContent=subs[newMode]||'';
+  document.getElementById('levelup-sub').textContent=(window.RD4S?RD4S.subs:subs)[newMode]||'';
   document.getElementById('levelup-title').style.color=md.color;
   document.getElementById('levelup-mult').style.color=md.color;
   overlay.style.background=`radial-gradient(ellipse at center,${md.color}22 0%,transparent 70%)`;
@@ -1701,6 +1701,7 @@ function triggerLevelUp(newMode){
     if(md.timerWarn){
       // Show timer warning before resuming
       showTimerWarn(md);
+    } else if(window.RD4S){RD4S.levelReady();
     } else {
       answered=false;document.getElementById('drag-tile').classList.remove('gone');
       if(md.timer)startTimer();
@@ -2054,7 +2055,7 @@ function classify(zoneId){
   if(modeData.next&&streak>=modeData.threshold){setTimeout(()=>rd3Then(rd3Kind,()=>triggerLevelUp(modeData.next)),200);return;}
   flashScreen('flash-gold');
   showBriefFlash(isClean?'💎':'✓',isClean?'#06c9c9':'var(--green)');
-  setTimeout(()=>rd3Then(rd3Kind,nextNumber),700);
+  setTimeout(()=>rd3Then(rd3Kind,nextNumber),window.RD4S?RD4S.waitMs:700);
 }
 
 // ?rd3=1 (js/explain.js) plays a short "say it" animation first; otherwise cont runs straight away.
@@ -2238,6 +2239,7 @@ if(new URLSearchParams(location.search).get('rd2')==='0'){renderSplashLb();reset
 </script>
 <script src="js/scores.js?v=RD2c"></script>
 <script src="js/dragon.js?v=RD2c"></script>
-<script src="js/explain.js?v=RD3c"></script>
+<script src="js/explain.js?v=RD4a"></script>
+<script src="js/shuffle.js?v=RD4a"></script>
 </body>
 </html>
