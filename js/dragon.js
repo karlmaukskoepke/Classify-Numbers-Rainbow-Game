@@ -11,7 +11,7 @@
 var P=new URLSearchParams(location.search);
 if(P.get('flappy')==='0')return;
 if(typeof triggerLevelUp!=='function'||typeof BANK==='undefined'||typeof MODES==='undefined')return;
-var RD2=P.get('rd2')!=='0',RD4=P.get('rd4')==='1';
+var RD2=P.get('rd2')!=='0',RD4=(P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0';
 if(RD4)RD2=true;
 
 // ── CONSTANTS (old Number Dragon values, per 60 Hz frame, at 768 px screen height) ──

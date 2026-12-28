@@ -1,11 +1,11 @@
 /* RD4 sorting game: one big title per bin, soft "true but not exact" drops, shuffling bins, hidden strings, longer timers.
-   Only with ?rd4=1 (default off: this file does nothing). Works by wrapping the page's own functions; index.html has four small hooks (window.RD4S).
+   LIVE since 12/28; ?rd4=0 turns it off. Works by wrapping the page's own functions; index.html has four small hooks (window.RD4S).
    Bins never move in the DOM: their places are CSS `order`, so what hangs in them, the drop targets and the click targets always travel together.
    Test helpers: &mode=mega|crazy|ultra|insane starts Play there at its starting streak; &streak=N also works with it. */
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-if(P.get('rd4')!=='1'||typeof classify!=='function')return;
+if(!((P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0')||typeof classify!=='function')return;
 var SLIDE_MS=500,IDS=ZONES.map(function(z){return z.id;}); // standard order
 var LEVELS=['normal','mega','crazy','ultra','insane'];
 

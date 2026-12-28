@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-if(P.get('rd4')!=='1')return;
+if(!((P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0'))return; // LIVE since 12/28, ?rd4=0 = off
 if(typeof DC==='undefined')return;
 
 // ── NUMBERS (curated, exact). Rational: n copies of 1/q, at most 8 pieces. ──

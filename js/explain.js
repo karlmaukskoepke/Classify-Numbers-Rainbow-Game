@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-var RD4=P.get('rd4')==='1'; // ?rd4=1 turns on all of rd3 plus the RD4 pictures (see the RD4 part below)
+var RD4=(P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0'; // LIVE since 12/28 (?rd4=0 = the version before): turns on all of rd3 plus the RD4 pictures (see the RD4 part below)
 if(P.get('rd3')!=='1'&&!RD4)return;
 if(typeof BANK==='undefined'||typeof classify!=='function')return;
 
