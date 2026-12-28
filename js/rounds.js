@@ -181,6 +181,7 @@ function gameOver(line){
   card.querySelector('[data-a=home]').onclick=function(){R=null;card.classList.remove('on');root.classList.remove('on');window.goToSplash();};
 }
 function begin(){
+  if(document.activeElement)document.activeElement.blur(); // the Play button keeps the focus, and the space bar would press it again
   root.classList.add('on');window.gameActive=true;
   if(R&&!R.over){if(G||!card.classList.contains('on')){G=null;roundCard('');}return;} // came back from Home: the round starts again
   var s=saved(),ts=Object.keys(s).map(Number).sort(function(a,b){return a-b;}),q=parseInt(P.get('round')||'',10);
@@ -414,6 +415,7 @@ window.addEventListener('keydown',function(e){
   if(!root.classList.contains('on')||document.getElementById('rd3x')||document.getElementById('vocab-overlay').classList.contains('show'))return;
   if(card.classList.contains('on')&&(e.key===' '||e.key==='Enter')&&!e.repeat&&onCard){e.preventDefault();e.stopImmediatePropagation();go();}
 },true);
+root.querySelector('.rr-top').addEventListener('click',function(){if(document.activeElement)document.activeElement.blur();}); // or the space bar would press Home again
 window.addEventListener('resize',fit);
 var vo=document.getElementById('vocab-overlay');if(vo)vo.style.zIndex=95;
 window.startGame=function(){
