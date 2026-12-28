@@ -7,7 +7,9 @@
       pose 'stand' | 'walk' (legs follow step, in px walked) | 'sit' | 'fly'      mouth 0-1 open      fire 0-1 flame length
       lean -1 (head up, for a flame into the air) .. 0 .. 1 (head down to the ground, to eat or sniff)      dizzy true = spiral eyes      skin = an id (default: the picked one)
       Returns {mx, my}: where the mouth is, in the same coordinates.
-   DragonPals.hatch(id)  → true if this is new. The egg cracks open the next time the home screen shows. Castle gem = 'gold'.
+   Also: spin (radians, for a flip)   whip true = a cracking tail.   Every skin breathes its own fire through the same fire number.
+   DragonPals.gem(level) → a castle gem. Returns {count: different ones so far, isNew, hatched}; the third hatches Goldie.
+   DragonPals.hatch(id)  → true if this is new. The egg cracks open the next time the home screen shows.
    DragonPals.has(id), DragonPals.pick(id), DragonPals.list */
 (function(){
 'use strict';
@@ -15,12 +17,12 @@ var P=new URLSearchParams(location.search);
 if(P.get('rd5')!=='1'&&P.get('gallery')!=='1'&&!P.get('castle'))return;
 
 var LIST=[
-  {id:'mama',name:'Mama',baby:false,how:'',c:{body:'#4b46a6',dark:'#2f2b74',line:'#b3a8ff',wing:'#6c63ff',wingLine:'#c6bfff',horn:'#a99cff',leg:'#5a51b8',belly:'#8f86e0',eye:'#1a0838'}},
-  {id:'crystal',name:'Crystal',baby:true,how:'Wake up the first 12 numbers',c:{body:'#7fd6ee',dark:'#3f9fc4',line:'#f0fdff',wing:'#b9f0ff',wingLine:'#ffffff',horn:'#e9fbff',leg:'#62bfdc',belly:'#dff8ff',eye:'#0b3c55'}},
-  {id:'midnight',name:'Midnight',baby:true,how:'Finish tier 1',c:{body:'#17172b',dark:'#0b0b17',line:'#7f86c9',wing:'#25254a',wingLine:'#8f97e0',horn:'#5b62a8',leg:'#1f1f3a',belly:'#2c2c50',eye:'#0a0a18'}},
-  {id:'ember',name:'Ember',baby:true,how:'Do all 4 lessons',c:{body:'#d8431f',dark:'#8f2410',line:'#ffc56b',wing:'#ff8a2a',wingLine:'#ffe08a',horn:'#ffd35c',leg:'#b8361a',belly:'#ffb04a',eye:'#3a0a00'}},
-  {id:'gold',name:'Goldie',baby:true,how:'Find a secret gem in the castle',c:{body:'#e0ac22',dark:'#97690c',line:'#fff3b8',wing:'#ffd84f',wingLine:'#fff8d6',horn:'#fffbe6',leg:'#c08d14',belly:'#ffe98c',eye:'#3a2600'}},
-  {id:'rainbow',name:'Prism',baby:true,how:'Wake up every number',c:{body:'#ff5a7a',dark:'#7a3bd0',line:'#ffffff',wing:'#38c6ff',wingLine:'#ffffff',horn:'#ffe14d',leg:'#ff9a3d',belly:'#fff0b3',eye:'#24103d'}}
+  {id:'mama',name:'Mama',baby:false,breath:'fire',fires:['#e2431e','#ff9326','#ffe600','#fffbe0'],how:'',c:{body:'#4b46a6',dark:'#2f2b74',line:'#b3a8ff',wing:'#6c63ff',wingLine:'#c6bfff',horn:'#a99cff',leg:'#5a51b8',belly:'#8f86e0',eye:'#1a0838'}},
+  {id:'crystal',name:'Crystal',baby:true,breath:'ice',fires:['#2a9fd6','#7fdcff','#d6f7ff','#ffffff'],how:'Wake up 12 numbers',c:{body:'#7fd6ee',dark:'#3f9fc4',line:'#f0fdff',wing:'#b9f0ff',wingLine:'#ffffff',horn:'#e9fbff',leg:'#62bfdc',belly:'#dff8ff',eye:'#0b3c55'}},
+  {id:'midnight',name:'Midnight',baby:true,breath:'bolt',fires:['#4b2bd1','#8f6bff','#cdbcff','#ffffff'],how:'Finish tier 2',c:{body:'#17172b',dark:'#0b0b17',line:'#7f86c9',wing:'#25254a',wingLine:'#8f97e0',horn:'#5b62a8',leg:'#1f1f3a',belly:'#2c2c50',eye:'#0a0a18'}},
+  {id:'ember',name:'Ember',baby:true,breath:'lava',fires:['#b3121d','#ff4a12','#ffb02e','#fff3c4'],how:'Finish every lesson',c:{body:'#d8431f',dark:'#8f2410',line:'#ffc56b',wing:'#ff8a2a',wingLine:'#ffe08a',horn:'#ffd35c',leg:'#b8361a',belly:'#ffb04a',eye:'#3a0a00'}},
+  {id:'gold',name:'Goldie',baby:true,breath:'coins',fires:['#c98a00','#ffc21f','#ffe680','#fffdf0'],how:'Find 3 secret castle gems',c:{body:'#e0ac22',dark:'#97690c',line:'#fff3b8',wing:'#ffd84f',wingLine:'#fff8d6',horn:'#fffbe6',leg:'#c08d14',belly:'#ffe98c',eye:'#3a2600'}},
+  {id:'rainbow',name:'Prism',baby:true,breath:'ray',fires:['#ff5a7a','#ffb03d','#ffe14d','#ffffff'],how:'Wake up every number',c:{body:'#ff5a7a',dark:'#7a3bd0',line:'#ffffff',wing:'#38c6ff',wingLine:'#ffffff',horn:'#ffe14d',leg:'#ff9a3d',belly:'#fff0b3',eye:'#24103d'}}
 ];
 var BY={};LIST.forEach(function(d){BY[d.id]=d;});
 
@@ -35,7 +37,11 @@ var S=window.PalProgress.load();S.have=S.have||{};S.met=S.met||{};
 var ALL=P.get('awake')==='all'||P.get('pals')==='all',subs=[];
 function save(){window.PalProgress.save(S);}
 function has(id){return id==='mama'||ALL||!!S.have[id];}
-function hatch(id){if(!BY[id]||has(id))return false;S.have[id]=1;save();subs.forEach(function(f){f(id);});return true;}
+function gem(level){ // one gem per castle level; three different ones hatch the golden egg
+  var g=S.gems||(S.gems={});if(level==null){try{level=Math.ceil(window.__rounds.R.round/6);}catch(e){level=1;}}
+  var isNew=!g[level];g[level]=1;var n=Math.min(3,Object.keys(g).length),h=n>=3&&!has('gold');if(h)S.have.gold=1;save();if(h)subs.forEach(function(f){f('gold');});return{count:n,isNew:isNew,hatched:h};
+}
+function hatch(id){if(id==='gold'){var h=has('gold');gem();return!h&&has('gold');}if(!BY[id]||has(id))return false;S.have[id]=1;save();subs.forEach(function(f){f(id);});return true;}
 function pick(id){if(!has(id))return false;S.pick=id;save();return true;}
 function current(){var q=P.get('pal');return BY[q]||(S.pick&&has(S.pick)&&BY[S.pick])||BY.mama;}
 
@@ -61,17 +67,30 @@ function wing(cx,d,x,y,flap,back,s){ // three fingers and a scalloped edge. flap
 function spiral(cx,x,y,r,a){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.strokeStyle='#d6246e';cx.lineWidth=2.4;cx.beginPath();for(var i=0;i<=36;i++){var t=i/36*13,q=r*0.92*i/36;cx.lineTo(Math.cos(t)*q,Math.sin(t)*q);}cx.stroke();cx.restore();}
 function star(cx,x,y,r){cx.beginPath();for(var i=0;i<8;i++){var a=i*Math.PI/4,q=i%2?r*0.32:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}cx.closePath();cx.fill();}
 
+function breathe(cx,d,k,t){ // from the mouth, toward +x. The same flame for all, plus something of its own
+  var L=30+k*110,F=d.fires,i,q;
+  if(d.breath==='ray'){['#ff4d5e','#ff9a3d','#ffe14d','#45d483','#38b6ff','#a06bff'].forEach(function(c,j){cx.fillStyle=c;cx.globalAlpha=0.9;var y0=(j-2.5)*2,y1=(j-2.5)*(7+k*3)+Math.sin(t*14+j)*2,h0=1.4,h1=(4+k*2);cx.beginPath();cx.moveTo(0,y0-h0);cx.lineTo(L*1.15,y1-h1);cx.lineTo(L*1.15,y1+h1);cx.lineTo(0,y0+h0);cx.fill();});cx.globalAlpha=1;cx.fillStyle='#fff';for(i=0;i<5;i++){q=(t*2.2+i/5)%1;star(cx,q*L*1.1,Math.sin(i*5)*q*18,5);}return;}
+  if(d.breath==='bolt'){for(i=0;i<3;i++){var sd=Math.floor(t*18)*7+i*31;cx.beginPath();cx.moveTo(0,0);for(q=1;q<=7;q++){var r=Math.sin(sd+q*91.7)*43758.5;r=r-Math.floor(r)-0.5;cx.lineTo(L*1.2*q/7,r*(q*6*(0.5+k))+(i-1)*q*2.4);}cx.lineJoin='miter';cx.strokeStyle=F[0];cx.lineWidth=8;cx.globalAlpha=0.55;cx.stroke();cx.globalAlpha=1;cx.strokeStyle=i===1?F[3]:F[2];cx.lineWidth=i===1?3.4:2;cx.stroke();}return;}
+  F.forEach(function(f,j){var n=[1,0.72,0.42,0.2][j],w=(8+k*20)*n*(1+Math.sin(t*31+j*2)*0.13)*(d.breath==='lava'?1.3:1),l=L*n*(0.9+Math.sin(t*23+j)*0.1);cx.fillStyle=f;cx.beginPath();cx.moveTo(0,-3);cx.quadraticCurveTo(l*0.55,-w*1.3,l,Math.sin(t*19)*5);cx.quadraticCurveTo(l*0.55,w*1.3,0,3);cx.closePath();cx.fill();});
+  if(d.breath==='fire')return;
+  for(i=0;i<7;i++){q=(t*1.9+i/7)%1;var x=q*L*1.35,y=Math.sin(i*2.4)*q*30+(d.breath==='ice'?0:q*q*22);cx.save();cx.translate(x,y);cx.globalAlpha=Math.min(1,(1-q)*2);
+    if(d.breath==='ice'){cx.rotate(Math.sin(i*2.4)*0.5);cx.fillStyle=i%2?'#ffffff':'#a9ecff';cx.strokeStyle='#3fa8d8';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-9,0);cx.lineTo(0,-4.5);cx.lineTo(14,0);cx.lineTo(0,4.5);cx.closePath();cx.fill();cx.stroke();}
+    else if(d.breath==='lava'){cx.fillStyle=F[1];cx.beginPath();cx.arc(0,0,6-q*2,0,7);cx.fill();cx.fillStyle=F[2];cx.beginPath();cx.arc(-1.5,-1.5,3-q,0,7);cx.fill();}
+    else{cx.scale(Math.abs(Math.cos(t*9+i))*0.8+0.2,1);cx.fillStyle=F[1];cx.strokeStyle='#fff6c9';cx.lineWidth=1.6;cx.beginPath();cx.arc(0,0,6.5,0,7);cx.fill();cx.stroke();}
+    cx.restore();}
+}
 function draw(cx,o){
   var d=BY[o.skin]||current(),c=d.c,t=o.t||0,s=o.s==null?1:o.s,face=o.face||1,pose=o.pose||'stand',walk=pose==='walk',fly=pose==='fly',sit=pose==='sit',baby=d.baby;
   var st=(o.step||0)/15,bob=walk?Math.abs(Math.sin(st))*-3:fly?Math.sin(t*7)*5-26:Math.sin(t*1.8)*1.5,lean=o.lean||0,mouth=Math.max(o.mouth||0,o.fire?1:0);
   cx.save();cx.translate(o.x,o.y);cx.scale(s*face,s);
+  if(o.spin){cx.translate(-12,-58);cx.rotate(o.spin);cx.translate(12,58);}
   // soft shadow on the floor
-  cx.save();cx.fillStyle='rgba(0,0,0,0.32)';cx.beginPath();cx.ellipse(-8,0,64,8,0,0,7);cx.fill();cx.restore();
+  if(!o.air){cx.save();cx.fillStyle='rgba(0,0,0,0.32)';cx.beginPath();cx.ellipse(-8,0,64,8,0,0,7);cx.fill();cx.restore();}
   if(d.id==='gold'||d.id==='rainbow'||d.id==='crystal'){var gl=cx.createRadialGradient(-10,-55,10,-10,-55,110);gl.addColorStop(0,d.id==='gold'?'rgba(255,215,80,0.22)':d.id==='crystal'?'rgba(170,240,255,0.2)':'rgba(255,160,230,0.18)');gl.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(-10,-55,110,0,7);cx.fill();}
   var pitch=sit?-0.42:0,bx=-14,by=(sit?-40:-52)+bob;
   // tail: a string of digit beads, like every dragon in the game
   var N=9,tx=bx-38,ty=by+(sit?20:6);cx.lineWidth=3;
-  for(var i=N;i>=1;i--){var k=i/N,wx=tx-i*10.5+(sit?k*k*18:0),wy=ty+Math.sin(t*2.4-i*0.55+st*0.6)*k*8+(sit?Math.min(16,i*4):k*22-k*k*36),r=11.5-i*0.75;
+  for(var i=N;i>=1;i--){var k=i/N,wx=tx-i*10.5+(sit?k*k*18:0),wy=ty+Math.sin(t*(o.whip?17:2.4)-i*0.55+st*0.6)*k*(o.whip?34:8)+(sit?Math.min(16,i*4):k*22-k*k*36),r=11.5-i*0.75;
     cx.beginPath();cx.arc(wx,wy,r,0,7);cx.fillStyle=c.dark;cx.fill();cx.strokeStyle=DIG[(i*3+1)%10];cx.stroke();}
   // far legs, far wing
   var top=by+16;
@@ -111,7 +130,7 @@ function draw(cx,o){
   else{cx.fillStyle='#fff';cx.beginPath();cx.ellipse(4,-8,7.6,8.4,0,0,7);cx.fill();cx.fillStyle=d.id==='midnight'?'#ffd700':c.eye;cx.beginPath();cx.ellipse(6+(o.look||0)*2,-7.5,4.2,5,0,0,7);cx.fill();if(d.id==='midnight'){cx.fillStyle='#000';cx.beginPath();cx.ellipse(6.4,-7.5,1.5,4.4,0,0,7);cx.fill();}cx.fillStyle='#fff';cx.beginPath();cx.arc(7.5,-10.5,1.8,0,7);cx.fill();
     if(!baby){cx.strokeStyle=c.eye;cx.lineWidth=2;cx.beginPath();cx.moveTo(-3,-13);cx.lineTo(-8,-17);cx.moveTo(0,-16);cx.lineTo(-3,-21);cx.stroke();}} // mama has eyelashes
   // fire
-  if(o.fire>0){var L=30+o.fire*110;cx.save();cx.translate(snout+6,8);[['#e2431e',1],['#ff9326',0.72],['#ffe600',0.42],['#fffbe0',0.2]].forEach(function(f,q){var w=(8+o.fire*20)*f[1]*(1+Math.sin(t*31+q*2)*0.13),l=L*f[1]*(0.9+Math.sin(t*23+q)*0.1);cx.fillStyle=f[0];cx.beginPath();cx.moveTo(0,-3);cx.quadraticCurveTo(l*0.55,-w*1.3,l,Math.sin(t*19)*5);cx.quadraticCurveTo(l*0.55,w*1.3,0,3);cx.closePath();cx.fill();});cx.restore();}
+  if(o.fire>0){cx.save();cx.translate(snout+6,8);breathe(cx,d,o.fire,t);cx.restore();}
   cx.restore();
   // skin effects
   if(d.id==='midnight'||d.id==='crystal'||d.id==='gold'){cx.fillStyle=d.id==='gold'?'#fffbe0':'#ffffff';for(i=0;i<9;i++){var tw=Math.sin(t*2.6+i*2.1);if(tw<0.15)continue;cx.globalAlpha=tw;var g=(i*47)%100/100,h=(i*31)%100/100;star(cx,bx-44+g*112,by-34+h*52-(g>0.6?22:0),(d.id==='midnight'?5.5:4.5)*tw);}cx.globalAlpha=1;}
@@ -120,9 +139,9 @@ function draw(cx,o){
   cx.restore();
   var m=baby?1.22:1,ox=(snout+6)*m,oy=8*m;return{mx:o.x+s*face*(hx+ox*Math.cos(tilt)-oy*Math.sin(tilt)),my:o.y+s*(hy+ox*Math.sin(tilt)+oy*Math.cos(tilt))};
 }
-function egg(cx,id,x,y,s,t,crack,shake){ // sits on y. crack 0-1
+function egg(cx,id,x,y,s,t,crack,shake,bare){ // sits on y. crack 0-1
   var c=BY[id].c;cx.save();cx.translate(x,y);cx.scale(s,s);cx.fillStyle='rgba(0,0,0,0.3)';cx.beginPath();cx.ellipse(0,1,34,6,0,0,7);cx.fill();
-  cx.strokeStyle='#8a6a3e';cx.lineWidth=5;cx.lineCap='round';for(var i=0;i<9;i++){cx.beginPath();cx.moveTo(-38+i*8,-2+(i%2)*3);cx.lineTo(-24+i*8,-8-(i%3)*3);cx.stroke();} // nest
+  var i;cx.strokeStyle='#8a6a3e';cx.lineWidth=5;cx.lineCap='round';if(!bare)for(i=0;i<9;i++){cx.beginPath();cx.moveTo(-38+i*8,-2+(i%2)*3);cx.lineTo(-24+i*8,-8-(i%3)*3);cx.stroke();} // nest
   cx.rotate(Math.sin(t*26)*0.09*(shake||0)+Math.sin(t*1.3+x)*0.015);
   cx.beginPath();cx.moveTo(0,-68);cx.bezierCurveTo(21,-66,30,-38,28,-24);cx.bezierCurveTo(26,-4,-26,-4,-28,-24);cx.bezierCurveTo(-30,-38,-21,-66,0,-68);
   var g=cx.createRadialGradient(-9,-46,3,0,-32,40);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,id==='rainbow'?'#ffd9ec':c.belly);g.addColorStop(1,id==='midnight'?'#0b0b17':c.dark);cx.fillStyle=id==='rainbow'?grad(cx,BY.rainbow,-20,-60,22,-8):g;cx.fill();cx.strokeStyle=c.line;cx.lineWidth=2.4;cx.stroke();
@@ -130,6 +149,6 @@ function egg(cx,id,x,y,s,t,crack,shake){ // sits on y. crack 0-1
   if(crack>0){cx.strokeStyle='#1a1026';cx.lineWidth=2.8;cx.lineJoin='round';var Z=[[-29,-34],[-19,-40],[-11,-30],[-2,-41],[7,-31],[16,-40],[29,-33]],n=Math.max(1,crack*6);cx.beginPath();cx.moveTo(Z[0][0],Z[0][1]);for(i=1;i<=6;i++){if(i<=n)cx.lineTo(Z[i][0],Z[i][1]);else{var k=n-i+1;if(k>0)cx.lineTo(Z[i-1][0]+(Z[i][0]-Z[i-1][0])*k,Z[i-1][1]+(Z[i][1]-Z[i-1][1])*k);break;}}cx.stroke();}
   cx.restore();
 }
-window.DragonSkin={current:function(){var d=current(),c=Object.assign({fire:'#ff9326',id:d.id,name:d.name,baby:d.baby},d.c);return c;}}; // just the colors
-window.DragonPals={list:LIST,current:current,has:has,hatch:hatch,pick:pick,draw:draw,egg:egg,state:S,save:save,onHatch:function(f){subs.push(f);}};
+window.DragonSkin={current:function(){var d=current(),c=Object.assign({fire:d.fires[1],fires:d.fires,breath:d.breath,id:d.id,name:d.name,baby:d.baby},d.c);return c;}}; // just the colors
+window.DragonPals={list:LIST,gem:gem,current:current,has:has,hatch:hatch,pick:pick,draw:draw,egg:egg,state:S,save:save,onHatch:function(f){subs.push(f);}};
 })();
