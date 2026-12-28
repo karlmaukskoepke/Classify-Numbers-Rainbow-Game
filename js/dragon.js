@@ -719,6 +719,10 @@ function drawBead(c,seg,i,n,scaleMul,alphaMul){
   if(r>6){cx.fillStyle='#fff';cx.font='700 '+Math.round(r*0.88)+'px Space Mono,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(c.ch,seg.x,seg.y+1);}
   cx.globalAlpha=1;
 }
+// the picked dragon's colors (js/pals.js, rd5 only); mama keeps the colors this game always had
+var SKIN=null;
+function pickSkin(){SKIN=null;if(D.r5)try{var k=window.DragonSkin&&DragonSkin.current();if(k&&k.id!=='mama')SKIN=k;}catch(e){}}
+function pc(name,own,alpha){return SKIN&&SKIN[name]?SKIN[name]+(alpha||''):own;}
 function drawHead(x,y,vy){
   var egg=RD4?(D.eggT>0?Math.min(1,D.eggT/250):0):1; // RD4: the number shows in the egg only right after eating it
   if(D.state==='exploding')return;
@@ -726,20 +730,20 @@ function drawHead(x,y,vy){
   var ang=Math.min(Math.max(vy/S*0.04,-0.45),0.65),f=D.tf;
   cx.save();cx.translate(x,y);if(RD4&&D.runK>0.02)drawLegs(D.runK);cx.rotate(ang);
   // neck
-  cx.fillStyle='#181830';cx.beginPath();cx.arc(-R*0.8,0,R*0.55,0,Math.PI*2);cx.fill();
-  cx.strokeStyle='rgba(120,100,255,0.4)';cx.lineWidth=1;cx.beginPath();cx.arc(-R*0.8,0,R*0.55,0,Math.PI*2);cx.stroke();
+  cx.fillStyle=pc('dark','#181830');cx.beginPath();cx.arc(-R*0.8,0,R*0.55,0,Math.PI*2);cx.fill();
+  cx.strokeStyle=pc('line','rgba(120,100,255,0.4)');cx.lineWidth=1;cx.beginPath();cx.arc(-R*0.8,0,R*0.55,0,Math.PI*2);cx.stroke();
   // wings
   var wb=Math.sin(f*0.12)*10*S;
-  cx.fillStyle='rgba(108,99,255,0.5)';cx.beginPath();cx.moveTo(-R*0.2,-R*0.4);
+  cx.fillStyle=pc('wing','rgba(108,99,255,0.5)','cc');cx.beginPath();cx.moveTo(-R*0.2,-R*0.4);
   cx.quadraticCurveTo(-R*1.6,-R*1.3+wb,0,-R*0.95+wb*0.3);cx.quadraticCurveTo(R*0.1,-R*0.6,-R*0.2,-R*0.4);cx.fill();
-  cx.fillStyle='rgba(108,99,255,0.28)';cx.beginPath();cx.moveTo(-R*0.2,R*0.3);
+  cx.fillStyle=pc('wing','rgba(108,99,255,0.28)','77');cx.beginPath();cx.moveTo(-R*0.2,R*0.3);
   cx.quadraticCurveTo(-R*1.5,R*1.2-wb,0,R*0.85-wb*0.3);cx.quadraticCurveTo(R*0.1,R*0.55,-R*0.2,R*0.3);cx.fill();
   // skull
-  var sg=cx.createRadialGradient(-R*0.15,-R*0.25,R*0.1,0,0,R);sg.addColorStop(0,'#3a3a70');sg.addColorStop(0.6,'#20204a');sg.addColorStop(1,'#0c0c22');
+  var sg=cx.createRadialGradient(-R*0.15,-R*0.25,R*0.1,0,0,R);sg.addColorStop(0,pc('belly','#3a3a70'));sg.addColorStop(0.6,pc('body','#20204a'));sg.addColorStop(1,pc('dark','#0c0c22'));
   cx.fillStyle=sg;cx.beginPath();cx.arc(0,0,R,0,Math.PI*2);cx.fill();
-  cx.strokeStyle='rgba(140,120,255,0.5)';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,R,0,Math.PI*2);cx.stroke();
+  cx.strokeStyle=pc('line','rgba(140,120,255,0.5)');cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,R,0,Math.PI*2);cx.stroke();
   // horns
-  cx.fillStyle='#8070e0';cx.shadowColor='#6c63ff';cx.shadowBlur=8;
+  cx.fillStyle=pc('horn','#8070e0');cx.shadowColor=pc('wing','#6c63ff');cx.shadowBlur=8;
   cx.beginPath();cx.moveTo(-R*0.2,-R*0.85);cx.lineTo(-R*0.38,-R*1.55);cx.lineTo(0,-R*0.9);cx.closePath();cx.fill();
   cx.beginPath();cx.moveTo(R*0.15,-R*0.88);cx.lineTo(R*0.05,-R*1.5);cx.lineTo(R*0.38,-R*0.88);cx.closePath();cx.fill();cx.shadowBlur=0;
   // eye
@@ -753,16 +757,16 @@ function drawHead(x,y,vy){
   if(D.r5&&D.dizzy>0)drawDizzy5(ex,ey);
   // snout
   var sl=R*(D.r5?2.0:2.8),tip=R*0.10;
-  cx.fillStyle='#1c1c40';cx.beginPath();cx.moveTo(R*0.7,-R*0.15);cx.quadraticCurveTo(R*1.4,-R*0.22,R*0.7+sl,-tip*0.5);
+  cx.fillStyle=pc('body','#1c1c40');cx.beginPath();cx.moveTo(R*0.7,-R*0.15);cx.quadraticCurveTo(R*1.4,-R*0.22,R*0.7+sl,-tip*0.5);
   cx.lineTo(R*0.7+sl,tip*0.5);cx.quadraticCurveTo(R*1.4,R*0.05,R*0.7,R*0.08);cx.closePath();cx.fill();
-  cx.strokeStyle='rgba(140,120,255,0.45)';cx.lineWidth=1;cx.stroke();
-  cx.fillStyle='#161630';cx.beginPath();cx.moveTo(R*0.7,R*0.18);cx.quadraticCurveTo(R*1.4,R*0.30,R*0.7+sl,tip*0.5+2);
+  cx.strokeStyle=pc('line','rgba(140,120,255,0.45)');cx.lineWidth=1;cx.stroke();
+  cx.fillStyle=pc('leg','#161630');cx.beginPath();cx.moveTo(R*0.7,R*0.18);cx.quadraticCurveTo(R*1.4,R*0.30,R*0.7+sl,tip*0.5+2);
   cx.lineTo(R*0.7+sl,-tip*0.5);cx.quadraticCurveTo(R*1.4,R*0.08,R*0.7,R*0.08);cx.closePath();cx.fill();
-  cx.strokeStyle='rgba(130,110,255,0.38)';cx.lineWidth=1;cx.stroke();
+  cx.strokeStyle=pc('line','rgba(130,110,255,0.38)');cx.lineWidth=1;cx.stroke();
   cx.fillStyle='rgba(235,230,255,0.9)';
   for(var t1=0;t1<5;t1++){var tx=R*0.85+t1*(sl-R*0.3)/5,ty=R*0.08-(t1/5)*R*0.08;cx.beginPath();cx.moveTo(tx-3*S,ty);cx.lineTo(tx,ty+7*S);cx.lineTo(tx+3*S,ty);cx.fill();}
   for(var t2=0;t2<5;t2++){var tx2=R*0.85+t2*(sl-R*0.3)/5+R*0.05,ty2=R*0.18-(t2/5)*R*0.06;cx.beginPath();cx.moveTo(tx2-3*S,ty2-1);cx.lineTo(tx2,ty2-7*S);cx.lineTo(tx2+3*S,ty2-1);cx.fill();}
-  cx.fillStyle='rgba(100,80,200,0.55)';
+  cx.fillStyle=pc('dark','rgba(100,80,200,0.55)');
   cx.beginPath();cx.ellipse(R*0.7+sl-R*0.35,-R*0.08,3*S,2*S,0.2,0,Math.PI*2);cx.fill();
   cx.beginPath();cx.ellipse(R*0.7+sl-R*0.22,-R*0.04,2.5*S,1.5*S,0.2,0,Math.PI*2);cx.fill();
   // number egg
@@ -1212,11 +1216,11 @@ function drawLegs(k){ // the dragon grows a body and legs for the ground run
   var leg=function(hx,p,front){
     var a=air?(front?0.7:-0.7):Math.sin(ph+p)*0.75,lift=air?0.3:Math.max(0,Math.cos(ph+p))*0.32;
     var kx=hx+Math.sin(a)*R*0.5,ky=R*0.3+R*0.55*k,fx=hx+Math.sin(a)*R*0.95,fy=R*0.3+(R*1.17-lift*R)*k;
-    cx.strokeStyle=front?'#6f62d6':'#463c92';cx.lineWidth=R*0.32;cx.beginPath();cx.moveTo(hx,R*0.3);cx.lineTo(kx,ky);cx.lineTo(fx,fy-R*0.12);cx.stroke();
-    cx.fillStyle=front?'#8f82f0':'#5b50ae';cx.beginPath();cx.ellipse(fx+R*0.14,fy-R*0.08,R*0.3,R*0.13,0,0,Math.PI*2);cx.fill();
+    cx.strokeStyle=front?pc('leg','#6f62d6'):pc('dark','#463c92');cx.lineWidth=R*0.32;cx.beginPath();cx.moveTo(hx,R*0.3);cx.lineTo(kx,ky);cx.lineTo(fx,fy-R*0.12);cx.stroke();
+    cx.fillStyle=front?pc('horn','#8f82f0'):pc('leg','#5b50ae');cx.beginPath();cx.ellipse(fx+R*0.14,fy-R*0.08,R*0.3,R*0.13,0,0,Math.PI*2);cx.fill();
   };
   leg(-R*1.45,Math.PI,false);leg(R*0.05,0,false);
-  cx.globalAlpha=k;cx.fillStyle='#2a2860';cx.strokeStyle='rgba(140,120,255,0.6)';cx.lineWidth=2;cx.beginPath();cx.ellipse(-R*0.8,R*0.2,R*1.15,R*0.66,0,0,Math.PI*2);cx.fill();cx.stroke();cx.globalAlpha=1;
+  cx.globalAlpha=k;cx.fillStyle=pc('body','#2a2860');cx.strokeStyle=pc('line','rgba(140,120,255,0.6)');cx.lineWidth=2;cx.beginPath();cx.ellipse(-R*0.8,R*0.2,R*1.15,R*0.66,0,0,Math.PI*2);cx.fill();cx.stroke();cx.globalAlpha=1;
   leg(-R*1.2,0,true);leg(R*0.3,Math.PI,true);
   cx.restore();
 }
@@ -1500,6 +1504,7 @@ function open5(opts,done){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   resize();
   D.r5={level:lv,round:opts.round,done:done,points:0,floor:[],roofs:[],rocks:[],plats:[],low:[],hgt:0,hk:Math.random()<0.5?'fire':'spikes'};
+  pickSkin();
   D.gates=[];D.particles=[];D.hearts=HEARTS;D.passed=0;D.spawned=GATES_TOTAL;D.invinc=0;D.switchWait=0;D.log=[];
   D.cfg={kind:'r5',speed:L.speed,drift:false,climb:false,run:false,low:false,news:L.news};
   D.plan={look:{},zoneAt:{}};D.carry=null;D.hold=null;D.reveal=null;D.neutral=0;

@@ -151,8 +151,9 @@ function endRound(won,line){ // what happens after any round
 }
 function gameOver(line){
   R.over=true;drawTop();
-  openCard((line?'<div class="res">'+line+'</div>':'')+'<div class="h" style="color:#ff5577">GAME OVER</div><div class="s">You reached level '+R.round+'</div><div class="k" style="font-size:min(9vh,6vw)">'+R.score+' points</div><div class="n">Test version: this score is not saved to the class board.</div><div class="row"><button type="button" data-a="again">Play again</button><button type="button" data-a="home">Home</button></div>',null);
-  card.querySelector('[data-a=again]').onclick=function(){var due=gate('due',R);R=null;card.classList.remove('on');if(due)return home();begin();};
+  openCard((line?'<div class="res">'+line+'</div>':'')+'<div class="h" style="color:#ff5577">GAME OVER</div><div class="s">You reached level '+R.round+'</div><div class="k" style="font-size:min(9vh,6vw)">'+R.score+' points</div><div class="n">Test version: this score is not saved to the class board.</div>'+(window.HomeGate?'<div class="go">Back to the dragons ▶</div>':'<div class="row"><button type="button" data-a="again">Play again</button><button type="button" data-a="home">Home</button></div>'),window.HomeGate?function(){R=null;home();}:null);
+  if(window.HomeGate)return; // the home screen shows what to do before the next run
+  card.querySelector('[data-a=again]').onclick=function(){R=null;card.classList.remove('on');begin();};
   card.querySelector('[data-a=home]').onclick=function(){R=null;card.classList.remove('on');root.classList.remove('on');window.goToSplash();};
 }
 function begin(){
