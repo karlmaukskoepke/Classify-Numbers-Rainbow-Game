@@ -177,7 +177,7 @@ function fresh(visit,done,only){
   buildGrid(visit,only?0:pickLayout());var SLOTS=L.slots,BATS=L.bats;
   var pairs=deal(visit),nums=[];
   pairs.forEach(function(p,i){p.forEach(function(n,j){var s=SLOTS[i*2+j];nums.push({n:n,x:s[0]*T+T/2,y:s[1]*T,area:s[2],near:0,digits:0,seen:false,known:false,gone:false,shake:0,ph:Math.random()*6});});});
-  return{on:true,only:!!only,visit:visit,done:done,state:'intro',card:null,cardT:0,t:0,points:0,health:HEALTH,row:0,right:0,wrong:0,nums:nums,open:false,won:null,
+  return{on:true,only:only||false,visit:visit,done:done,state:'intro',card:null,cardT:0,t:0,points:0,health:HEALTH,row:0,right:0,wrong:0,nums:nums,open:false,won:null,
     d:{x:L.start[0]*T,y:L.start[1]*T,late:0,glide:false,vx:0,vy:0,face:1,ground:true,flapT:0,fireT:0,mouth:0,inv:0,step:0,drop:0},safe:{x:L.start[0]*T,y:L.start[1]*T},time:visit===1?150:120,bonus:0,room:-1,title:null,titleT:9,gem:false,
     spiders:visit<2?[]:L.spiders.map(function(q,i){return{x0:(q[0]+0.5)*T,x1:(q[1]+0.5)*T,top:q[2]*T,x:(q[0]+0.5+(q[1]-q[0])*(i%2?0.8:0.2))*T,dir:i%2?-1:1,len:0,st:'walk',wait:0,dead:false};}),
     crocs:L.crocs.map(function(q){return{hx:q[0]*T,x:q[0]*T,sy:q[1]*T+14,up:0,vy:0,st:'swim',wait:0.5,hp:2,hit:0,dead:false,dir:1};}),
@@ -223,7 +223,7 @@ function showCard(c){G.card=c;G.cardT=0;G.state='card';keys={};}
 var POI_END=5.2;
 function nextCard(){
   var c=G.card;if(!c||G.cardT<0.6)return;
-  if(c.type==='poi'){if(G.cardT<POI_END){G.cardT=POI_END;return;}if(c.step===0)showCard({type:'poi',step:1});else if(G.only)finish(true);else showCard({type:'intro'});return;} // an early click shows the finished picture first
+  if(c.type==='poi'){if(G.cardT<POI_END){G.cardT=POI_END;return;}if(c.step===0&&G.only!==1)showCard({type:'poi',step:1});else if(G.only)finish(true);else showCard({type:'intro'});return;} // an early click shows the finished picture first
   G.card=null;
   if(c.type==='intro'){G.state='play';return;}
   if(c.type==='pause'){G.state='play';return;}
@@ -562,9 +562,9 @@ function build(){
 }
 function open(o,done,only){
   var v=Math.max(1,Math.min(3,Math.floor(o&&o.level)||1));if(!root)build();
-  G=fresh(v,done,only);keys={};root.style.display='block';size();showCard({type:v>2?'poi':'intro',step:0});last=performance.now();acc=0;requestAnimationFrame(loop);
+  G=fresh(v,done,only);keys={};root.style.display='block';size();showCard({type:v>2?'poi':'intro',step:only===2?1:0});last=performance.now();acc=0;requestAnimationFrame(loop);
 }
-window.PoisonIntro={open:function(done){open({level:3},function(){if(done)done();},true);}}; // the two poison cards by themselves; done() runs once, after they are gone
+window.PoisonIntro={open:function(done,o){open({level:3},function(){if(done)done();},(o&&o.card)||true);}}; // the poison cards by themselves: both, or {card:1} for √−4, {card:2} for 5/0; done() runs once, after they are gone
 window.CastleRound={open:open,isOpen:function(){return G.on;},_test:{L:function(){return L;},grid:function(){return grid;},info:info,ROOTS:ROOTS,OTHER:OTHER,deal:deal,G:function(){return G;},step:step,draw:draw,keys:function(){return keys;},flap:flap,fire:fire,next:nextCard,at:at,manual:function(m){manual=m;}}};
 if(AUTO){var go=function(v){open({level:v},function(r){go(r.won?Math.min(3,v+1):v);});};go(+AUTO||1);}
 })();
