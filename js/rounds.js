@@ -22,30 +22,50 @@ var SIGNS=each('−√4 −√25 0/5 ∛−8 ∛−27 −7 8/4','whole').concat(
 var NEI=each('√−4 √−9 √−1 √−25 √−7 5/0 1/0 12/0','neither');
 var TWINS=each('−√4 −√9 0/5 0/12 ∛−8 ∛−64','whole').concat(each('−√7 √7','irr-sqrt'));
 
+// ── TIER 4: WORKED NUMBERS ── w: 'display > step > step # why @ value'. {a|b} is a tall fraction. The value is what it equals (js/explain.js, valOf).
+function sup(x){return x.replace(/[⁻⁰¹²³⁴⁵]+/g,function(m){return'<sup>'+m.replace(/./g,function(c){return'−012345'['⁻⁰¹²³⁴⁵'.indexOf(c)];})+'</sup>';});}
+function w(list){return list.map(function(x){
+  var v=x.split(' @ '),y=v[0].split(' # '),p=y[0].split(' > '),q=window.__rd3.valOf(v[1]),a='irr-dec';
+  if(q.rational){var d=q.d,g=function(k){while(d%k===0n)d/=k;};if(q.n%q.d===0n)a='whole';else{g(2n);g(5n);a=d===1n?'frac-term':'frac-rep';}} // the values are in lowest terms
+  return N(p[0],a,{displayHTML:sup(p[0]),val:v[1],why:y[1]||'',steps:p.slice(1).map(function(z){return sup(z).replace(/\{([^|{}]+)\|([^|{}]+)\}/g,'<span class="r4f"><b>$1</b><i></i><u>$2</u></span>');})});
+});}
+var POW=w(['2⁻³ > {1|2³} > {1|8} @ 1/8','2⁻¹ > {1|2} @ 1/2','5⁻² > {1|5²} > {1|25} @ 1/25','10⁻² > {1|10²} > {1|100} @ 1/100','4⁻² > {1|4²} > {1|16} @ 1/16','3⁻² > {1|3²} > {1|9} @ 1/9','3⁻¹ > {1|3} @ 1/3','6⁻¹ > {1|6} @ 1/6','3⁻³ > {1|3³} > {1|27} @ 1/27',
+  '(1/2)⁻² > 2² > 4 # A negative power flips the fraction. @ 4','(1/3)⁻² > 3² > 9 # A negative power flips the fraction. @ 9','(1/5)⁻¹ > 5 # A negative power flips the fraction. @ 5','1⁻⁴ > {1|1⁴} > 1 @ 1','(2/3)⁻¹ > {3|2} # A negative power flips the fraction. @ 3/2','(3/4)⁻¹ > {4|3} # A negative power flips the fraction. @ 4/3',
+  '(√5)⁻² > {1|(√5)²} > {1|5} # √5 × √5 = 5 @ 1/5','(√3)⁻² > {1|(√3)²} > {1|3} # √3 × √3 = 3 @ 1/3','(√2)⁻¹ > {1|√2} # 1 ÷ an irrational number is still irrational. @ √(1/2)','(√3)⁻¹ > {1|√3} # 1 ÷ an irrational number is still irrational. @ √(1/3)','(√7)⁻¹ > {1|√7} # 1 ÷ an irrational number is still irrational. @ √(1/7)','π⁻¹ > {1|π} # 1 ÷ an irrational number is still irrational. @ 1/π']);
+var MUL=w(['√2 × √8 > √16 > 4 @ 4','√3 × √12 > √36 > 6 @ 6','√5 × √5 > √25 > 5 @ 5','√27 ÷ √3 > √9 > 3 @ 3','√50 ÷ √2 > √25 > 5 @ 5','√2 ÷ √8 > √(1/4) > {1|2} @ 1/2','√9 ÷ √16 > {3|4} @ 3/4','√18 ÷ √8 > √(9/4) > {3|2} @ 3/2','√2 ÷ √18 > √(1/9) > {1|3} @ 1/3','√8 ÷ √18 > √(4/9) > {2|3} @ 2/3','√5 ÷ √45 > √(1/9) > {1|3} @ 1/3',
+  '√2 × √3 > √6 # 6 is not a perfect square. @ √6','√2 × √5 > √10 # 10 is not a perfect square. @ √10','√15 ÷ √3 > √5 # 5 is not a perfect square. @ √5','√4 × √3 > 2 × √3 > √12 # 12 is not a perfect square. @ √12','√2 × √7 > √14 # 14 is not a perfect square. @ √14','√12 ÷ √2 > √6 # 6 is not a perfect square. @ √6']);
+var ADD=w(['√9 + √16 > 3 + 4 > 7 # Not √25! Find each root first. @ 7','√25 − √9 > 5 − 3 > 2 # Not √16! Find each root first. @ 2','√7 − √7 > 0 # Two irrational numbers can cancel. @ 0','√8 − 2√2 > 2√2 − 2√2 > 0 # √8 = √4 × √2 = 2√2 @ 0','√(4/9) + √(1/9) > {2|3} + {1|3} > 1 @ 1',
+  '√2 + √8 > √2 + 2√2 > 3√2 # Not √10. The √2 never goes away. @ √18','√2 + √2 > 2√2 # Not √4. It is two of the same root. @ √8','√3 + √12 > √3 + 2√3 > 3√3 # Not √15. The √3 never goes away. @ √27','1 + √2 > 1 + 1.414… # Rational + irrational is always irrational. @ 1+√2','√4 + √5 > 2 + √5 # Rational + irrational is always irrational. @ 2+√5','√9 + √7 > 3 + √7 # Rational + irrational is always irrational. @ 3+√7',
+  '√1 + √(1/4) > 1 + {1|2} > {3|2} @ 3/2','√(1/4) + √(1/16) > {1|2} + {1|4} > {3|4} @ 3/4','√(9/4) − √1 > {3|2} − 1 > {1|2} @ 1/2','√(1/9) + √1 > {1|3} + 1 > {4|3} @ 4/3','√(4/9) − √(1/9) > {2|3} − {1|3} > {1|3} @ 1/3','√(1/9) + √(1/4) > {1|3} + {1|2} > {5|6} @ 5/6']);
+var FOUR=['whole','frac-term','frac-rep','irrational'];
+
 // ── ROUNDS ── fresh = the new kind of number, about 5 of the 8
 var FIVE=['whole','frac-term','frac-rep','irr-sqrt','irr-dec'];
 function sortCfg(r){
   var c={1:{bins:['rational','irrational'],pool:EASY,strip:true,sub:'Two bins',news:'Rational or irrational?'},
-    3:{lesson:'twofive',pool:MID,strip:true,labels:true,groups:true,sub:'Five bins',news:'Does it stop? Does it repeat?'},
-    5:{pool:ALL,fresh:FRACROOTS,few:3,lesson:'rootfrac',sub:'Five bins, no hints',news:'You find the digits.'},
-    7:{lesson:'cuberoot',pool:ALL,fresh:ROOTS.concat(CUBES),shuffle:true,sub:'New: the bins move!',news:'The colors stay. Bigger roots too: ∛8 = 2'},
-    9:{pool:ALL,fresh:ALIKE,shuffle:true,sub:'Look-alikes',news:'3.14 is not π.'},
-    11:{pool:ROOTS.concat(CUBES),fresh:SIGNS,shuffle:true,sub:'Watch the signs and the zeros',news:'−√4 = −2'},
+    3:{lesson:'twofive',pool:MID,strip:true,labels:true,groups:true,help:'digits',sub:'Five bins',news:'Does it stop? Does it repeat?'},
+    5:{pool:ALL,fresh:FRACROOTS,few:3,lesson:'rootfrac',help:'digits',sub:'Five bins, fewer hints',news:'Not sure about a fraction? Divide it out.'},
+    7:{lesson:'cuberoot',pool:ALL,fresh:ROOTS.concat(CUBES),shuffle:true,help:'bottom',sub:'New: the bins move!',news:'The colors stay. Bigger roots too: ∛8 = 2'},
+    9:{pool:ALL,fresh:ALIKE,shuffle:true,help:'bottom',sub:'Look-alikes',news:'3.14 is not π.'},
+    11:{pool:ROOTS.concat(CUBES),fresh:SIGNS,shuffle:true,help:'bottom',sub:'Watch the signs and the zeros',news:'−√4 = −2'},
     13:{pool:ALL.concat(ROOTS),fresh:ALIKE.concat(CUBES),shuffle:true,timer:7000,sub:'Beat the clock',news:'7 seconds each'},
-    15:{lesson:'neither',pool:ROOTS.concat(CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,sub:'New bin: NEITHER',news:'Not a real number at all: √−4 or 5/0'},
-    17:{pool:ALL.concat(ROOTS,CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,timer:6000,sub:'Everything, with the clock',news:'6 seconds each'}}[r];
-  if(!c)c={pool:ALL.concat(ROOTS,CUBES,ALIKE,SIGNS),fresh:NEI,mix:TWINS,neither:true,shuffle:true,timer:Math.max(3500,6000-(r-17)*250)};
-  if(!c.sub){c.sub='Everything, faster';c.news=c.timer/1000+' seconds each';}
+    15:{lesson:'neither',pool:ROOTS.concat(CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,sub:'New bin: NEITHER',news:'√−4: no real number times itself is −4.<br>5/0: nothing times 0 is 5.<br><b style="color:#ff9fb4">Eating one is poison, and fire doesn\u2019t work. Put it in NEITHER.</b>'},
+    17:{pool:ALL.concat(ROOTS,CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,timer:6000,sub:'Everything, with the clock',news:'6 seconds each'},
+    19:{bins:FOUR,pool:POW,lesson:'negpow',calm:'powers',labels:true,sub:'Negative powers',news:sup('2⁻³')+' = 1/'+sup('2³')+' = 1/8. No clock. Work it out!'},
+    21:{bins:FOUR,pool:MUL,lesson:'rootmult',calm:'× and ÷',labels:true,sub:'Multiply and divide roots',news:'√2 × √8 = √16 = 4'},
+    23:{bins:FOUR,pool:ADD,lesson:'rootadd',calm:'+ and −',labels:true,sub:'Add and subtract roots',news:'Find each root first. Do they combine?'}}[r];
+  if(!c)c={bins:FOUR,pool:POW.concat(MUL,ADD),calm:'mixed',labels:true,sub:'Powers and roots, all mixed',news:'No clock. Work it out!'}; // after tier 4, until tiers 5 and 6 are built
   if(!c.bins)c.bins=FIVE.concat(c.neither?['neither']:[]);
   return c;
 }
+function wantOf(c,n){return c.bins.indexOf(n.answer)>=0?n.answer:ZONE_PARENT[n.answer];} // the right bin
 function tierOf(r){return Math.ceil(r/6);}
 function gameOf(r){return['','FLY','','METEORS','','CASTLE'][(r-1)%6];}
 function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function makeDeck(c){ // spread over the bins, new kinds first in number, no repeats
   var seen={},out=[];
   function take(list,n){
-    var by={};mix(list).forEach(function(x){(by[c.bins.length===2?ZONE_PARENT[x.answer]:x.answer]=by[c.bins.length===2?ZONE_PARENT[x.answer]:x.answer]||[]).push(x);});
+    var by={};mix(list).forEach(function(x){var k=wantOf(c,x);(by[k]=by[k]||[]).push(x);});
     var keys=mix(Object.keys(by)),g=0;while(n>0&&g++<200){var l=by[keys[g%keys.length]],x=l.pop();if(x&&!seen[x.display]){seen[x.display]=1;out.push(x);n--;}}
   }
   if(c.mix){take(c.fresh,3);take(c.mix,3);take(c.pool,2);}else if(c.fresh){take(c.fresh,c.few||5);take(c.pool,8-(c.few||5));}else take(c.pool,8);
@@ -63,16 +83,16 @@ var css=document.createElement('style');css.textContent=[
 '.rr-round{font-family:Orbitron,sans-serif;font-weight:900;color:#ffd700;}.rr-dots{display:flex;gap:0.35em;}.rr-dots i{width:0.8em;height:0.8em;border-radius:50%;border:3px solid #6a6a92;}.rr-dots i.on{background:#ffd700;border-color:#ffd700;}',
 '.rr-sp{flex:1;}.rr-score{font-family:Orbitron,sans-serif;font-weight:900;font-size:1.35em;color:#35e39d;}',
 '.rr-clock{height:1.6vh;background:#23233c;}.rr-clock i{display:block;height:100%;width:100%;background:#35e39d;transform-origin:0 50%;}.rr-clock i.low{background:#ff4f6d;}',
-'.rr-tray{position:relative;height:24vh;display:flex;align-items:center;justify-content:center;}',
-'.rr-tile{min-width:22vw;padding:1.4vh 2.4vw;border:3px solid #7d7da8;border-radius:22px;background:#23233f;text-align:center;cursor:grab;touch-action:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(10.5vh,7vw);line-height:1.15;box-shadow:0 10px 34px rgba(0,0,0,0.5);z-index:5;}',
+'.rr-tray{position:relative;height:39vh;}.rr-left{position:absolute;left:0;width:54vw;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;z-index:7;}',
+'.rr-tile{min-width:22vw;padding:1.4vh 2.4vw;border:3px solid #7d7da8;border-radius:22px;background:#23233f;text-align:center;cursor:grab;touch-action:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(13vh,8vw);line-height:1.12;box-shadow:0 10px 34px rgba(0,0,0,0.5);z-index:5;}',
 '.rr-tile.drag{cursor:grabbing;opacity:0.94;border-color:#ffd700;}.rr-tile.in{animation:rrIn 0.22s ease-out;}@keyframes rrIn{from{transform:scale(0.7);opacity:0;}}',
 '.rr-strip{display:flex;justify-content:center;gap:3px;margin-top:0.6vh;}.rr-strip b{width:1.45em;line-height:1.5em;border-radius:5px;color:#14141f;font-size:min(2.3vh,1.5vw);}.rr-strip b.p{width:auto;color:#fff;background:none!important;}',
 '.rr-bins{flex:1;display:flex;position:relative;padding:0 0.6vw 1vh;gap:0.6vw;min-height:0;}',
 '.rr-bin{flex:1 1 0;min-width:0;container-type:inline-size;border:3px solid var(--c);border-radius:18px;background:color-mix(in srgb,var(--c) 13%,#12121f);display:flex;flex-direction:column;align-items:center;cursor:pointer;overflow:hidden;}',
 '.rr-bin.over{background:color-mix(in srgb,var(--c) 38%,#12121f);}.rr-bin.good{animation:rrGood 0.5s;}.rr-bin.bad{animation:rrBad 0.4s;}',
 '@keyframes rrGood{30%{background:color-mix(in srgb,var(--c) 70%,#12121f);}}@keyframes rrBad{20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}',
-'.rr-t{color:color-mix(in srgb,var(--c) 82%,#fff);font-weight:800;text-align:center;line-height:1.12;height:21vh;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;}',
-'.rr-two .rr-t{height:34vh;font-family:Orbitron,sans-serif;font-weight:900;}',
+'.rr-t{color:color-mix(in srgb,var(--c) 82%,#fff);font-weight:800;text-align:center;line-height:1.12;height:17vh;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;}',
+'.rr-two .rr-t{height:26vh;font-family:Orbitron,sans-serif;font-weight:900;}',
 '.rr-got{display:flex;flex-wrap:wrap;gap:0.5vw;justify-content:center;padding:0 0.6vw;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);}.rr-got span{border:2px solid color-mix(in srgb,var(--c) 60%,#12121f);border-radius:9px;padding:0 0.45em;background:#12121f;}',
 '.rr-groups{display:flex;gap:0.6vw;padding:0 0.6vw 0.6vh;font-family:Orbitron,sans-serif;font-weight:900;font-size:min(3.6vh,2.4vw);text-align:center;letter-spacing:0.08em;}.rr-groups div{border-bottom:4px solid currentColor;}',
 '.rr-say{position:absolute;left:50%;top:88%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-weight:800;font-size:min(5.4vh,3.8vw);padding:0.3em 0.9em;border-radius:16px;background:#ffd700;color:#14141f;white-space:nowrap;opacity:0;}',
@@ -88,6 +108,10 @@ var css=document.createElement('style');css.textContent=[
 '.rr-map small{font-size:0.78em;letter-spacing:0.06em;}.rr-map em{font-style:normal;font-size:0.78em;font-weight:700;}.rr-map .c{transform:scale(1.08);}','.rr-dragon{position:absolute;left:0;z-index:6;pointer-events:none;}',
 '.rr-in button{font-family:Syne,sans-serif;font-weight:800;font-size:min(4.4vh,2.9vw);padding:0.45em 1.1em;border-radius:16px;border:3px solid #7a6cff;background:#2a2360;color:#fff;cursor:pointer;}.rr-in .row{display:flex;gap:1.5vw;flex-wrap:wrap;justify-content:center;}',
 '.rr-card>.rr-snd{position:absolute;right:2vw;top:2.4vh;font-family:Syne,sans-serif;font-weight:800;font-size:min(3vh,2vw);padding:0.4em 0.9em;border-radius:12px;border:2px solid #7a6cff;background:#1b1738;color:#fff;cursor:pointer;}',
+'.rr-do{font-family:Syne,sans-serif;font-weight:800;font-size:0.42em;color:#fff;letter-spacing:0.04em;margin-top:0.35em;}',
+'.rr-tile sup{font-size:0.6em;vertical-align:0.6em;line-height:0;}.rr-got sup{font-size:0.7em;line-height:0;}',
+'.rr-help{display:flex;align-items:center;gap:0.7em;font-family:"Space Mono",monospace;font-weight:700;font-size:min(4.6vh,2.6vw);min-height:1.9em;white-space:nowrap;}.rr-help button{font-family:Syne,sans-serif;font-weight:800;font-size:0.72em;padding:0.35em 0.9em;border-radius:12px;border:2px solid #7a6cff;background:#2a2360;color:#fff;cursor:pointer;}.rr-help b{color:#ffd700;}',
+'.rr-sing{display:flex;flex-direction:column;align-items:center;gap:1.4vh;font-family:"Space Mono",monospace;font-weight:700;font-size:min(9.5vh,5vw);white-space:nowrap;line-height:1.12;}.rr-sing .ch{display:flex;align-items:center;gap:0.35em;font-size:0.8em;}.rr-sing sup{font-size:0.62em;vertical-align:0.55em;line-height:0;}.rr-sing .bar{border-top:0.08em solid #fff;}.rr-sing .r5d.z{visibility:hidden;}',
 '.rr-321{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(7,6,15,0.72);font-family:Orbitron,sans-serif;font-weight:900;font-size:34vh;color:#ffd700;}.rr-321.on{display:flex;}'
 ].join('\n');document.head.appendChild(css);
 
@@ -116,7 +140,7 @@ function drawTop(){
   top.innerHTML='<button type="button">Home</button><span class="rr-round">LEVEL '+R.round+'</span><span class="rr-dots">'+(G?Array.apply(null,Array(8)).map(function(_,i){return'<i'+(i<G.right?' class="on"':'')+'></i>';}).join(''):'')+'</span><span class="rr-sp"></span><span>'+hearts()+'</span><span class="rr-score">'+R.score+'</span>';
   top.firstChild.onclick=function(){home();};top.insertBefore(soundBtn(),top.children[1]);
 }
-function home(){stopClock();stopCount();root.classList.remove('on');if(G)G.left=true;window.goToSplash();}
+function home(){if(R&&R.hearts<=0)R.over=true;stopClock();stopCount();root.classList.remove('on');if(G)G.left=true;window.goToSplash();}
 
 // ── SOUND ── one setting for every game (js/song.js)
 function soundBtn(){var b=el('button','rr-snd'),S=window.DigitSong;b.type='button';if(!S){b.style.display='none';return b;}b.textContent=S.on?'🔊 Sound on':'🔇 Sound off';b.onclick=function(e){e.stopPropagation();b.blur();S.setOn(!S.on);if(S.on)S.play('1/3',{max:1500});};return b;}
@@ -127,7 +151,7 @@ var onCard=null,cardAt=0;
 function openCard(html,next){card.innerHTML='<div class="rr-in">'+html+'</div>';card.appendChild(soundBtn());card.classList.add('on');onCard=next;}
 function go(){if(!onCard)return;var f=onCard;onCard=null;card.classList.remove('on');f();}
 card.addEventListener('click',function(e){if(e.target.closest('button'))return;go();});
-function sortTag(r){var c=sortCfg(r);return c.bins.length===2?'2 bins':c.timer?c.timer/1000+' seconds':c.neither?'6 bins':c.shuffle?'moving bins':c.strip?'5 bins':'no hints';}
+function sortTag(r){var c=sortCfg(r);return c.calm?c.calm:c.bins.length===2?'2 bins':c.timer?c.timer/1000+' seconds':c.neither?'6 bins':c.shuffle?'moving bins':c.calm?c.calm:c.strip?'5 bins':'fewer hints';}
 function map(){var t=tierOf(R.round),s='';for(var i=1;i<=6;i++){var r=(t-1)*6+i,x=R.results[r];s+='<div class="'+(r===R.round?'c':x===undefined?'':x?'d':'x')+'"><small>LEVEL '+r+'</small>'+(gameOf(r)||'SORT')+'<em>'+(gameOf(r)?'game':sortTag(r))+'</em></div>';}return'<div class="rr-map">'+s+'</div>';}
 function roundCard(res,back){ // back: two more numbers are waiting on the home screen
   var r=R.round,g=gameOf(r),c=g?null:sortCfg(r),lv=Math.min(3,tierOf(r));
@@ -187,10 +211,10 @@ function startSort(){
   root.classList.toggle('rr-two',c.bins.length===2);
   clock.style.visibility=c.timer?'visible':'hidden';clockBar(1);
   groups.style.display=c.groups?'flex':'none';
-  groups.innerHTML='<div style="flex:3;color:'+COL.rational+'">RATIONAL</div><div style="flex:2;color:'+COL.irrational+'">IRRATIONAL</div>';
+  groups.innerHTML='<div style="flex:3;color:'+COL.rational+'">RATIONAL: feed</div><div style="flex:2;color:'+COL.irrational+'">IRRATIONAL: fire</div>';
   bins.innerHTML='';tray.innerHTML='';
   c.bins.forEach(function(id){
-    var b=el('div','rr-bin','<div class="rr-t">'+TITLE[id].map(function(l){return'<div>'+l+'</div>';}).join('')+'</div><div class="rr-got"></div>');b.dataset.id=id;b.style.setProperty('--c',COL[id]);
+    var b=el('div','rr-bin','<div class="rr-t">'+TITLE[id].map(function(l){return'<div>'+l+'</div>';}).join('')+(c.bins.length===2?'<div class="rr-do">'+(id==='rational'?'Feed it to the dragon':'Set it on fire')+'</div>':'')+'</div><div class="rr-got"></div>');b.dataset.id=id;b.style.setProperty('--c',COL[id]);
     b.addEventListener('click',function(){drop(id);});bins.appendChild(b);
   });
   fit();drawTop();
@@ -214,6 +238,17 @@ function strip(n){ // the first digits, colored
   var s=n.dec||'',M=n.pattern?16:11;if(!s)return'';if(n.repeat)while(s.length<11)s+=n.repeat;var more=n.repeat||n.pattern||/^irr/.test(n.answer);
   return'<div class="rr-strip">'+s.slice(0,M).split('').map(function(ch){return/\d/.test(ch)?'<b style="background:'+DC[+ch]+'">'+ch+'</b>':'<b class="p">'+(ch==='-'?'−':ch)+'</b>';}).join('')+(more?'<b class="p">…</b>':'')+'</div>';
 }
+// ── HELP WITH FRACTIONS ── the student does the finding: divide it out one digit at a time, or look at what the bottom is made of
+function help(box){
+  var c=G.c,n=G.cur,m=/^−?(\d+)\/(\d+)$/.exec(n.display);if(!c.help||!m||n.answer.slice(0,4)!=='frac')return;
+  var h=el('div','rr-help'),b=el('button','',c.help==='digits'?m[1]+' ÷ '+m[2]+' = ?':'What is '+m[2]+' made of?'),tx=el('span','');b.type='button';h.appendChild(tx);h.appendChild(b);box.appendChild(h);
+  if(c.help==='bottom'){b.onclick=function(){var d=+m[2],a=[],p=2;while(d>1){while(d%p===0){a.push(p);d/=p;}p++;}tx.innerHTML=m[2]+(a.length===1?' is prime':' = <b>'+a.join(' × ')+'</b>');b.remove();};return;}
+  var q=window.__rd3.decimalOf(n),all=q.s.replace('−','').split('.'),d=all[1]||'',k=0;while(q.block&&d.length<9)d+=q.block;
+  b.onclick=function(){
+    b.blur();if(k>=d.length||k>=9){tx.innerHTML+=q.block?'…':'<span style="color:#ff7d95">|</span>';b.remove();return;}
+    k++;tx.innerHTML=m[1]+' ÷ '+m[2]+' = '+all[0]+'.'+d.slice(0,k-1)+'<b class="r5d r5lit">'+d[k-1]+'</b>';b.textContent='next digit';if(window.DigitSong)try{DigitSong.note(+d[k-1]);}catch(e){}
+  };
+}
 function nextCard(){
   if(!G||G.left)return;var me=G;
   tray.innerHTML='';G.busy=true;
@@ -221,8 +256,8 @@ function nextCard(){
   G.cur=G.cards.shift();
   shuffleBins(function(){
     if(G!==me||G.left)return;
-    var t=el('div','rr-tile in',(window.__rd3.rootHTML(G.cur.display)||G.cur.displayHTML||G.cur.display)+(G.c.strip?strip(G.cur):''));
-    var tall=window.__rd3.rootHTML(G.cur.display),len=G.cur.display.replace(/\u0305/g,'').length;t.style.fontSize=tall?'min(7.6vh,5vw)':len>9?'min(10.5vh,'+(44/(len*0.6)).toFixed(2)+'vw)':'';if(tall)t.style.lineHeight=1;tray.appendChild(t);G.tile=t;G.busy=false;G.t0=performance.now();G.paused=0;dragOn(t);
+    var t=el('div','rr-tile in',(window.__rd3.rootHTML(G.cur.display)||G.cur.displayHTML||G.cur.display)+(G.c.strip&&!(G.c.help&&/^−?\d+\/\d+$/.test(G.cur.display))?strip(G.cur):''));
+    var tall=window.__rd3.rootHTML(G.cur.display),len=G.cur.display.replace(/\u0305/g,'').length;t.style.fontSize=tall?'min(7.6vh,5vw)':len>8?'min(10.5vh,'+(40/(len*0.6)).toFixed(2)+'vw)':'';if(tall)t.style.lineHeight=1;var left=el('div','rr-left');left.appendChild(t);tray.appendChild(left);help(left);G.tile=t;G.live=false;G.busy=false;G.t0=performance.now();G.paused=0;dragOn(t);
     if(G.c.timer)startClock(G.c.timer);
   });
 }
@@ -239,73 +274,130 @@ function dragOn(t){
 var SOFT={'whole':'frac-term','irr-sqrt':'irr-dec'};
 function drop(id){
   if(!G||G.busy||!G.cur)return;
-  var n=G.cur,want=G.c.bins.length===2?ZONE_PARENT[n.answer]:n.answer;
+  var n=G.cur,want=wantOf(G.c,n);
   if(SOFT[want]===id){tell("True! But there's a more exact bin.");return;} // the clock keeps going
   var right=id===want,secs=(performance.now()-G.t0)/1000;
   G.busy=true;stopClock();
   if(right){
-    var t=tierOf(R.round),p=5*t,fast=G.missed!==n.display&&secs<5?(secs<3?3:1)*t:0,b=binEl(id);
+    var t=tierOf(R.round),p=5*t,fast=!G.c.calm&&G.missed!==n.display&&secs<5?(secs<3?3:1)*t:0,b=binEl(id);
     R.score+=p+fast;G.right++;G.perBin[id]=(G.perBin[id]||0)+1;
     b.classList.remove('good');void b.offsetWidth;b.classList.add('good');
     if(G.c.labels)b.querySelector('.rr-got').appendChild(el('span','',n.displayHTML||n.display));
     points(b,'+'+p+(fast?' +'+fast+' fast':''));drawTop();
-    var wait=feed(ZONE_PARENT[n.answer]);
-    after(n,firstTimes(n)?'learn':'fast',function(){G.right>=8?endRound(true,'8 sorted! Score <span style="color:#35e39d">'+R.score+'</span>'):nextCard();},wait);
+    var done=function(){G.right>=8?endRound(true,'8 sorted! Score <span style="color:#35e39d">'+R.score+'</span>'):nextCard();};
+    if(firstTime(n)){feed(kindOf(id),true);after(n,'learn',done,1650);}
+    else{feed(kindOf(id),true);sing(n,done);}
   }else miss(n,id);
 }
-// the full picture for the first 3 of each kind in a run, and for every new kind of number once
-function firstTimes(n){var k=n.answer+(/∛/.test(n.display)?'∛':/√\(/.test(n.display)?'√(':''),s=R.shown||(R.shown={});s[k]=(s[k]||0)+1;return s[k]<=(/∛|√\(/.test(k)||k==='neither'?2:3);}
+// Karl, 12/28: a right answer gets no picture. Only on level 1, and only the first time ever for each kind of number.
+var SEEN='rd5-pictures';if(P.get('fresh')==='1')try{localStorage.removeItem(SEEN);}catch(e){}
+function firstTime(n){if(R.round!==1)return false;var s={};try{s=JSON.parse(localStorage.getItem(SEEN))||{};}catch(e){}if(s[n.answer])return false;s[n.answer]=1;try{localStorage.setItem(SEEN,JSON.stringify(s));}catch(e){}return true;}
+function kindOf(id){return id==='neither'?'neither':id==='rational'||id==='irrational'?id:ZONE_PARENT[id];}
+// a right answer: its decimal lights up with its song where the number was, then the next number comes. A click goes on at once.
+function sing(n,done){
+  var me=G,over=false,song=null,T0=620,max=G.c.timer?750:1250,box=el('div','rr-left'),r=el('div','rr-sing'),D=n.answer==='neither'?null:window.__rd3.decimalOf(n),total=T0+(n.val?2600:max+450);
+  function end(){if(over)return;over=true;tray.onclick=null;if(song)song.stop();if(G===me&&!me.left){act=null;done();}}
+  tray.onclick=end;
+  setTimeout(function(){
+    if(over||G!==me||me.left)return;tray.innerHTML='';box.appendChild(r);tray.appendChild(box);
+    if(!D){r.innerHTML='<div>'+n.display+'</div><div class="ch">not a real number</div>';}
+    else{
+      var name=window.__rd3.rootHTML(n.display)||n.displayHTML||n.display,ch=el('div','ch',n.val?[name].concat(n.steps).map(function(x){return'<span>'+x+'</span>';}).join('<span>=</span>'):'<span>'+name+'</span>'),s=D.s.replace('-','−'),dg;
+      while(D.block&&s.length<13)s+=D.block;s=s.slice(0,D.block?Math.max(13,D.s.length+D.block.length):D.more?13:20);
+      dg=el('div','','<span>= </span>'+s.split('').map(function(c){return'<span class="r5d z">'+c+'</span>';}).join('')+(D.more?'<span class="r5d z">…</span>':''));
+      r.appendChild(ch);var same=s===n.display;if(!same)r.appendChild(dg);
+      if(r.offsetWidth>box.clientWidth*0.96)r.style.fontSize=(parseFloat(getComputedStyle(r).fontSize)*box.clientWidth*0.96/r.offsetWidth)+'px';
+      var sp=[].slice.call(dg.querySelectorAll('.r5d')),ix=[],lead=/^−?0\./.test(s);s.split('').forEach(function(c,i){if(/\d/.test(c)){if(lead){lead=false;return;}ix.push(i);}});
+      var show=function(k){for(var i=0;i<=k;i++)if(sp[i])sp[i].classList.remove('z');};
+      if(/^−?0\./.test(s))show(s.indexOf('.'));
+      try{song=window.DigitSong&&DigitSong.play(window.__rd3.songNum(n),{max:max,onNote:function(d,i){if(over)return;var k=ix[i];if(k==null){show(sp.length);return;}show(k);sp[k].classList.remove('r5lit');void sp[k].offsetWidth;sp[k].classList.add('r5lit');},onEnd:function(){show(sp.length);}});}catch(e){show(sp.length);}
+      if(same)ch.firstChild.className='r5d r5lit';
+    }
+  },T0);
+  setTimeout(end,total);
+}
 function miss(n,id){
   R.hearts--;G.missed=n.display;drawTop();
   if(id){var b=binEl(id);b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');}
-  tell(id?'Not there. ❤️ −1':'Too slow. ❤️ −1');act={kind:'no',t0:performance.now()};
-  try{if(window.MissLog)MissLog.add({display:n.display,answer:n.answer,picked:id||null});}catch(e){} // the home screen lights up a lesson after repeated misses
+  var ate=id&&kindOf(id),bad=n.answer==='neither',real=kindOf(n.answer);feed(ate||'no',false,real);
+  tell((!id?'Too slow.':ate==='rational'?(bad?'Poison!':real==='irrational'?'Dizzy! It never ends.':'Not that bin.'):ate==='irrational'?(bad?'Fire doesn\u2019t work on it.':real==='rational'?'That one was food!':'Not that bin.'):'It is a real number.')+' ❤️ −1');
+  try{if(window.MissLog&&!n.val)MissLog.add({display:n.display,answer:n.answer,picked:id||null});}catch(e){} // the home screen lights up a lesson after repeated misses
   var me=G;
-  setTimeout(function(){after(n,'miss',function(){
+  setTimeout(function(){if(!me||G!==me||me.left)return;after(n,'miss',function(){
     if(R.hearts<=0)return endRound(false,'');
     G.cards.splice(Math.min(2,G.cards.length),0,n); // it comes back two cards later
-    var key=id+'>'+n.answer,q=id&&G.c.bins.length>2&&!/∛|−√|√\(/.test(n.display)&&(VOCAB_Q[key]||VOCAB_ALIASES[key]);
+    var key=id+'>'+n.answer,q=id&&!n.val&&G.c.bins.length>2&&!/∛|−√|√\(/.test(n.display)&&(VOCAB_Q[key]||VOCAB_ALIASES[key]);
     if(q){current=n;vocabNext=nextCard;showVocabPopup(id,n.answer,n.display);}else nextCard();
-  });},G===me?900:0);
+  });},id?(ate==='rational'&&real!=='rational'?2300:1500):900);
 }
-function after(n,kind,cb,wait){var me=G;setTimeout(function(){if(G!==me||me.left)return;tray.innerHTML='';act=null;window.__rd3.open(n,kind,function(){if(G===me&&!me.left)cb();});},wait||0);} // the picture plays the number's song itself
+function after(n,kind,cb,wait){var me=G;setTimeout(function(){if(G!==me||me.left)return;tray.innerHTML='';act=null;bits=[];window.__rd3.open(n,kind,function(){if(G===me&&!me.left)cb();});},wait||0);} // the picture plays the number's song itself
 
-// ── THE DRAGON ON TOP OF THE BINS ── (art: js/pals.js, in the skin the student picked) eats rationals, burns irrationals, will not touch NEITHER
-var dc=el('canvas','rr-dragon'),dx=dc.getContext('2d'),act=null,dT=0,bits=[];root.appendChild(dc);
+// ── THE DRAGON ── the big head from the title (js/head.js) looks at the number, then does what the student chose:
+// RATIONAL = eat it (an irrational makes it dizzy), IRRATIONAL = burn it, NEITHER = let it drop. Nothing here says whether that was right before the student answers.
+var dc=el('canvas','rr-dragon'),dx=dc.getContext('2d'),act=null,dT=0,bits=[],pose={yaw:-0.6,pitch:0,open:0,x:0},jet=null;root.appendChild(dc);
 function k01(t,a,d){t=(t-a)/d;return t<0?0:t>1?1:t*t*(3-2*t);}
-function dGeo(){var r=tray.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(innerWidth*0.46),h=Math.round(r.height);if(dc.width!==Math.round(w*dpr)||dc.height!==Math.round(h*dpr)){dc.width=Math.round(w*dpr);dc.height=Math.round(h*dpr);dc.style.width=w+'px';dc.style.height=h+'px';}dc.style.top=r.top+'px';dx.setTransform(dpr,0,0,dpr,0,0);var s=h/172;return{w:w,h:h,s:s,x:Math.max(118*s,innerWidth*0.125),y:h-4,top:r.top};}
-function feed(kind){ // the sorted number flies to the dragon. Returns how long to wait before the picture.
-  if(!window.DragonPals||!G.tile)return 320;
-  var g=dGeo(),t=G.tile,r=t.getBoundingClientRect(),from=G.at||r,m=DragonPals.draw(dx,{x:g.x,y:g.y,s:g.s,face:1,t:0,pose:'sit',lean:kind==='rational'?0.45:0.1,mouth:1});
-  var gap=kind==='rational'?10:kind==='irrational'?118*g.s:70*g.s,sc=Math.min(0.5,g.h*0.42/r.height),X=m.mx+gap+r.width*sc/2-(r.left+r.width/2),Y=g.top+m.my-(r.top+r.height/2);
-  var A='translate('+(from.left+from.width/2-r.left-r.width/2)+'px,'+(from.top+from.height/2-r.top-r.height/2)+'px) scale('+(G.at?0.8:1)+')',B='translate('+X+'px,'+Y+'px) scale('+sc+')';
-  act={kind:kind,t0:performance.now(),x:m.mx+gap+r.width*sc/2,y:m.my,w:r.width*sc,hit:false};t.classList.remove('in');t.style.pointerEvents='none';
-  var end=kind==='rational'?[{transform:'translate('+(X-r.width*sc*0.55)+'px,'+Y+'px) scale('+sc*0.15+')',opacity:0.6,offset:0.58},{transform:'translate('+(X-r.width*sc*0.6)+'px,'+Y+'px) scale(0)',opacity:0,offset:1}]
-    :kind==='irrational'?[{transform:B,filter:'brightness(1.6) sepia(1) saturate(6) hue-rotate(-20deg)',opacity:1,offset:0.66},{transform:B+' scale(0.5) rotate(9deg)',filter:'brightness(0.15)',opacity:0,offset:0.86},{transform:B+' scale(0.3)',opacity:0,offset:1}]
-    :[{transform:B+' rotate(-6deg)',filter:'grayscale(1)',offset:0.6},{transform:'translate('+(X+40)+'px,'+(Y+g.h*0.9)+'px) scale('+sc+') rotate(50deg)',filter:'grayscale(1)',opacity:0,offset:1}];
-  t.animate([{transform:A,offset:0},{transform:B,offset:0.4}].concat(end),{duration:800,easing:'linear',fill:'forwards'});
-  return 860;
+function dGeo(){var r=tray.getBoundingClientRect(),dpr=Math.min(1.5,window.devicePixelRatio||1),w=innerWidth,h=Math.round(r.height);if(dc.width!==Math.round(w*dpr)||dc.height!==Math.round(h*dpr)){dc.width=Math.round(w*dpr);dc.height=Math.round(h*dpr);dc.style.width=w+'px';dc.style.height=h+'px';}dc.style.top=r.top+'px';dx.setTransform(dpr,0,0,dpr,0,0);return{w:w,h:h,u:Math.min(h*0.235,w*0.085),x:w*0.76,y:h*0.47,top:r.top};}
+// kind = what the dragon does; good = the student was right; real = what the number really is
+function feed(kind,good,real){
+  var g=dGeo(),t=G.tile,r=t?t.getBoundingClientRect():{left:g.w*0.27,top:g.top+g.h/2,width:0,height:0},f=G.at||r;
+  act={kind:kind,good:good,real:real||kind,t0:performance.now(),x:f.left+f.width/2,y:Math.min(g.h*0.92,f.top+f.height/2-g.top),s:G.cur?G.cur.display:'',px:Math.min(g.h*0.34,g.w*0.09)};act.fit=Math.min(0.85,g.u*1.5/wide(act.s,act.px));
+  if(t&&kind!=='no'){t.style.visibility='hidden';var h=tray.querySelector('.rr-help');if(h)h.style.visibility='hidden';}
 }
+function wide(s,px){if(/^−?\d+\/\d+$/.test(s))return px;return s.length*0.6*Math.min(px*1.25,px*9/Math.max(4,s.length));}
+function solid(s,x,y,px,o){ // a thick number, lit from the top left
+  o=o||{};var i,m=/^(−?\d+)\/(\d+)$/.exec(s);dx.save();dx.translate(x,y);dx.rotate(o.rot||0);dx.scale((o.k==null?1:o.k)*(o.sq||1),o.k==null?1:o.k);dx.globalAlpha=o.a==null?1:o.a;dx.textAlign='center';dx.textBaseline='middle';dx.lineJoin='round';
+  function txt(q,x,y,z,stroke){ // a small raised power, drawn by hand because the font has none
+    var a=q.split(/([⁻⁰¹²³⁴⁵]+)/).filter(Boolean),big=dx.font,small='700 '+z*0.6+'px "Space Mono",monospace',ws=a.map(function(p){dx.font=/[⁻⁰¹²³⁴⁵]/.test(p)?small:big;return dx.measureText(sq(p)).width;}),X=x-ws.reduce(function(m,n){return m+n;},0)/2;
+    a.forEach(function(p,i){var up=/[⁻⁰¹²³⁴⁵]/.test(p);dx.font=up?small:big;dx[stroke?'strokeText':'fillText'](sq(p),X+ws[i]/2,y-(up?z*0.34:0));X+=ws[i];});dx.font=big;
+  }
+  function sq(p){return p.replace(/[⁻⁰¹²³⁴⁵]/g,function(c){return'−012345'['⁻⁰¹²³⁴⁵'.indexOf(c)];});}
+  function put(q,Y,z,face,side){dx.font='700 '+z+'px "Space Mono",monospace';for(i=9;i>0;i--){dx.fillStyle=side;txt(q,i*z*0.014,Y+i*z*0.016,z);}dx.lineWidth=z*0.035;dx.strokeStyle='rgba(255,255,255,0.75)';dx.fillStyle=face;txt(q,0,Y,z);txt(q,-z*0.008,Y-z*0.01,z,true);}
+  var A=o.face||'#ffd75e',B=o.side||'#8a5a10';
+  if(m){put(m[1],-px*0.56,px*0.95,o.face||'#7cbcff',o.side||'#1f4f8f');put(m[2],px*0.6,px*0.95,o.face||'#ff777b',o.side||'#8f1f28');dx.fillStyle=o.side||'#77738f';dx.fillRect(-px*0.5,-px*0.02,px,px*0.12);dx.fillStyle=o.face||'#fff';dx.fillRect(-px*0.52,-px*0.05,px,px*0.09);}
+  else put(s,0,Math.min(px*1.25,px*9/Math.max(4,s.length)),A,B);
+  dx.restore();
+}
+function crumb(x,y,o){bits.push(Object.assign({x:x,y:y,vx:(Math.random()-0.5)*220,vy:-60-Math.random()*170,a:1,g:560,r:3+Math.random()*4,c:'#ffd75e'},o));}
 function dLoop(now){
   requestAnimationFrame(dLoop);
-  var on=root.classList.contains('on')&&G&&!card.classList.contains('on')&&window.DragonPals&&!document.getElementById('rd3x');
+  var on=root.classList.contains('on')&&G&&!card.classList.contains('on')&&window.DragonHead&&!document.getElementById('rd3x');
   if(!on){if(dc.style.display!=='none')dc.style.display='none';return;}
   dc.style.display='block';
-  var dt=Math.min(0.05,(now-dT)/1000);dT=now;var g=dGeo(),o={x:g.x,y:g.y,s:g.s,face:1,t:now/1000,pose:'sit',look:0.8},e=act?now-act.t0:0,i;
+  var dt=Math.min(0.05,(now-dT)/1000);dT=now;var g=dGeo(),e=act?now-act.t0:0,W={yaw:-0.62,pitch:0.02+Math.sin(now/900)*0.02,open:0.04,x:0},dizzy=false,shut=false,gulp=null,item=null,fire=0,i,A=act;if(!jet)jet=DragonHead.flames();
+  if(G.tile&&!A){var r=G.tile.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2-g.top;W.yaw=Math.max(-0.95,Math.min(0.6,(X-g.x)/g.w*1.35));W.pitch=Math.max(-0.2,Math.min(0.5,(Y-g.h*0.45)/g.h*0.5));}
+  if(A){
+    if(A.kind==='rational'){W.yaw=-0.95;W.pitch=0.06;W.x=e>300&&e<620?-0.55:0;W.open=e<140?0.3:e<640?1:e<1150?0.17+0.17*Math.sin((e-640)/55):0.03;shut=e>660&&e<1500&&A.good;if(e>1050&&e<1750)gulp=(e-1050)/700;
+      var bt=k01(e,430,200);if(bt>0&&e<650)item={z:1.95-1.75*bt,draw:function(cx,x,y,u){solid(A.s,x,y,A.px,{k:A.fit*(1-0.6*bt),rot:-0.25});}};dizzy=!A.good&&A.real!=='rational'&&e>1000;if(dizzy){W.yaw=-0.45+Math.sin(e/150)*0.35;W.pitch=Math.cos(e/150)*0.16;W.open=0.25;}}
+    else if(A.kind==='irrational'){W.yaw=-0.95;W.pitch=0.02;W.open=e<200?0.1:e<1000?1:0.05;fire=k01(e,330,110)*(1-k01(e,880,150));W.x=e<330?0.25:0;if(!A.good&&e>1050){W.pitch=0.35;W.yaw=-0.5;}}
+    else if(A.kind==='neither'){W.yaw=e<350?-0.8:0.35;W.pitch=-0.12;W.open=0;}
+    else{W.yaw=-0.5+Math.sin(e/95)*0.35;}
+    if(e>3400)A=act=null;
+  }
+  for(var k in pose)pose[k]+=(W[k]-pose[k])*Math.min(1,dt*(k==='open'?17:dizzy?14:k==='x'?11:8));
   dx.clearRect(0,0,g.w,g.h);
-  if(act&&act.kind==='rational'){o.lean=0.45*(k01(e,60,240)-k01(e,560,240));o.mouth=e<430?k01(e,80,200):e<860?Math.abs(Math.sin((e-430)/70))*0.45:0;if(e>420&&!act.hit){act.hit=true;for(i=0;i<9;i++)bits.push({x:act.x-act.w*0.5,y:act.y,vx:-30+Math.random()*190,vy:-150+Math.random()*120,c:'#35e39d',r:3+Math.random()*3,a:1,g:520});}}
-  else if(act&&act.kind==='irrational'){o.lean=0.1*k01(e,0,200);o.mouth=k01(e,150,150);o.fire=k01(e,300,120)*(1-k01(e,660,130));if(e>430&&e<700)for(i=0;i<2;i++)bits.push({x:act.x+(Math.random()-0.5)*act.w,y:act.y,vx:(Math.random()-0.3)*120,vy:-60-Math.random()*110,ch:String(Math.floor(Math.random()*10)),r:10+Math.random()*9,a:1,g:-60});}
-  else if(act&&act.kind==='neither'){o.lean=0.3*k01(e,100,200)-0.8*k01(e,420,150);o.dizzy=e>420;}
-  else if(act&&act.kind==='no'){o.lean=Math.sin(e/75)*0.22*(1-k01(e,300,350));}
-  if(act&&e>1100)act=null;
-  DragonPals.draw(dx,o);
-  bits=bits.filter(function(p){p.a-=dt*1.5;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;dx.globalAlpha=p.a;dx.fillStyle=p.ch?DC[+p.ch]:p.c;if(p.ch){dx.font='700 '+p.r*1.3+'px "Space Mono",monospace';dx.fillText(p.ch,p.x,p.y);}else{dx.beginPath();dx.arc(p.x,p.y,p.r,0,7);dx.fill();}return true;});dx.globalAlpha=1;
+  var m=DragonHead.draw(dx,{x:g.x+pose.x*g.u,y:g.y,u:g.u,yaw:pose.yaw,pitch:pose.pitch,open:pose.open,t:now/1000,dizzy:dizzy,shut:shut,gulp:gulp,item:item,fire:fire});
+  if(A&&A.s){
+    if(A.kind==='rational'){
+      if(!item&&e<440){var a=k01(e,0,430);solid(A.s,A.x+(m.mx-A.x)*a,A.y+(m.my-A.y)*a-Math.sin(a*Math.PI)*g.h*0.1,A.px,{k:1-(1-A.fit)*a,rot:-0.25*a});}
+      if(e>600&&e<1150&&Math.random()<dt*34)crumb(m.mx,m.my,{c:['#7cbcff','#ff777b','#ffd75e'][Math.floor(Math.random()*3)]});
+    }else if(A.kind==='irrational'){
+      var q=k01(e,0,300),hx=m.mx-g.u*1.5-wide(A.s,A.px)/2,hy=m.my+g.u*0.12,x=A.x+(hx-A.x)*q,y=A.y+(hy-A.y)*q,h=k01(e,430,480),safe=!A.good&&A.real==='neither';
+      if(safe||e<1000||(!A.good&&e<1500))solid(A.s,x,y+(e>1000&&!safe?(e-1000)*0.12:0),A.px,safe?{rot:Math.sin(e/40)*0.03*(fire>0?1:0)}:{k:1-0.35*h*(A.good?1:0.4),a:A.good?1-k01(e,760,240):1-k01(e,1300,200),face:h>0.55?'#7a5340':h>0.1?'#ff9a3d':undefined,side:h>0.55?'#3a2418':h>0.1?'#a83210':undefined,rot:0.12*h});
+      if(fire>0.25)jet.emit(m,{to:{x:x-(safe?0:A.px*0.6),y:y},dt:dt,u:g.u,spread:g.u*0.5});
+      if(e>460&&e<1000&&!safe)for(i=0;i<2;i++)crumb.apply(null,A.real==='rational'?[x+(Math.random()-0.5)*A.px,y,{c:i?'#5b5566':'#ff9a3d',vy:-60-Math.random()*120,vx:-(20+Math.random()*110),g:-50}]:[x+(Math.random()-0.5)*A.px*1.6,y,{ch:String(Math.floor(Math.random()*10)),r:11+Math.random()*11,vy:-70-Math.random()*150,vx:-(20+Math.random()*130),g:-60}]);
+    }else if(A.kind==='neither'){
+      var z=k01(e,0,280),fall=Math.max(0,e-420);solid(A.s,A.x+(g.w*0.45-A.x)*z,A.y+(g.h*0.4-A.y)*z+fall*fall*0.0011,A.px,{rot:fall*0.0016,a:1-k01(e,900,250),face:'#c9cde8',side:'#54586f'});
+    }
+  }
+  jet.draw(dx,dt);
+  bits=bits.filter(function(p){p.a-=dt*1.35;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.a<=0)return false;dx.globalAlpha=p.a;dx.fillStyle=p.ch?DC[+p.ch]:p.c;if(p.ch){dx.font='700 '+p.r*1.4+'px "Space Mono",monospace';dx.fillText(p.ch,p.x,p.y);}else{dx.beginPath();dx.arc(p.x,p.y,p.r,0,7);dx.fill();}return true;});dx.globalAlpha=1;
 }
 requestAnimationFrame(dLoop);
+
 var vocabNext=null,oDis=window.dismissVocab;
 window.dismissVocab=function(){if(!vocabNext)return oDis.apply(this,arguments);var f=vocabNext;vocabNext=null;if(vocabTimer){clearTimeout(vocabTimer);vocabTimer=null;}document.getElementById('vocab-overlay').classList.remove('show');f();};
 function tell(s){say.textContent=s;say.classList.remove('show');void say.offsetWidth;say.classList.add('show');}
-function points(b,s){var r=b.getBoundingClientRect(),e=el('div','rr-pts',s);e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height*0.45+'px';root.appendChild(e);setTimeout(function(){e.remove();},1000);}
+function points(b,s){var r=b.getBoundingClientRect(),e=el('div','rr-pts',s);e.style.left=r.left+r.width/2+'px';e.style.top=r.top+r.height*0.72+'px';root.appendChild(e);setTimeout(function(){e.remove();},1000);}
 
 // ── CLOCK ── runs only while a number is waiting
 var tick=null,left=0,last=0,full=0;
@@ -330,5 +422,5 @@ window.startGame=function(){
   if(typeof lbRotateTimer!=='undefined'&&lbRotateTimer){clearInterval(lbRotateTimer);lbRotateTimer=null;}
   begin();
 };
-window.__rounds={get R(){return R;},get G(){return G;},drop:drop,go:go,sortCfg:sortCfg,makeDeck:makeDeck,endRound:endRound,gameOf:gameOf,get left(){return left;}};
+window.__rounds={next:function(n){G.cards.unshift(n);nextCard();},get R(){return R;},get G(){return G;},drop:drop,go:go,sortCfg:sortCfg,makeDeck:makeDeck,endRound:endRound,gameOf:gameOf,get left(){return left;}};
 })();

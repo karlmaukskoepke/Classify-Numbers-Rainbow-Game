@@ -637,7 +637,7 @@ TWINS[1]=PAIRS;TWINS[3]=TWINS[2];
 var LV5={ // v = phase 1 speeds (first, 8th); ahead = shifts the bonus ramp (seconds; less than 0 = gentler, for the harder numbers); twin = how often a look-alike follows
   1:{v:[40,56],ahead:0, twin:0.15,shells:0,rocks:0,news:''},
   2:{v:[43,60],ahead:-5, twin:0.35,shells:1,rocks:1,news:'New: look-alikes, bigger roots, <sup>3</sup>√. Rocky shell: 3 hits.'},
-  3:{v:[45,62],ahead:-5, twin:0.35,shells:1,rocks:1,news:'New: some are NEITHER. Don\'t shoot those!'}
+  3:{v:[45,62],ahead:-5, twin:0.35,shells:1,rocks:1,news:'√−4 and 5/0 are NEITHER. Fire doesn\'t work, and eating one is poison. Let them fall!'}
 };
 var NEED=8,UP5=1.75,LUNGE5=110,LIE=6,BLINK=2;
 var PAL5={1:['#0b0a2e','#2b1a63','#8a3f86','#24154f','#170d38'],2:['#041126','#0c3558','#2f7f8e','#0d2c48','#081c33'],3:['#13051f','#4a1040','#b8433c','#32102f','#1f0a20']};
