@@ -235,7 +235,10 @@ function burn(q){
     G.streams.push({x:q.x,y:q.y,s:q.n.dec.replace(/[^0-9]/g,''),t:0});
     for(var i=0;i<14;i++)G.parts.push({k:'spark',x:q.x,y:q.y,vx:(Math.random()-0.5)*420,vy:(Math.random()-0.5)*420,t:0,life:0.6,c:DC10[1+i%9]});
     pop(q.x,q.y-60,'digits never end!','#ffb3dc');return;}
-  if(q.n.kind==='poi')thud();mistake(q,q.n.kind==='poi'?'POISON!':mn(q.n.s)+' won’t burn!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is rational. Eat it!','irrational');
+  if(q.n.kind==='poi'){ // fire just fizzles: it is not irrational either
+    thud();q.shake=0.5;G.row=0;puff(q.x,q.y,'#8d88ad');pop(q.x,q.y-60,'Fire won’t work! Not irrational.','#ff9aa8');
+    if(!q.tried){q.tried=true;G.wrong++;try{if(window.MissLog)window.MissLog.add({display:q.n.s,answer:'neither',picked:'irrational'});}catch(e){}}return;}
+  mistake(q,mn(q.n.s)+' won’t burn!',mn(q.n.s)+' is rational. Eat it!','irrational');
 }
 function right(q){
   var p=(q.known?0:q.near>QUICK?1:2)*G.visit;G.points+=p;q.gone=true;G.right++;if(q.n.kind==='rat')G.fed++;q.doneT=G.t;if(!left(q.area)&&left()){G.title=L.rooms[q.area][0];G.titleT=0;G.titleDone=true;}G.row=q.known?0:G.row+1;
@@ -265,16 +268,17 @@ var POI_HOLD=5;function poiEnd(c){return c.step===0?5.2:c.go?POI_HOLD+6.6:POI_HO
 function opening(v,only,ask){
   if(only===1)return ask?['q0','p0','q1']:['p0'];if(only===2)return ask?['p1','q2']:['p1'];if(only)return ask?['q0','p0','q1','p1','q2']:['p0','p1'];
   if(v<3)return[];var met=false;try{met=!AUTO&&!!localStorage.getItem('castlePoison');}catch(e){}
-  return met?['q1','q2']:['q0','p0','q1','p1','q2']; // once they have seen the pictures, only the two poison questions come back
+  return met?['q1','q2','r']:['q0','p0','q1','p1','q2','r']; // once they have seen the pictures, only the two questions come back. 'r' = the poison reminder, for the game only
 }
 function nextOpening(){
   var o=G.opening.shift();
   if(!o){if(G.visit>2&&G.only!==1)try{localStorage.setItem('castlePoison','1');}catch(e){}if(G.only)finish(true);else showCard({type:'intro'});return;}
-  if(o[0]==='q')showCard({type:'quiz',q:+o[1],pick:null,ok:false});else showCard({type:'poi',step:+o[1]});
+  if(o==='r')showCard({type:'remind'});else if(o[0]==='q')showCard({type:'quiz',q:+o[1],pick:null,ok:false});else showCard({type:'poi',step:+o[1]});
 }
 function nextCard(){
   var c=G.card;if(!c||G.cardT<0.6)return;
   if(c.type==='quiz'){if(c.ok)nextOpening();return;}
+  if(c.type==='remind'){nextOpening();return;}
   if(c.type==='poi'){if(G.cardT<poiEnd(c)){G.cardT=poiEnd(c);return;}if(c.step===1&&!c.go){c.go=true;return;}nextOpening();return;} // an early click shows the finished picture first
   G.card=null;
   if(c.type==='intro'||c.type==='boss'){G.state='play';return;}
@@ -631,13 +635,13 @@ function hud(ox,oy){
 function lines(s,maxW){var out=[],l='';s.split(' ').forEach(function(w){if(l&&cx.measureText(l+' '+w).width>maxW){out.push(l);l=w;}else l=l?l+' '+w:w;});out.push(l);return out;}
 function para(s,x,y,maxW,fs,col,f,wt){font(fs,f,wt);cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=col;var L=lines(s,maxW);font(fs,f,wt);L.forEach(function(l,i){cx.fillText(l,x,y+i*fs*1.3);});return y+L.length*fs*1.3;}
 function card(){
-  var c=G.card,three=c.type==='intro'&&G.visit>2||c.type==='boss',w=Math.min(three?1240:900,VW-60),h=c.type==='intro'?610:c.type==='quiz'?560:c.type==='boss'?630:c.type==='poi'?690:480,x=VW/2,y0=384-h/2,y;
+  var c=G.card,three=c.type==='intro'&&G.visit>2||c.type==='boss',w=Math.min(three?1240:900,VW-60),h=c.type==='intro'?610:c.type==='quiz'?560:c.type==='boss'||c.type==='remind'?630:c.type==='poi'?690:480,x=VW/2,y0=384-h/2,y;
   cx.fillStyle='rgba(5,4,14,0.72)';cx.fillRect(0,0,VW,768);
-  cx.fillStyle='#12102a';rr(x-w/2,y0,w,h,22);cx.fill();cx.lineWidth=4;cx.strokeStyle=c.type==='why'||c.type==='lose'||c.type==='poi'||c.type==='boss'?'#ff4d6d':GOLD;cx.stroke();
+  cx.fillStyle='#12102a';rr(x-w/2,y0,w,h,22);cx.fill();cx.lineWidth=4;cx.strokeStyle=c.type==='why'||c.type==='lose'||c.type==='poi'||c.type==='boss'||c.type==='remind'?'#ff4d6d':GOLD;cx.stroke();
   if(c.type==='intro'){
     para('THE CASTLE',x,y0+58,w,50,GOLD,HEAD,900);para('Clear every number. Reach the king. Beat the clock!',x,y0+116,w-60,28,'#fff',SANS,700);
     var nb=three?3:2,gap=(w-30)/nb,bw=Math.min(three?390:380,gap-16);
-    [['EAT','the rationals','Touch them.','#7dffc4',['3/4']],['BURN','the irrationals','Fire at them.','#ff9ad0',['√2']],['AVOID','the poison','Don’t touch. Don’t fire.','#ff5d73',['√-4','5/0']]].slice(0,nb).forEach(function(q,i){rule(x+(i-(nb-1)/2)*gap,y0+172,bw/380,q);});
+    [['EAT','the rationals','Touch them.','#7dffc4',['3/4']],['BURN','the irrationals','Fire at them.','#ff9ad0',['√2']],['AVOID','the poison','Fire won’t work.','#ff5d73',['√-4','5/0']]].slice(0,nb).forEach(function(q,i){rule(x+(i-(nb-1)/2)*gap,y0+172,bw/380,q);});
     y=y0+400;
     para('← → run      ↓ drop down      SPACE fire',x,y+6,w-40,25,'#fff',MONO,700);
     para('↑ jump      ↑ ↑ ↑ fly      hold ↑: glide',x,y+46,w-40,25,'#fff',MONO,700);
@@ -653,6 +657,10 @@ function card(){
     putMid(c.num.s,x,y0+168,86,w-120,120,'#fff');
     para(c.line,x,y0+268,w-60,33,'#fff',MONO,700);para(c.num.kind==='rat'&&c.num.v?whyRat(c.num):c.num.why,x,y0+324,w-100,27,'#cbd0ff',MONO,700);
   }else if(c.type==='quiz'){quiz(c,x,y0,w);
+  }else if(c.type==='remind'){ // the only place that calls them poison: what they do in this game
+    para('In the castle, these are POISON',x,y0+58,w-40,Math.min(38,w/20),'#ff4d6d',HEAD,900);
+    [['√-4','No real number times','itself makes −4.'],['5/0','No number of','0s makes 5.']].forEach(function(q,i){var px=x+(i?1:-1)*w/4,fr=Math.min(27,w/33);cx.fillStyle='#0c0a1c';rr(px-90,y0+104,180,130,16);cx.fill();cx.lineWidth=4;cx.strokeStyle='#ff4d6d';cx.stroke();putMid(q[0],px,y0+169,70,150,108,'#fff');para(q[1],px,y0+268,w/2,fr,'#cbd0ff',MONO,700);para(q[2],px,y0+304,w/2,fr,'#cbd0ff',MONO,700);});
+    var fr=Math.min(29,w/31);para('Don’t eat them.',x,y0+386,w-40,fr,'#fff',MONO,700);para('Fire won’t work. They aren’t irrational.',x,y0+430,w-40,fr,'#fff',MONO,700);para('Just stay away!',x,y0+488,w-40,38,GOLD,HEAD,900);
   }else if(c.type==='poi'){poison(c.step,x,y0,w);
   }else if(c.type==='lose'){
     para(c.title||'The dragon is worn out!',x,y0+90,w-60,46,'#ff8fa3',HEAD,900);para(G.fed+(G.fed===1?' rational':' rationals')+' for your baby dragons',x,y0+200,w-60,36,'#fff',MONO,700);para(G.points+' points',x,y0+270,w-60,48,GOLD,MONO,700);
@@ -670,10 +678,10 @@ function poison(step,x,y0,w){ // why these are not real numbers: try to find an 
   show(0.7,function(){para('What number times itself makes −4?',x,y0+234,w-60,31,GOLD,MONO,700);});
   rows.forEach(function(q,i){show(1.3+i*0.75,function(){var y=y0+298+i*52;font(34);cx.textBaseline='middle';cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(q[0],x-30,y);cx.textAlign='left';cx.fillText(q[1],x-8,y);
     if(t>1.65+i*0.75){cx.fillStyle='#ff6b81';cx.fillText('✗',x+110,y);font(25);cx.fillText('not −4',x+150,y);}});});
-  show(3.7,function(k){stamp(x,y0+490,k);});
-  show(4.5,function(){para('It is not a real number.',x,y0+564,w-60,28,'#fff',MONO,700);para('Not rational. Not irrational.',x,y0+602,w-60,28,'#cbd0ff',MONO,700);});
+  show(3.7,function(k){stamp(x,y0+490,k,'NOT REAL');});
+  show(4.5,function(){para('Not rational. Not irrational.',x,y0+562,w-60,28,'#fff',MONO,700);para('Not a real number.',x,y0+602,w-60,28,'#cbd0ff',MONO,700);});
 }
-function stamp(x,y,k,s,col,bg){s=s||'POISON';col=col||'#ff4d6d';var z=1+(1-k)*0.6;cx.translate(x,y);cx.scale(z,z);cx.rotate(-0.05);cx.strokeStyle=col;cx.lineWidth=6;rr(-170,-38,340,76,12);cx.fillStyle=bg||'#2b1020';cx.fill();cx.stroke();para(s,0,3,400,s.length>6?46:50,col,HEAD,900);}
+function stamp(x,y,k,s,col,bg){col=col||'#ff4d6d';var z=1+(1-k)*0.6;cx.translate(x,y);cx.scale(z,z);cx.rotate(-0.05);cx.strokeStyle=col;cx.lineWidth=6;rr(-170,-38,340,76,12);cx.fillStyle=bg||'#2b1020';cx.fill();cx.stroke();para(s,0,3,400,s.length>8?41:46,col,HEAD,900);}
 function byZero(x,y0,w,t,show){ // 12/3 first, a division they know, then the same question about 5/0
   var a=x-w/4,b=x+w/4,B=POI_HOLD,fs=Math.min(27,w/33);
   function side(at,cxm,head,num,ask,digit,col){
@@ -688,20 +696,20 @@ function byZero(x,y0,w,t,show){ // 12/3 first, a division they know, then the sa
   show(B,function(){cx.fillStyle='#3a3558';cx.fillRect(x-1,y0+34,2,466);});
   side(B,b,'Something new…','5/0','How many 0s make 5?','0','#ff9aa8');
   show(B+3.1,function(){var n=Math.min(1000000,Math.floor(Math.pow(10,0.7+(t-B-3.1)*3.6)));para(n.toLocaleString('en-US')+' zeros',b,y0+400,w/2-30,fs,'#fff',MONO,700);para('still 0',b,y0+438,w/2-30,fs,'#ff9aa8',MONO,700);});
-  show(B+5,function(k){stamp(b,y0+500,k);});
-  show(B+5.8,function(){para('No number of 0s makes 5, so 5/0 is undefined.',x,y0+572,w-40,Math.min(28,w/31),'#fff',MONO,700);para('Not rational. Not irrational.',x,y0+610,w-60,26,'#cbd0ff',MONO,700);});
+  show(B+5,function(k){stamp(b,y0+500,k,'UNDEFINED');});
+  show(B+5.8,function(){para('No number of 0s makes 5, so 5/0 is undefined.',x,y0+572,w-40,Math.min(28,w/31),'#fff',MONO,700);para('Not rational. Not irrational. Not a real number.',x,y0+610,w-40,Math.min(26,w/33),'#cbd0ff',MONO,700);});
 }
 function rule(x,y,k,q){var col=q[3];cx.save();cx.translate(x,y);cx.scale(k,k);cx.strokeStyle=col;cx.lineWidth=3;rr(-190,0,380,176,14);cx.stroke();para(q[0],-66,48,250,q[0].length>4?40:44,col,HEAD,900);para(q[1],-66,96,250,23,'#fff',SANS,700);para(q[2],-66,136,250,19,'#d5d1ee',SANS,700);
   q[4].forEach(function(e,i){var two=q[4].length>1,h=two?70:86,ey=two?14+i*78:44;cx.fillStyle='#0c0a1c';rr(72,ey,100,h,12);cx.fill();cx.lineWidth=3;cx.strokeStyle=two?col:GOLD;cx.stroke();putMid(e,122,ey+h/2,40,84,h-14,'#fff');});cx.restore();}
 // ── QUICK QUESTIONS ── two choices; a wrong pick says why, then you pick again
 var QUIZ=[
   {ask:'What is −2 × −2?',a:['-4','4'],right:1,no:['Two negatives multiply to a positive.','Try the other one.'],yes:['Yes! Two negatives multiply to a positive.','Remember that for the next number.']},
-  {ask:'Which one is poison?',a:['-√4','√-4'],right:1,no:['This minus is outside. √4 = 2, so −√4 = −2.','−2 is rational. Pick again.'],yes:['Yes! The minus is inside the root.','−√4 is fine: √4 = 2, so −√4 = −2.']},
-  {ask:'Which one is poison?',a:['5/0','0/5'],right:0,no:['How many 5s make 0? Zero of them, so 0/5 = 0.','0 is rational. Pick again.'],yes:['Yes! No number of 0s makes 5.','0/5 is fine: it equals 0.']}
+  {ask:'Which one is not a real number?',a:['-√4','√-4'],right:1,no:['This minus is outside. √4 = 2, so −√4 = −2.','−2 is rational. Pick again.'],yes:['Yes! The minus is inside the root.','−√4 is fine: √4 = 2, so −√4 = −2.']},
+  {ask:'Which one is undefined?',a:['5/0','0/5'],right:0,no:['How many 5s make 0? Zero of them, so 0/5 = 0.','0 is rational. Pick again.'],yes:['Yes! No number of 0s makes 5.','0/5 is fine: it equals 0.']}
 ];
 function quizBox(i){var w=Math.min(900,VW-60),bw=Math.min(300,w/2-40);return{x:VW/2+(i?24:-24-bw),y:234,w:bw,h:180};}
 function quiz(c,x,y0,w){
-  var q=QUIZ[c.q];para(q.ask,x,y0+66,w-60,42,GOLD,HEAD,900);
+  var q=QUIZ[c.q];para(q.ask,x,y0+66,w-40,Math.min(40,w/22),GOLD,HEAD,900);
   q.a.forEach(function(e,i){var b=quizBox(i),picked=c.pick===i,good=i===q.right,col=c.ok&&good?'#7dffc4':picked&&!good?'#ff4d6d':'#8d86c9';cx.fillStyle=c.ok&&good?'#0b3b29':picked&&!good?'#2b1020':'#0c0a1c';rr(b.x,b.y,b.w,b.h,16);cx.fill();cx.lineWidth=c.ok&&good||picked?6:4;cx.strokeStyle=col;cx.stroke();putMid(e,b.x+b.w/2,b.y+b.h/2,84,b.w-60,b.h-36,'#fff');
     font(24);cx.textAlign='center';cx.fillStyle='#8d86c9';if(c.pick===null)cx.fillText(i?'→':'←',b.x+b.w/2,b.y+b.h+26);});
   if(c.pick!==null){var m=c.ok?q.yes:q.no,fs=Math.min(29,w/31);para(m[0],x,y0+372,w-40,fs,c.ok?'#7dffc4':'#ff9aa8',MONO,700);para(m[1],x,y0+420,w-40,fs,'#fff',MONO,700);}
