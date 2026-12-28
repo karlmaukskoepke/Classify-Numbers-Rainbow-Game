@@ -342,9 +342,10 @@ function ambient(dt){
   creatures(dt);if(G.state==='card')return;
   // the room title, and the gem behind the secret wall
   var rm=roomAt(d.x/T,d.y/T);G.titleT+=dt;if(rm>=0&&rm!==G.room){G.room=rm;G.title=L.rooms[rm][0];G.titleT=0;G.titleDone=false;}
-  if(!G.gem&&Math.hypot(L.gem.x-d.x,L.gem.y-d.y)<44){G.gem=true;G.points+=10*G.visit;var P=window.DragonPals,ng=0;pop(d.x,d.y-60,'Secret gem! +'+10*G.visit,'#7df3ff');for(var gi=0;gi<20;gi++)G.parts.push({k:'spark',x:d.x,y:d.y,vx:(Math.random()-0.5)*460,vy:(Math.random()-0.5)*460,t:0,life:0.8,c:gi%2?'#7df3ff':'#fff'});
-    try{if(P&&P.gem)ng=P.gem(G.visit);else if(P&&P.hatch('gold'))ng=-1;}catch(e){} // one gem per castle level; all three hatch the golden egg
-    if(ng>0)pop(d.x,d.y-104,ng<3?'Castle gem '+ng+' of 3':'All 3 castle gems! A golden egg!',GOLD);else if(ng<0)pop(d.x,d.y-104,'A golden egg is hatching at home!',GOLD);}
+  if(!G.gem&&Math.hypot(L.gem.x-d.x,L.gem.y-d.y)<44){G.gem=true;G.points+=10*G.visit;var P=window.DragonPals,ng=null;pop(d.x,d.y-60,'Secret gem! +'+10*G.visit,'#7df3ff');for(var gi=0;gi<20;gi++)G.parts.push({k:'spark',x:d.x,y:d.y,vx:(Math.random()-0.5)*460,vy:(Math.random()-0.5)*460,t:0,life:0.8,c:gi%2?'#7df3ff':'#fff'});
+    try{if(P&&P.gem)ng=P.gem(G.visit);else if(P)ng={hatched:P.hatch('gold')};}catch(e){} // one gem per castle level; all three hatch the golden egg
+    var gs=!ng?'':ng.hatched?'A golden egg is hatching at home!':ng.isNew?'Gem '+ng.count+' of 3 for the golden egg!':ng.isNew===false&&ng.count<3?'You have this gem. '+ng.count+' of 3 so far.':'';
+    if(gs)pop(d.x,d.y-104,gs,GOLD);}
   G.shots=G.shots.filter(function(s){
     s.t+=dt;s.x+=s.v*dt;if(s.t>0.5)return false;
     if(solid(at(Math.floor(s.x/T),Math.floor(s.y/T)))){puff(s.x,s.y);return false;}
