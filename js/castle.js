@@ -645,9 +645,9 @@ function card(){
   }else if(c.type==='boss'){
     para('THE UNDEFINED',x,y0+56,w,48,'#ff4d6d',HEAD,900);para('It is 5/0. It can’t be a number, so it stole the 1!',x,y0+112,w-60,Math.min(27,w/34),'#fff',SANS,700);
     var g3=(w-30)/3,k3=Math.min(390,g3-16)/380;
-    [['EAT','its rational armor','Break it 3 times to win.','#7dffc4',['3/4']],['BURN','irrational blocks','Or fly out of the way.','#ff9ad0',['√2']],['HEAL','eat rational blocks','Don’t burn them!','#ffd700',['√9']]].forEach(function(q,i){rule(x+(i-1)*g3,y0+160,k3,q);});
-    para('Irrational plates make you dizzy.',x,y0+390,w-40,Math.min(26,w/34),'#fff',MONO,700);para('Don’t hover close. It swipes!',x,y0+434,w-40,Math.min(26,w/34),'#ff9aa8',MONO,700);
-    para('All your hearts are back. Two minutes!',x,y0+490,w-40,24,'#cbbcff',SANS,700);
+    [['EAT','the rationals','Its armor, and to heal.','#7dffc4',['3/4']],['BURN','the irrationals','Then the bare monster!','#ff9ad0',['√2']],['DODGE','lasers and rams','Watch for the warning.','#ff5d73',['1.41…']]].forEach(function(q,i){rule(x+(i-1)*g3,y0+160,k3,q);});
+    para('Eat every rational piece of armor. Then burn it!',x,y0+390,w-40,Math.min(26,w/34),'#fff',MONO,700);para('Three rounds. It learns new moves.',x,y0+434,w-40,Math.min(26,w/34),'#ff9aa8',MONO,700);
+    para('All your hearts are back. Three minutes!',x,y0+490,w-40,24,'#cbbcff',SANS,700);
   }else if(c.type==='why'){
     para(c.title,x,y0+60,w-60,42,'#ff8fa3',HEAD,900);
     putMid(c.num.s,x,y0+168,86,w-120,120,'#fff');
@@ -711,32 +711,44 @@ function quizAt(px,py){for(var i=0;i<2;i++){var b=quizBox(i);if(px>b.x&&px<b.x+b
 function whyRat(n){var v=n.v,f=mn(v.d===1n?String(v.n):v.n+'/'+v.d);return(f===mn(n.s)?'':mn(n.s)+' = '+f+'. ')+'That is '+(v.n===0n?'0 copies of 1.':n.why);}
 
 // ── THE BOSS ── The Undefined is 5/0: not rational, not irrational. It steals the king (the 1), and the last castle ends in a fight.
-// Its armor mixes rational and irrational plates. Eat every rational plate to break a stage; three stages win.
-// It spits numbers: burn or dodge the irrationals, eat the rationals to heal. Burn a rational and it comes back at you.
+// Three rounds, each with new moves. In every round: eat all the rational pieces of its armor ring, then burn the bare monster until a third of its life is gone.
+// About 1 in 4 of the blocks it spits is rational: eat that one to heal. Burn a rational and it comes back at you.
 var ARENA={w:30,h:16,roof:0,boss:true,start:[4,13.5],king:[27,15],zone:[0,0,0,0],doors:[],rooms:[['THE UNDEFINED','king',1,1,28,14]],slots:[],bats:[],spiders:[],crocs:[],check:[],
   secrets:[[0,0,0,0,0,0,0,0]],build:function(put){put(1,1,28,14,' ');put(3,11,7,11,'=');put(12,12,17,12,'=');put(22,11,26,11,'=');}};
-var STAGES=[{rat:3,irr:1,spin:0.2,every:4.6,n:2,sp:150,hover:2.2},{rat:3,irr:2,spin:-0.24,every:4.2,n:3,sp:170,hover:1.9},{rat:4,irr:2,spin:0.28,every:3.9,n:4,sp:190,hover:1.7}];
-var B_RAT='√4 √9 √16 √25 √36 √49 √64 √81 √100 1/3 3/4 0.5 5/4 -2 0.25 0.333… 2/3 -√9 √0.25 √(1/4) √(4/9) ∛8 ∛27 7 -3 0/5 22/7 3.14'.split(' '),
-  B_IRR='√2 √3 √5 √6 √7 √8 √10 √15 √17 √20 √24 √50 π 2π π/2 -√5 √0.4 √(1/2) ∛9 ∛4 √(2/3) 0.1010010001… 0.121121112…'.split(' ');
+var STAGES=[ // moves: row = three in a line, fan, laser = one line of endless digits, lasers = three, spread = a big wave
+  {rat:3,irr:1,spin:0.2,every:3.8,sp:190,hover:2.0,moves:['row','fan'],hits:6,fly:170,dodge:0.35,ram:620,rams:1,bare:[]},
+  {rat:3,irr:2,spin:-0.26,every:3.4,sp:215,hover:1.7,moves:['laser','row','fan','laser','spread'],hits:7,fly:210,dodge:0.5,ram:700,rams:1,bare:['row'],news:'New move: decimal lasers!'},
+  {rat:4,irr:2,spin:0.32,every:3.0,sp:240,hover:1.5,moves:['lasers','spread','row','laser'],hits:8,fly:245,dodge:0.6,ram:780,rams:2,bare:['laser','row'],news:'New moves: triple lasers, double rams!'}];
+var B_RAT='√4 √9 √16 √25 √36 √49 √64 √81 √100 1/3 3/4 0.5 5/4 -2 0.25 0.333… 2/3 -√9 √0.25 √(1/4) √(4/9) ∛8 ∛27 7 -3 22/7 3.14'.split(' '),
+  B_IRR='√2 √3 √5 √6 √7 √8 √10 √15 √17 √20 √24 √50 π 2π π/2 -√5 √0.4 √(1/2) ∛9 ∛4 √(2/3) √30 √40'.split(' ');
+var RING0=92,RING1=208; // the armor ring, inner and outer edge
+function laserDigits(s){return s==='π'?ten(PI60,60):ten(iroot(BigInt(s.slice(1))*10n**120n,2n),60);} // 60 true digits, enough to cross the hall
 function bossNumber(rational){ // one that is not on the screen already
-  var used={};G.boss.plates.concat(G.boss.spit).forEach(function(q){used[q.n.s]=1;});
+  var used={};G.boss.plates.concat(G.boss.spit,G.boss.queue).forEach(function(q){if(q.n)used[q.n.s]=1;});
   var list=shuf(rational?B_RAT:B_IRR).filter(function(s){return !used[s];});return info(list[0]);
 }
+function nextIsRational(){var b=G.boss;if(!b.bag.length)b.bag=shuf([true,false,false,false]);return b.bag.pop();} // exactly 1 in every 4
 function block(n,x,y){return{n:n,x:x,y:y,near:0,digits:0,glow:0,shake:0,ph:Math.random()*6,vx:0,vy:0,t:0};}
 function startBoss(){
   var g=G;buildGrid(3,-1);L.gem={wet:false,x:-9999,y:-9999,wall:[-9,-9,-9,-9,-9,-9,-9,-9]};
-  g.nums=[];g.bats=[];g.spiders=[];g.crocs=[];g.shots=[];g.pops=[];g.parts=[];g.streams=[];g.trail=[];g.tail=[];g.kingAt=null;g.cam=null;g.room=-1;g.open=true;g.time=120;g.health=HEALTH;
+  g.nums=[];g.bats=[];g.spiders=[];g.crocs=[];g.shots=[];g.pops=[];g.parts=[];g.streams=[];g.trail=[];g.tail=[];g.kingAt=null;g.cam=null;g.room=-1;g.open=true;g.time=180;g.health=HEALTH;
   g.d.x=ARENA.start[0]*T;g.d.y=ARENA.start[1]*T;g.d.vx=g.d.vy=0;g.d.face=1;g.d.inv=1.5;
-  g.boss={x:20*T,y:7*T,stage:0,plates:[],spit:[],a:0,t:0,next:2.6,inhale:0,volley:0,hover:0,claw:0,hurt:0,rest:0,out:0,vx:0,vy:0};
+  var st=AUTO?Math.max(1,Math.min(3,+P.get('boss')||1))-1:0;
+  g.boss={x:20*T,y:7*T,stage:st,mode:'armor',plates:[],spit:[],lasers:[],queue:[],bag:[],a:0,t:0,next:2.4,inhale:0,move:0,hover:0,claw:0,swing:0,hurt:0,rest:0,out:0,vx:0,vy:0,hits:0,go:null,ram:0,rev:0,dash:0,stun:0,ramsLeft:0,dodgeT:0,clink:0};
   arm();showCard({type:'boss'});
 }
 function arm(){
-  var b=G.boss,s=STAGES[b.stage],i,list=[];b.plates=[];
-  for(i=0;i<s.rat+s.irr;i++)list.push(i<s.rat);
-  shuf(list).forEach(function(r){b.plates.push(block(bossNumber(r),0,0));});
-  b.count=b.plates.length;b.plates.forEach(function(q,k){q.at=k/b.count*Math.PI*2;});b.out=0;
+  var b=G.boss,s=STAGES[b.stage],i,list=[];b.mode='armor';b.plates=[];b.count=s.rat+s.irr;
+  for(i=0;i<b.count;i++)list.push(i<s.rat);
+  shuf(list).forEach(function(r,k){var q=block(bossNumber(r),b.x,b.y);q.at=k/b.count*Math.PI*2;b.plates.push(q);});
+  b.out=0;b.hits=0;b.move=0;b.next=2.6;b.hover=0;b.claw=0;b.rev=b.dash=b.stun=0;
 }
 function platesLeft(){return G.boss.plates.filter(function(q){return q.n.kind==='rat';}).length;}
+function wedgeAt(x,y,pad){ // which armor piece is at this point? Near a seam, a rational piece wins.
+  var b=G.boss,r=Math.hypot(x-b.x,y-b.y);if(b.out<1||r>RING1+pad||r<RING0-20)return null;
+  var a=Math.atan2(y-b.y,x-b.x),half=Math.PI/b.count,hit=null;
+  b.plates.forEach(function(q){var u=a-q.at-b.a;u=Math.abs(u-Math.round(u/(Math.PI*2))*Math.PI*2);if(u<half*(q.n.kind==='rat'?1.08:0.78)&&(!hit||q.n.kind==='rat'))hit=q;});return hit;
+}
 function bossMiss(q,picked,msg){ // a heart, and the reason, without stopping the fight
   try{if(window.MissLog)window.MissLog.add({display:q.n.s,answer:sortOf(q.n),picked:picked});}catch(e){}
   G.wrong++;hurt(msg);
@@ -745,54 +757,90 @@ function push(x,y,v){var d=G.d,a=Math.atan2(d.y-y,d.x-x);d.vx=Math.cos(a)*v;d.vy
 function plateGone(q){
   var b=G.boss;b.plates=b.plates.filter(function(p){return p!==q;});G.points+=5;G.right++;G.fed++;b.hurt=0.4;pop(q.x+50,q.y-20,'+5',GOLD);
   if(platesLeft())return;
-  b.plates.forEach(function(p){puff(p.x,p.y,'#cfd6ea');});b.plates=[];b.spit.forEach(function(p){puff(p.x,p.y);});b.spit=[];b.stage++;b.rest=2.2;b.claw=0;b.hover=0;b.inhale=0;G.shake=0.6;
-  if(b.stage>=STAGES.length){G.state='fall';G.free=0;G.shots=[];hush();G.bonus=Math.ceil(G.time/5)*3;G.points+=50+G.bonus;return;}
-  G.health=Math.min(HEALTH,G.health+2);pop(b.x,b.y-150,'Armor broken! +2 ♥  '+(STAGES.length-b.stage)+' to go',GOLD);
+  b.plates.forEach(function(p){puff(p.x,p.y,'#cfd6ea');});b.plates=[];clearAir();b.mode='bare';b.hits=0;b.rest=1.2;b.next=3;b.ram=2.4;b.go=null;G.shake=0.6;
+  pop(b.x,b.y-130,'Armor gone! Burn it!','#ff9326');
 }
-function spitOut(){
-  var b=G.boss,s=STAGES[b.stage],d=G.d,wall=b.stage>0&&b.volley%3===2,n=wall?6+b.stage:s.n,aim=Math.atan2(d.y-b.y,d.x-b.x),i;b.volley++;
-  var good=wall?2:1+(Math.random()<0.35?1:0),list=[];for(i=0;i<n;i++)list.push(i<good);
-  shuf(list).forEach(function(r,k){var a=aim+(k-(n-1)/2)*(wall?0.24:0.34),q=block(bossNumber(r),b.x+Math.cos(a)*70,b.y+Math.sin(a)*70);q.vx=Math.cos(a)*s.sp*(wall?0.8:1);q.vy=Math.sin(a)*s.sp*(wall?0.8:1);b.spit.push(q);});
+function clearAir(){var b=G.boss;b.spit.forEach(function(p){puff(p.x,p.y);});b.spit=[];b.lasers=[];b.queue=[];b.inhale=0;b.claw=0;b.hover=0;}
+function burnBoss(x,y){ // a flame lands on the bare monster
+  var b=G.boss,s=STAGES[b.stage];b.hits++;b.hurt=0.25;G.points+=2;puff(x,y);
+  if(b.hits<s.hits)return;
+  clearAir();b.stage++;G.shake=0.6;
+  if(b.stage>=STAGES.length){G.state='fall';G.free=0;G.shots=[];hush();G.bonus=Math.ceil(G.time/5)*3;G.points+=50+G.bonus;return;}
+  b.mode='regrow';b.rest=2.2;b.rev=b.dash=b.stun=0;G.health=Math.min(HEALTH,G.health+2);pop(b.x,b.y-150,'One third gone! +2 ♥',GOLD);pop(b.x,b.y-110,STAGES[b.stage].news,'#ff9aa8');
+}
+function attack(kind){
+  var b=G.boss,s=STAGES[b.stage],d=G.d,aim=Math.atan2(d.y-b.y,d.x-b.x),i,n;
+  function add(a,wait,v){var q=block(bossNumber(nextIsRational()),0,0);q.wait=wait;q.a=a;q.v=v;b.queue.push(q);}
+  if(kind==='row')for(i=0;i<3;i++)add(aim,i*0.42,s.sp*1.25);
+  else if(kind==='fan')for(i=0;i<3;i++)add(aim+(i-1)*0.38,0,s.sp);
+  else if(kind==='spread'){n=8;for(i=0;i<n;i++)add(aim+(i-(n-1)/2)*0.27,0,s.sp*0.72);}
+  else shuf(['√2','√3','√5','√7','√10','π']).slice(0,kind==='lasers'?3:1).forEach(function(v,k){b.lasers.push({s:v,ds:laserDigits(v),a:aim+(kind==='lasers'?(k-1)*0.42:0),x:b.x,y:b.y,t:-1.05,hit:false});}); // the line shows for a second before it fires
 }
 function touching(q,rx,ry){return Math.abs(q.x-G.d.x)<HW+rx&&Math.abs(q.y-G.d.y)<HH+ry;}
+function inHall(b){b.x=Math.max(130,Math.min(GW*T-130,b.x));b.y=Math.max(190,Math.min(610,b.y));}
+function drift(b,dt){ // armored: it floats around the hall
+  var tx=(15+8.5*Math.sin(b.t*0.27+1.2))*T,ty=(8+0.8*Math.sin(b.t*0.61))*T;
+  if(b.claw<=0){b.x+=Math.max(-130*dt,Math.min(130*dt,tx-b.x));b.y+=Math.max(-90*dt,Math.min(90*dt,ty-b.y));}
+}
+function flyBare(b,s,d,dt){ // bare: it keeps its distance, dodges flames, then revs up and rams
+  b.ram-=dt;b.dodgeT-=dt;
+  if(b.stun>0){b.stun-=dt;return;}
+  if(b.dash>0){b.dash-=dt;var ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;inHall(b);if(Math.abs(b.x-ox-b.vx*dt)>0.5||Math.abs(b.y-oy-b.vy*dt)>0.5&&Math.abs(b.vy)>200){b.dash=0;G.shake=0.4;puff(b.x,b.y,'#ff9aa8');}
+    if(b.dash<=0){if(--b.ramsLeft>0){b.rev=0.6;}else{b.stun=1.1;b.ram=3.2;}}return;}
+  if(b.rev>0){b.rev-=dt;if(b.rev>0.25)b.aim=Math.atan2(d.y-b.y,d.x-b.x);b.x-=Math.cos(b.aim)*45*dt;b.y-=Math.sin(b.aim)*45*dt;inHall(b); // the aim locks a quarter second before it goes
+    if(b.rev<=0){b.vx=Math.cos(b.aim)*s.ram;b.vy=Math.sin(b.aim)*s.ram;b.dash=1.0;}return;}
+  if(b.ram<=0&&b.inhale<=0&&!b.queue.length&&!b.lasers.length){b.rev=0.95;b.ramsLeft=s.rams;return;}
+  if(b.dodgeT<=0)G.shots.forEach(function(f){if(b.dodgeT<=0&&(b.x-f.x)*f.v>0&&Math.abs(b.x-f.x)<230&&Math.abs(b.y-f.y)<95){b.dodgeT=0.9;if(Math.random()<s.dodge){b.slip=0.28;b.slipV=(b.y>400?-1:1)*(f.y>b.y===b.y>400?1:0.8)*430;}}});
+  if(b.slip>0){b.slip-=dt;b.y+=b.slipV*dt;inHall(b);return;}
+  if(!b.go||Math.hypot(b.go[0]-b.x,b.go[1]-b.y)<30||b.t>b.goT){var side=d.x<GW*T/2?1:-1;b.go=[d.x+side*(300+Math.random()*170),Math.max(200,Math.min(600,d.y+(Math.random()-0.5)*260))];b.goT=b.t+2.2;}
+  var gx=b.go[0]-b.x,gy=b.go[1]-b.y,gl=Math.hypot(gx,gy)||1;b.x+=gx/gl*s.fly*dt;b.y+=gy/gl*s.fly*dt;inHall(b);
+}
 function bossStep(dt){
-  var b=G.boss,s=STAGES[b.stage],d=G.d,k,q;b.t+=dt;b.hurt-=dt;b.a+=s.spin*dt;
-  // it drifts around the hall, and backs off while it grows new armor
-  var tx=(15+8.5*Math.sin(b.t*0.27+1.2))*T,ty=(7.4+1.1*Math.sin(b.t*0.61))*T;if(b.claw<=0){b.x+=Math.max(-130*dt,Math.min(130*dt,tx-b.x));b.y+=Math.max(-90*dt,Math.min(90*dt,ty-b.y));}
-  if(b.rest>0){b.rest-=dt;if(b.rest<=0)arm();}
+  var b=G.boss,s=STAGES[b.stage],d=G.d,k,q;b.t+=dt;b.hurt-=dt;b.clink-=dt;b.a+=s.spin*dt;b.swing=Math.max(0,b.swing-dt);
+  if(b.mode==='bare'&&b.rest<=0)flyBare(b,s,d,dt);else if(b.mode!=='bare')drift(b,dt);
+  if(b.rest>0){b.rest-=dt;if(b.rest<=0&&b.mode==='regrow')arm();}
   b.out=Math.min(1,b.out+dt*1.4);
-  b.plates.forEach(function(p){var a=p.at+b.a;p.x=b.x+Math.cos(a)*195*b.out;p.y=b.y+Math.sin(a)*165*b.out;p.shake=Math.max(0,p.shake-dt);
+  b.plates.forEach(function(p){var a=p.at+b.a,r=(RING0+RING1)/2;p.x=b.x+Math.cos(a)*r;p.y=b.y+Math.sin(a)*r;p.shake=Math.max(0,p.shake-dt);
     if(Math.hypot(p.x-d.x,p.y-d.y)<230){p.near+=dt;if(p.near>0.4)p.digits=Math.min(p.n.dec.length,3+Math.floor((p.near-0.4)/0.15));p.glow=Math.min(1,p.glow+dt*4);}else p.glow=Math.max(0,p.glow-dt*2);});
-  // spit: a deep breath first, so students see it coming
-  if(b.rest<=0){b.next-=dt;b.inhale=b.next<0.8?1-Math.max(0,b.next)/0.8:0;if(b.next<=0){spitOut();b.next=s.every;b.inhale=0;}}
+  // its next move: a deep breath first, so students see it coming
+  var moves=b.mode==='armor'?s.moves:b.mode==='bare'?s.bare:[],busy=b.rev>0||b.dash>0||b.stun>0;
+  if(b.rest<=0&&moves.length&&!busy){b.next-=dt;b.inhale=b.next<0.8?1-Math.max(0,b.next)/0.8:0;if(b.next<=0){attack(moves[b.move++%moves.length]);b.next=s.every+(b.mode==='bare'?1:0);b.inhale=0;}}
+  b.queue=b.queue.filter(function(p){p.wait-=dt;if(p.wait>0)return true;var r0=b.mode==='armor'?RING1-10:70;p.x=b.x+Math.cos(p.a)*r0;p.y=b.y+Math.sin(p.a)*r0;p.vx=Math.cos(p.a)*p.v;p.vy=Math.sin(p.a)*p.v;b.spit.push(p);return false;});
   b.spit=b.spit.filter(function(p){p.t+=dt;
     if(p.back){var a=Math.atan2(d.y-p.y,d.x-p.x);p.vx+=(Math.cos(a)*330-p.vx)*2.2*dt;p.vy+=(Math.sin(a)*330-p.vy)*2.2*dt;}
-    p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>(p.back?2.4:7)||solid(at(Math.floor(p.x/T),Math.floor(p.y/T)))){puff(p.x,p.y,'#cfd6ea');return false;}return true;});
-  // fire
+    p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>(p.back?2.4:8)||solid(at(Math.floor(p.x/T),Math.floor(p.y/T)))){puff(p.x,p.y,'#cfd6ea');return false;}return true;});
+  b.lasers=b.lasers.filter(function(z){z.t+=dt;if(z.t<0){z.x=b.x;z.y=b.y;}return z.t<0.8;});
+  // your fire
   G.shots=G.shots.filter(function(f){
     for(var i=0;i<b.spit.length;i++){var p=b.spit[i];if(p.back||Math.abs(p.x-f.x)>48||Math.abs(p.y-f.y)>42)continue;
       if(p.n.kind==='irr'){b.spit.splice(i,1);G.points+=1;burst(p);}else bounce(p);return false;}
-    for(i=0;i<b.plates.length;i++){p=b.plates[i];if(b.out<1||Math.abs(p.x-f.x)>46||Math.abs(p.y-f.y)>42)continue;
-      if(p.n.kind==='irr'){b.plates.splice(i,1);G.points+=2;burst(p);}else{p.shake=0.5;var c=block(p.n,p.x,p.y);b.spit.push(c);bounce(c);}return false;}
-    if(Math.hypot(b.x-f.x,b.y-f.y)<80){puff(f.x,f.y);return false;}return true;});
-  if(d.inv>0)return;
-  for(k=0;k<b.spit.length;k++){q=b.spit[k];if(!(q.n.kind==='rat'&&!q.back?touching(q,30,26):touching(q,17,16)))continue;b.spit.splice(k,1); // a near miss with a bad block counts as a miss
+    p=wedgeAt(f.x,f.y,6);
+    if(p){if(p.n.kind==='irr'){b.plates.splice(b.plates.indexOf(p),1);G.points+=2;burst(p);}else{p.shake=0.5;var c=block(p.n,p.x,p.y);b.spit.push(c);bounce(c);}return false;}
+    if(Math.hypot(b.x-f.x,b.y-f.y)<88){if(b.mode==='bare')burnBoss(f.x,f.y);else{puff(f.x,f.y,'#cfd6ea');if(b.clink<=0){b.clink=2;pop(b.x,b.y-120,'Eat the rational armor first!','#cfd6ea');}}return false;}return true;});
+  if(G.state!=='play'||d.inv>0)return;
+  for(k=0;k<b.spit.length;k++){q=b.spit[k];
+    if(!(q.n.kind==='rat'&&!q.back?touching(q,30,26):touching(q,17,16)))continue; // a near miss with a bad block counts as a miss
+    b.spit.splice(k,1);
     if(q.back){push(q.x,q.y,320);bossMiss(q,'irrational',mn(q.n.s)+' is rational. Eat it! −1 ♥');return;}
     if(q.n.kind==='rat'){d.mouth=0.35;G.tail=tailOf(q.n);sing(q.n);G.right++;G.fed++;G.points+=2;if(G.health<HEALTH){G.health++;pop(q.x,q.y-50,eqText(q.n)+'  +1 ♥','#7dffc4');}else pop(q.x,q.y-50,eqText(q.n),'#7dffc4');k--;continue;}
     bossMiss(q,'rational',mn(q.n.s)+' is irrational! −1 ♥');return;}
-  if(b.out>=1)for(k=0;k<b.plates.length;k++){q=b.plates[k];if(!(q.n.kind==='rat'?touching(q,32,27):touching(q,18,16)))continue;
-    if(q.n.kind==='rat'){d.mouth=0.35;G.tail=tailOf(q.n);sing(q.n);pop(q.x,q.y-60,eqText(q.n),'#7dffc4');plateGone(q);return;}
+  for(k=0;k<b.lasers.length;k++){var z=b.lasers[k];if(z.t<0.06||z.t>0.65)continue;var ux=Math.cos(z.a),uy=Math.sin(z.a),along=(d.x-z.x)*ux+(d.y-z.y)*uy,off=Math.abs((d.x-z.x)*uy-(d.y-z.y)*ux);
+    if(along>60&&off<32){hurt(z.s+' never ends! −1 ♥');return;}}
+  q=wedgeAt(d.x,d.y,14);
+  if(q){if(q.n.kind==='rat'){d.mouth=0.35;G.tail=tailOf(q.n);sing(q.n);pop(q.x,q.y-60,eqText(q.n),'#7dffc4');plateGone(q);return;}
     hush();G.state='dizzy';G.dizzy=0;G.sick=q;keys={};d.vx=d.vy=0;G.tail=tailOf(q.n);sing(q.n);return;}
-  if(Math.hypot(b.x-d.x,b.y-d.y)<80){push(b.x,b.y,420);hurt('Too close! −1 ♥');return;}
-  // hover near it for too long and it swipes
-  var close=Math.hypot(b.x-d.x,b.y-d.y)<285;
-  if(b.claw>0){b.claw-=dt;if(b.claw<=0){b.hover=0;b.swing=0.3;G.shake=0.25;if(Math.hypot(b.x-d.x,b.y-d.y)<270){push(b.x,b.y,520);hurt('Swipe! −1 ♥');return;}}}
-  else{b.hover=Math.max(0,b.hover+(close&&b.rest<=0?dt:-dt*1.5));if(b.hover>s.hover)b.claw=0.75;}
-  b.swing=Math.max(0,(b.swing||0)-dt);
+  var far=Math.hypot(b.x-d.x,b.y-d.y);
+  if(far<84&&b.dash>0){push(b.x,b.y,600);hurt('Rammed! −1 ♥');return;}
+  if(far<84&&b.mode!=='armor'){push(b.x,b.y,300);return;} // bare, it only hurts when it rams; otherwise you bounce off
+  if(far<80){push(b.x,b.y,420);hurt('Too close! −1 ♥');return;}
+  // hover near the armor for too long and it swipes
+  if(b.mode!=='armor'){b.hover=0;b.claw=0;return;}
+  if(b.claw>0){b.claw-=dt;if(b.claw<=0){b.hover=0;b.swing=0.3;G.shake=0.25;if(far<270){push(b.x,b.y,520);hurt('Swipe! −1 ♥');return;}}}
+  else{b.hover=Math.max(0,b.hover+(far<300?dt:-dt*1.5));if(b.hover>s.hover)b.claw=0.75;}
 }
 function burst(q){G.streams.push({x:q.x,y:q.y,s:q.n.dec.replace(/[^0-9]/g,''),t:0.5});puff(q.x,q.y);G.right++;}
 function bounce(q){q.back=true;q.t=0;q.vx=(G.d.x>q.x?1:-1)*120;q.vy=-160;pop(q.x,q.y-50,mn(q.n.s)+' won’t burn!','#ff9aa8');}
-function bossDizzyDone(){ // an irrational plate: a short headache, then back into the fight
+function bossDizzyDone(){ // an irrational piece of armor: a short headache, then back into the fight
   var q=G.sick,b=G.boss;hush();G.state='play';G.tail=[];b.plates=b.plates.filter(function(p){return p!==q;});b.hover=0;b.claw=0;push(b.x,b.y,420);bossMiss(q,'rational',mn(q.n.s)+' is irrational! −1 ♥');
 }
 function stealStep(dt){ // 5.2 seconds: it drops in, grabs the king, and is gone (or waits for you in the last castle)
@@ -816,20 +864,47 @@ function monster(x,y,z,o){ // a broken 5/0. Its fraction bar is its mouth.
   [-1,1].forEach(function(u){cx.fillStyle='#ffe600';cx.beginPath();cx.moveTo(u*66,-52);cx.lineTo(u*36,-36);cx.lineTo(u*62,-26);cx.closePath();cx.fill();cx.fillStyle='#7a0f24';cx.beginPath();cx.arc(u*54,-37,5,0,7);cx.fill();});
   cx.fillStyle='#160a26';for(i=0;i<3;i++){var gy=-90+R(60+i)*180;cx.globalAlpha=0.5;cx.fillRect(-105+R(70+i)*20,gy,190,4);}cx.restore();
 }
+function wedge(q){ // one piece of the armor ring, with its number upright
+  var b=G.boss,half=Math.PI/b.count-0.035,a=q.at+b.a,k=0.35+0.65*b.out,j=q.shake>0?Math.sin(q.shake*60)*5:0,r0=RING0*k,r1=RING1*k,r=(r0+r1)/2;
+  cx.save();cx.translate(b.x+j,b.y);cx.beginPath();cx.arc(0,0,r1,a-half,a+half);cx.arc(0,0,r0,a+half,a-half,true);cx.closePath();
+  if(q.glow>0){cx.strokeStyle='rgba(255,226,110,'+q.glow*0.5+')';cx.lineWidth=16;cx.stroke();}
+  cx.fillStyle='#262c44';cx.fill();cx.strokeStyle='#cfd6ea';cx.lineWidth=5;cx.stroke();
+  cx.fillStyle='#8d97b8';[[-1,r0+13],[1,r0+13],[-1,r1-13],[1,r1-13]].forEach(function(e){var t=a+e[0]*(half-13/e[1]);cx.beginPath();cx.arc(Math.cos(t)*e[1],Math.sin(t)*e[1],4,0,7);cx.fill();});
+  putMid(q.n.s,Math.cos(a)*r,Math.sin(a)*r,40*k,112,76,'#ffffff');cx.restore();
+}
+function wedgeDigits(q){ // its decimal, just outside the ring, once the dragon has been near for a moment
+  if(!q.digits||q.glow<=0)return;var b=G.boss,a=q.at+b.a,s='= '+q.n.dec.slice(0,q.digits)+(q.n.more&&q.digits>=q.n.dec.length?'…':'');cx.globalAlpha=q.glow;font(25);var w=cx.measureText(s).width,x=b.x+Math.cos(a)*(RING1+26+w/2*Math.abs(Math.cos(a))),y=b.y+Math.sin(a)*(RING1+28);
+  cx.fillStyle='rgba(8,6,20,0.88)';rr(x-w/2-10,y-18,w+20,36,8);cx.fill();cx.textAlign='left';cx.textBaseline='middle';var px=x-w/2;for(var i=0;i<s.length;i++){cx.fillStyle=/[0-9]/.test(s[i])?DC10[+s[i]]:'#fff';cx.fillText(s[i],px,y);px+=cx.measureText(s[i]).width;}cx.globalAlpha=1;
+}
+function laser(z){ // first a thin line shows where it will go, then the digits come, and never end
+  cx.save();cx.translate(z.x,z.y);cx.rotate(z.a);
+  if(z.t<0){var f=0.6+0.35*Math.sin(G.t*26);cx.strokeStyle='rgba(255,46,147,'+f+')';cx.lineWidth=5+(1+z.t)*5;cx.setLineDash([18,12]);cx.beginPath();cx.moveTo(80,0);cx.lineTo(1900,0);cx.stroke();cx.setLineDash([]);}
+  else{var fade=z.t>0.65?(0.8-z.t)/0.15:1,len=Math.min(1900,80+z.t*9000);cx.globalAlpha=Math.max(0,fade);cx.fillStyle='rgba(255,46,147,0.45)';rr(70,-30,len-70,60,30);cx.fill();cx.fillStyle='#1a0420';rr(70,-21,len-70,42,21);cx.fill();
+    // the digits always read left to right: fired to the left, the number starts at the far wall
+    var left=Math.cos(z.a)<0,ux=Math.cos(z.a),uy=Math.sin(z.a),wall=Math.min(left?(z.x-T)/-ux:ux>0.01?(GW*T-T-z.x)/ux:1e9,Math.abs(uy)<0.01?1e9:uy>0?(GH*T-T-z.y)/uy:(z.y-T)/-uy),fit=Math.min(z.ds.length,Math.floor((wall-90)/24));
+    font(36);cx.textAlign='center';cx.textBaseline='middle';for(var i=0;i<z.ds.length;i++){var px=96+(left?fit-1-i:i)*24;if(px<90||px>len-16)continue;cx.save();cx.translate(px,0);if(left)cx.rotate(Math.PI);cx.fillStyle=/[0-9]/.test(z.ds[i])?DC10[+z.ds[i]]:'#fff';cx.fillText(z.ds[i],0,1);cx.restore();}}
+  cx.restore();var lx=z.x+Math.cos(z.a)*280,ly=z.y+Math.sin(z.a)*280-52;if(z.t<0.65)label(z.s,lx,ly,32,'#ff9ad0');
+}
 function bossArt(){
-  var b=G.boss,fall=G.state==='fall'||G.state==='free';
-  if(!fall){cx.strokeStyle='rgba(200,205,235,0.28)';cx.lineWidth=3;b.plates.forEach(function(p){cx.beginPath();cx.moveTo(b.x,b.y);cx.lineTo(p.x,p.y);cx.stroke();});
-    if(b.claw>0||b.hover>0.7){cx.strokeStyle=b.claw>0?'rgba(255,77,109,0.8)':'rgba(255,77,109,0.25)';cx.lineWidth=b.claw>0?6:3;cx.setLineDash([16,12]);cx.beginPath();cx.arc(b.x,b.y,270,0,7);cx.stroke();cx.setLineDash([]);}}
+  var b=G.boss,fall=G.state==='fall'||G.state==='free',s=STAGES[Math.min(2,b.stage)];
+  if(!fall){b.lasers.forEach(laser);
+    if(b.mode==='armor'&&(b.claw>0||b.hover>0.45)){ // the warning ring only appears once you are close, then closes in, pulsing faster
+      var u=b.claw>0?1:(b.hover-0.45)/(s.hover-0.45),pr=345-85*u+Math.sin(G.t*(6+u*14))*7;cx.strokeStyle='rgba(255,77,109,'+(b.claw>0?0.9:0.12+0.55*u)+')';cx.lineWidth=b.claw>0?8:2+u*4;cx.beginPath();cx.arc(b.x,b.y,pr,0,7);cx.stroke();}
+    if(b.rev>0){var L0=b.rev<=0.25;cx.save();cx.translate(b.x,b.y);cx.rotate(b.aim||0);cx.fillStyle=L0?'rgba(255,77,109,0.7)':'rgba(255,77,109,0.32)';for(var i=0;i<4;i++){cx.beginPath();cx.moveTo(120+i*52,-26);cx.lineTo(152+i*52,0);cx.lineTo(120+i*52,26);cx.lineTo(136+i*52,0);cx.fill();}cx.restore();}
+    if(b.dash>0)for(i=1;i<4;i++){cx.globalAlpha=0.3-i*0.07;monster(b.x-b.vx*0.05*i,b.y-b.vy*0.05*i,0.8,{claw:1,inhale:1});cx.globalAlpha=1;}}
   if(G.state==='fall'){var k=Math.min(1,G.free/2.6);cx.globalAlpha=1-k*0.9;monster(b.x+Math.sin(G.t*60)*10,b.y+k*120,1-k*0.55,{hit:Math.sin(G.t*30)>0,inhale:1});cx.globalAlpha=1;label('NOT A NUMBER!',b.x,b.y-150,40,'#ff4d6d');}
-  else if(!fall)monster(b.x,b.y,0.8,{claw:b.claw>0?1:0,swing:b.swing||0,inhale:b.inhale,hit:b.hurt>0||b.rest>1.2});
-  if(b.claw>0)label('!',b.x,b.y-130,64,'#ff4d6d');
-  b.plates.forEach(function(p){if(G.state==='dizzy'&&p===G.sick)return;cx.fillStyle='#7d86a3';cx.strokeStyle='#d7deef';cx.lineWidth=3;rr(p.x-Math.max(52,Math.min(97,box(parse(p.n.s),36).w/2+22)),p.y-46,2*Math.max(52,Math.min(97,box(parse(p.n.s),36).w/2+22)),92,16);cx.fill();cx.stroke();plaque(p);});
+  else if(!fall){var shake=b.rev>0?Math.sin(G.t*70)*6:0;monster(b.x+shake,b.y,b.mode==='armor'?0.72:0.86,{claw:b.claw>0||b.rev>0||b.dash>0?1:0,swing:b.swing,inhale:Math.max(b.inhale,b.dash>0?1:0,b.stun>0?0.6:0),hit:b.hurt>0||b.mode==='regrow'&&b.rest>1.2});}
+  if(b.stun>0&&!fall)for(i=0;i<5;i++)label('★',b.x+Math.cos(G.t*5+i*1.257)*70,b.y-110+Math.sin(G.t*5+i*1.257)*16,24,'#ffe600');
+  b.plates.forEach(function(p){if(G.state!=='dizzy'||p!==G.sick)wedge(p);});b.plates.forEach(wedgeDigits);
+  if((b.claw>0||b.rev>0)&&!fall)label('!',b.x,b.y-(b.claw>0?235:130),64,'#ff4d6d');
   b.spit.forEach(function(p){if(p.back){cx.fillStyle='rgba(255,77,45,0.55)';for(var i=0;i<3;i++){cx.beginPath();cx.arc(p.x-p.vx*0.03*i,p.y-p.vy*0.03*i,50-i*9+Math.sin(G.t*30)*3,0,7);cx.fill();}}plaque(p);});
 }
 function bossHud(){
-  var b=G.boss,n=platesLeft(),i,x=VW/2-330;cx.fillStyle='rgba(8,6,20,0.88)';rr(x,58,216,70,12);cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#ff4d6d';cx.stroke();para('ARMOR',x+108,78,200,20,'#ff9aa8',HEAD,800);
-  for(i=0;i<3;i++){cx.fillStyle=i<b.stage?'#3a3558':'#cfd6ea';cx.beginPath();cx.moveTo(x+58+i*50-15,92);cx.lineTo(x+58+i*50+15,92);cx.lineTo(x+58+i*50+13,108);cx.lineTo(x+58+i*50,121);cx.lineTo(x+58+i*50-13,108);cx.closePath();cx.fill();}
-  x=VW/2+114;cx.fillStyle='rgba(8,6,20,0.88)';rr(x,58,216,70,12);cx.fill();cx.strokeStyle='#7dffc4';cx.stroke();para('EAT',x+108,78,200,20,'#7dffc4',HEAD,800);para(b.rest>0?'…':n+(n===1?' rational plate':' rational plates'),x+108,107,206,19,'#fff',MONO,700);
+  var b=G.boss,n=platesLeft(),i,x=VW/2-330,s=STAGES[Math.min(2,b.stage)],gone=b.stage/3+(b.mode==='bare'&&b.stage<3?b.hits/s.hits/3:0),bare=b.mode==='bare';
+  cx.fillStyle='rgba(8,6,20,0.88)';rr(x,58,216,70,12);cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#ff4d6d';cx.stroke();para('THE UNDEFINED',x+108,78,206,18,'#ff9aa8',HEAD,800);
+  cx.fillStyle='#37233a';rr(x+14,94,188,22,8);cx.fill();if(gone<1){cx.fillStyle=bare?'#ff4d6d':'#b4405a';rr(x+14,94,Math.max(10,188*(1-gone)),22,8);cx.fill();}cx.fillStyle='#0a0818';for(i=1;i<3;i++)cx.fillRect(x+13+188*i/3,94,4,22);
+  x=VW/2+114;var col=bare?'#ff9326':'#7dffc4';cx.fillStyle='rgba(8,6,20,0.88)';rr(x,58,216,70,12);cx.fill();cx.strokeStyle=col;cx.stroke();
+  para(b.mode==='regrow'||b.stage>2?'ROUND '+Math.min(3,b.stage+1):bare?'BURN IT':'EAT',x+108,78,200,20,col,HEAD,800);para(b.stage>2?'done!':b.mode==='regrow'?'new armor…':bare?(s.hits-b.hits)+(s.hits-b.hits===1?' more hit':' more hits'):n+(n===1?' rational piece':' rational pieces'),x+108,107,206,19,'#fff',MONO,700);
 }
 
 // ── RUNNING ──
@@ -858,6 +933,6 @@ function open(o,done,only,ask){
   G=fresh(v,done,only);keys={};root.style.display='block';size();G.opening=opening(v,only,ask);if(AUTO&&P.get('boss')&&v>2&&!only)startBoss();else nextOpening();last=performance.now();acc=0;requestAnimationFrame(loop);
 }
 window.PoisonIntro={open:function(done,o){open({level:3},function(){if(done)done();},(o&&o.card)||true,!!(o&&o.quiz));}}; // the poison cards by themselves: both, or {card:1} for √−4, {card:2} for 5/0; {quiz:true} adds the quick questions; done() runs once, after they are gone
-window.CastleRound={open:open,isOpen:function(){return G.on;},_test:{B_RAT:B_RAT,B_IRR:B_IRR,startBoss:startBoss,songOf:songOf,L:function(){return L;},grid:function(){return grid;},info:info,ROOTS:ROOTS,OTHER:OTHER,deal:deal,G:function(){return G;},step:step,draw:draw,keys:function(){return keys;},flap:flap,fire:fire,next:function(){var c=G.card;if(c&&c.type==='quiz'&&!c.ok)choose(QUIZ[c.q].right);else nextCard();},choose:choose,at:at,manual:function(m){manual=m;}}};
+window.CastleRound={open:open,isOpen:function(){return G.on;},_test:{laserDigits:laserDigits,wedgeAt:wedgeAt,B_RAT:B_RAT,B_IRR:B_IRR,startBoss:startBoss,songOf:songOf,L:function(){return L;},grid:function(){return grid;},info:info,ROOTS:ROOTS,OTHER:OTHER,deal:deal,G:function(){return G;},step:step,draw:draw,keys:function(){return keys;},flap:flap,fire:fire,next:function(){var c=G.card;if(c&&c.type==='quiz'&&!c.ok)choose(QUIZ[c.q].right);else nextCard();},choose:choose,at:at,manual:function(m){manual=m;}}};
 if(AUTO){var go=function(v){open({level:v},function(r){go(r.won?Math.min(3,v+1):v);});};go(+AUTO||1);}
 })();
