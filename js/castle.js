@@ -52,6 +52,33 @@ function info(s){
   o.why=c;return o;
 }
 function mn(s){return s.replace(/-/g,'−');}
+// ── SONGS ── a whole number is one long note, a decimal that ends is a short tune, a repeating one is a melody that loops, an irrational never settles
+function songOf(n){
+  if(n.kind==='irr'){var x=n.s.replace(/[()]/g,''),K=30,d=n.dec.replace(/[^0-9]/g,'');
+    if(GROWS[n.s]){d='';for(var k=1;d.length<K;k++)d+=GROWS[n.s](k);}
+    else if(x.indexOf('π')>=0)d=ten(x==='2π'?2n*PI60:x==='π/2'?PI60/2n:PI60,60).replace('.','').slice(0,K);
+    else{var y=x.replace(/^-/,''),c=y[0]==='∛'?3n:2n,f=plainFrac(y.slice(1));d=ten(iroot(f[0]*10n**(c*40n)/f[1],c),40).replace('.','').slice(0,K+1);}
+    return{kind:'never',pre:d.replace(/^0+/,'').slice(0,K)};}
+  var a=n.v.n<0n?-n.v.n:n.v.n,b=n.v.d,w=(a/b).toString(),rem=a%b,at={},ds='';if(!rem)return{kind:'whole',pre:w};
+  while(rem&&at[rem]===undefined){at[rem]=ds.length;rem*=10n;ds+=rem/b;rem%=b;}
+  if(w==='0')w='';
+  return rem?{kind:'repeats',pre:w+ds.slice(0,at[rem]),rep:ds.slice(at[rem])}:{kind:'ends',pre:w+ds};
+}
+function silentSong(song,o){ // the same tune with no sound, used when the digit sounds are not loaded
+  var ds=song.kind==='whole'?song.pre[0]:song.pre,gap=[],i,stop=false;
+  if(song.kind==='repeats'){var loops=Math.max(2,Math.ceil(12/song.rep.length));for(i=0;i<loops;i++)ds+=song.rep;}
+  for(i=0;i<ds.length;i++)gap.push(song.kind==='whole'?1100:song.kind==='never'?Math.max(45,300*Math.pow(0.9,i)):200);
+  i=0;(function next(){if(stop)return;if(i>=ds.length){if(o.onEnd)o.onEnd();return;}o.onNote(ds[i],i);setTimeout(next,gap[i++]);})();
+  return{stop:function(){stop=true;}};
+}
+var singing=null;
+function hush(){if(singing){singing.stop();singing=null;}}
+function sing(n,onEnd){
+  hush();var g=G,song=songOf(n),o={onNote:function(d,i){if(G===g)note(+d,i,song.kind);},onEnd:function(){singing=null;if(onEnd&&G===g)onEnd();}};
+  try{singing=window.DigitSong&&window.DigitSong.play?window.DigitSong.play(song,o):silentSong(song,o);}catch(e){singing=silentSong(song,o);}
+}
+function note(d,i,kind){var D=G.d,wild=kind==='never';D.mouth=kind==='whole'?1:0.16;
+  G.notes.push({x:D.x+D.face*40,y:D.y-6,d:d,t:0,long:kind==='whole',vx:wild?(Math.random()-0.5)*420:D.face*70+Math.sin(i*1.3)*30,vy:wild?-60-Math.random()*260:-95,w:wild?6:1.5});}
 // Look-alikes hang side by side. Some pairs are both rational or both irrational, so one never gives the other away.
 var ROOTS=[
  ['√4 √5','√9 √10','√16 √15','√25 √24','√49 √50','√36 √35','√64 √60','√(1/4) √(2/3)','√(4/9) √(1/2)','√(9/16) √(9/10)', '√(1/4) √(4/9)','√81 √(9/16)','√1 √121','√144 √4','√100 √(1/9)', '√2 √20','√3 √30','√(1/3) √8','√11 √12','√7 √(3/4)'],
@@ -181,7 +208,7 @@ function fresh(visit,done,only){
     d:{x:L.start[0]*T,y:L.start[1]*T,late:0,glide:false,vx:0,vy:0,face:1,ground:true,flapT:0,fireT:0,mouth:0,inv:0,step:0,drop:0},safe:{x:L.start[0]*T,y:L.start[1]*T},time:visit===1?150:120,bonus:0,room:-1,title:null,titleT:9,gem:false,
     spiders:visit<2?[]:L.spiders.map(function(q,i){return{x0:(q[0]+0.5)*T,x1:(q[1]+0.5)*T,top:q[2]*T,x:(q[0]+0.5+(q[1]-q[0])*(i%2?0.8:0.2))*T,dir:i%2?-1:1,len:0,st:'walk',wait:0,dead:false};}),
     crocs:L.crocs.map(function(q){return{hx:q[0]*T,x:q[0]*T,sy:q[1]*T+14,up:0,vy:0,st:'swim',wait:0.5,hp:2,hit:0,dead:false,dir:1};}),
-    trail:[],tail:[],shots:[],parts:[],pops:[],streams:[],cam:null,shake:0,free:0,
+    notes:[],dizzy:0,trail:[],tail:[],shots:[],parts:[],pops:[],streams:[],cam:null,shake:0,free:0,
     bats:BATS.map(function(b,i){return{x0:b[0]*T,x1:b[1]*T,y0:b[2]*T,sp:b[3]*(0.8+0.25*visit),ph:i*1.7,x:0,y:0,dead:false};})};
 }
 function left(area){return G.nums.filter(function(q){return !q.gone&&q.n.kind!=='poi'&&(area==null||q.area===area);}).length;}
@@ -189,12 +216,14 @@ function left(area){return G.nums.filter(function(q){return !q.gone&&q.n.kind!==
 // ── RULES ──
 function eat(q){
   var d=G.d;
-  if(q.n.kind==='rat'){right(q);d.mouth=0.35;G.tail=tailOf(q.n);
+  if(q.n.kind==='rat'){right(q);d.mouth=0.35;G.tail=tailOf(q.n);sing(q.n);
     var c=Number(q.n.v.n<0n?-q.n.v.n:q.n.v.n),m=Math.min(12,c||1);
     for(var i=0;i<m;i++)G.parts.push({k:'piece',x:q.x+(i-(m-1)/2)*18,y:q.y,vx:(Math.random()-0.5)*160,vy:-140-Math.random()*120,t:0,life:0.7});
     pop(q.x,q.y-60,eqText(q.n),'#7dffc4');return;}
+  if(q.n.kind==='irr'){hush();G.state='dizzy';G.dizzy=0;G.sick=q;keys={};d.vx=d.vy=0;G.tail=tailOf(q.n);sing(q.n,function(){if(G.state==='dizzy')dizzyDone();});return;}
   mistake(q,q.n.kind==='poi'?'POISON!':'You can’t eat '+mn(q.n.s)+'!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is irrational. Burn it!');
 }
+function dizzyDone(){var q=G.sick;G.state='play';hush();G.tail=[];mistake(q,'What a headache!',mn(q.n.s)+' is irrational. Burn it!');}
 function burn(q){
   if(q.n.kind==='irr'){right(q);
     G.streams.push({x:q.x,y:q.y,s:q.n.dec.replace(/[^0-9]/g,''),t:0});
@@ -232,7 +261,7 @@ function nextCard(){
   finish(c.type==='win');
 }
 function finish(won){
-  var g=G;G={on:false};root.style.display='none';
+  hush();  var g=G;G={on:false};root.style.display='none';
   if(g.done)g.done({won:won,points:g.points});
 }
 function pop(x,y,s,c){G.pops.push({x:x,y:y,s:s,c:c,t:0});}
@@ -251,6 +280,8 @@ function fire(){
 function step(dt){
   G.t+=dt;G.cardT+=dt;G.shake=Math.max(0,G.shake-dt);
   G.pops=G.pops.filter(function(p){p.t+=dt;return p.t<1.9;});
+  G.notes=G.notes.filter(function(q){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;return q.t<(q.long?1.5:1.1);});
+  if(G.state==='dizzy'){G.dizzy+=dt;G.d.mouth=Math.max(0,G.d.mouth-dt);if(G.dizzy>7)dizzyDone();return;}
   if(G.state==='free'){G.free+=dt;ambient(dt);if(G.free>2)showCard({type:'win'});return;}
   if(G.state!=='play')return;
   var was=G.time;G.time-=dt;if(was>30&&G.time<=30)pop(G.d.x,G.d.y-80,'30 seconds left!','#ff5d73');if(G.time<=0){G.time=0;showCard({type:'lose',title:'Time’s up!'});return;}
@@ -380,7 +411,8 @@ function draw(){
   if(!G.cam)G.cam={x:tx,y:ty};G.cam.x+=(tx-G.cam.x)*0.09;G.cam.y+=(ty-G.cam.y)*0.11;
   var cxo=G.cam.x+(G.shake>0?Math.sin(G.t*70)*G.shake*14:0),cyo=G.cam.y;
   cx.setTransform(S,0,0,S,0,0);cx.fillStyle='#0d0b1e';cx.fillRect(0,0,VW,vh);
-  cx.save();cx.translate(-cxo,-cyo);
+  cx.save();if(G.state==='dizzy'){var zm=1+Math.min(0.9,G.dizzy*0.9),zx=d.x-cxo,zy=d.y-cyo;cx.translate(zx,zy);cx.scale(zm,zm);cx.translate(-zx,-zy);}
+  cx.translate(-cxo,-cyo);
   var x0=Math.max(0,Math.floor(cxo/T)),x1=Math.min(GW-1,Math.floor((cxo+VW)/T)),y0=Math.max(0,Math.floor(cyo/T)),y1=Math.min(GH-1,Math.floor((cyo+vh)/T)),x,y,c;
   if(y0<=ROOF)sky(cxo,cyo,vh);
   for(y=Math.max(y0,ROOF);y<=y1;y++)for(x=x0;x<=x1;x++)if(at(x,y)!=='#')spr('bg'+themes[y][x],x*T,y*T);
@@ -395,7 +427,7 @@ function draw(){
     if(c==='D'){if(!G.open)spr('D',x*T,y*T);continue;}
     spr(c,x*T,y*T);}
   if(!G.gem)gem(L.gem.x,L.gem.y);
-  G.nums.forEach(function(q){if(!q.gone&&q.x>cxo-120&&q.x<cxo+VW+120)plaque(q);});
+  G.nums.forEach(function(q){if(G.state==='dizzy'&&q===G.sick)return;if(!q.gone&&q.x>cxo-120&&q.x<cxo+VW+120)plaque(q);});
   G.bats.forEach(function(b){if(!b.dead)bat(b);});
   G.spiders.forEach(function(q){if(!q.dead)spider(q);});
   G.crocs.forEach(function(q){if(!q.dead)croc(q);});
@@ -404,6 +436,10 @@ function draw(){
   G.shots.forEach(function(s){for(var i=0;i<5;i++){cx.globalAlpha=1-i*0.18;cx.fillStyle=['#fff6c2','#ffe600','#ff9326','#ff5b2e','#c2281d'][i];cx.beginPath();cx.arc(s.x-Math.sign(s.v)*i*11,s.y+Math.sin(G.t*40+i)*3,13-i*1.8,0,7);cx.fill();}cx.globalAlpha=1;});
   G.parts.forEach(function(p){cx.globalAlpha=Math.max(0,1-p.t/p.life);cx.fillStyle=p.k==='piece'?'#7dffc4':p.c;if(p.k==='piece'){cx.fillRect(p.x-8,p.y-8,16,16);cx.strokeStyle='#0b3b28';cx.lineWidth=2;cx.strokeRect(p.x-8,p.y-8,16,16);}else{cx.beginPath();cx.arc(p.x,p.y,5,0,7);cx.fill();}cx.globalAlpha=1;});
   for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++)if(at(x,y)==='w')water(x,y);
+  G.notes.forEach(function(q){var life=q.long?1.5:1.1,a=Math.min(1,(life-q.t)*2.2),z=q.long?1+q.t*0.5:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(q.x+Math.sin(q.t*q.w*4)*6,q.y);cx.scale(z,z);
+    cx.fillStyle=DC10[q.d];cx.strokeStyle='#0a0818';cx.lineWidth=2.5;if(q.long){rr(-10,6,64+q.t*60,10,5);cx.fill();}cx.beginPath();cx.ellipse(0,10,13,11,-0.2,0,7);cx.fill();cx.stroke();cx.fillRect(9,-24,4,34);cx.beginPath();cx.moveTo(13,-24);cx.quadraticCurveTo(26,-18,22,-4);cx.quadraticCurveTo(21,-13,13,-14);cx.fill();
+    font(16);cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#0a0818';cx.fillText(q.d,0,11);cx.restore();});
+  if(G.state==='dizzy')dizzyArt();
   G.pops.forEach(function(p){cx.globalAlpha=Math.min(1,(1.9-p.t)*2);label(p.s,p.x,p.y-p.t*28,24,p.c);cx.globalAlpha=1;});
   cx.restore();hud(cxo,cyo);if(G.card)card();
 }
@@ -457,7 +493,7 @@ function dragon(){
   var beads=G.tail.length?G.tail:[null,null,null,null];
   for(var i=beads.length-1;i>=0;i--){var p=G.trail[Math.min(G.trail.length-1,5+i*4)];if(!p)continue;var r=12-i*0.5;cx.fillStyle='#14122c';cx.strokeStyle=beads[i]==null?'#6c63ff':DC10[beads[i]];cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y+4,r,0,7);cx.fill();cx.stroke();
     if(beads[i]!=null){font(14);cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#fff';cx.fillText(beads[i],p.x,p.y+5);}}
-  cx.save();cx.translate(d.x,d.y);cx.scale(d.face,1);
+  cx.save();cx.translate(d.x,d.y);if(G.state==='dizzy')cx.rotate(Math.sin(G.dizzy*(5+G.dizzy*4))*Math.min(0.5,G.dizzy*0.16));cx.scale(d.face,1);
   if(d.ground){for(i=0;i<2;i++){var st=Math.sin(d.step*0.055+i*Math.PI)*7*(Math.abs(d.vx)>20?1:0);cx.fillStyle='#8070e0';cx.beginPath();cx.ellipse(-8+i*15+st,R-4,8,5,0,0,7);cx.fill();}}
   else if(!d.glide)cx.rotate(Math.max(-0.35,Math.min(0.4,d.vy/1200)));
   var wb=d.ground?6:d.glide?-14:d.flapT>0?20:-8+Math.sin(G.t*8)*4; // wings beat down on a flap
@@ -467,9 +503,13 @@ function dragon(){
   var o=d.mouth>0?0.32:0.05;
   cx.fillStyle='#4a48a0';[-1,1].forEach(function(u){cx.save();cx.translate(13,3);cx.rotate(u*o);cx.beginPath();cx.moveTo(0,u<0?-11:0);cx.quadraticCurveTo(18,u<0?-10:1,30,u<0?-3:1);cx.lineTo(30,u<0?0:4);cx.quadraticCurveTo(16,u<0?0:12,0,u<0?0:10);cx.closePath();cx.fill();cx.stroke();
     cx.fillStyle='#fff';for(var t=0;t<3;t++){cx.beginPath();cx.moveTo(9+t*7,0);cx.lineTo(12+t*7,-u*5);cx.lineTo(15+t*7,0);cx.fill();}cx.restore();cx.fillStyle='#4a48a0';});
-  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(7,-8,6.5,6,0,0,7);cx.fill();cx.fillStyle='#1a0838';cx.beginPath();cx.arc(9,-8,3.2,0,7);cx.fill();
+  if(G.state==='dizzy'){swirl(7,-9,11,G.dizzy*(6+G.dizzy*5));}
+  else{cx.fillStyle='#fff';cx.beginPath();cx.ellipse(7,-8,6.5,6,0,0,7);cx.fill();cx.fillStyle='#1a0838';cx.beginPath();cx.arc(9,-8,3.2,0,7);cx.fill();}
   cx.restore();
 }
+function swirl(x,y,r,a){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,r,0,7);cx.fill();cx.strokeStyle='#d6246e';cx.lineWidth=2.6;cx.beginPath();for(var i=0;i<=40;i++){var t=i/40*Math.PI*4.4,q=r*0.92*i/40;cx.lineTo(Math.cos(t)*q,Math.sin(t)*q);}cx.stroke();cx.restore();}
+function dizzyArt(){var d=G.d,t=G.dizzy;for(var i=0;i<5;i++){var a=t*(3+t*1.6)+i*1.257;label('★',d.x+Math.cos(a)*42,d.y-44+Math.sin(a)*12,22,'#ffe600');}
+  label(mn(G.sick.n.s)+' never settles…',d.x,d.y-104,28,'#ff9ad0');}
 function king(){ // King Rational is the 1
   var x=L.king[0]*T,y=L.king[1]*T-40,f=G.state==='free'?Math.abs(Math.sin(G.free*6))*26:0;
   cx.save();cx.translate(x,y-f);cx.fillStyle='#2ecc8e';cx.strokeStyle='#d8ffee';cx.lineWidth=3;rr(-34,-34,68,68,8);cx.fill();cx.stroke();
@@ -549,13 +589,14 @@ function onKey(e){
   if(!G.on)return;var down=e.type==='keydown',k=e.key,n={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'up',' ':'fire',f:'fire',F:'fire',Enter:'go',Escape:'esc'}[k];
   if(e.ctrlKey||e.metaKey||e.altKey)return;e.stopImmediatePropagation();if(!n)return;e.preventDefault();
   if(!down){keys[n]=false;return;}if(e.repeat)return;
+  if(G.state==='dizzy'){if(n==='go'&&G.dizzy>0.8)dizzyDone();return;}
   if(G.state==='card'){if(n==='go'||n==='fire')nextCard();else keys[n]=true;return;}
   keys[n]=true;if(n==='up')flap();if(n==='fire')fire();if(n==='esc'&&G.state==='play')showCard({type:'pause'});
 }
 function build(){
   root=document.createElement('div');root.id='castle-round';root.style.cssText='position:fixed;inset:0;z-index:400;background:#0d0b1e;';
   cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block;';root.appendChild(cv);document.body.appendChild(root);cx=cv.getContext('2d');
-  cv.addEventListener('pointerdown',function(e){e.preventDefault();if(G.state==='card')nextCard();});
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();if(G.state==='card')nextCard();else if(G.state==='dizzy'&&G.dizzy>0.8)dizzyDone();});
   ['keydown','keyup'].forEach(function(t){window.addEventListener(t,onKey,true);});
   window.addEventListener('blur',function(){keys={};if(G.on&&G.state==='play')showCard({type:'pause'});});
   window.addEventListener('resize',function(){if(G.on)size();});
@@ -565,6 +606,6 @@ function open(o,done,only){
   G=fresh(v,done,only);keys={};root.style.display='block';size();showCard({type:v>2?'poi':'intro',step:only===2?1:0});last=performance.now();acc=0;requestAnimationFrame(loop);
 }
 window.PoisonIntro={open:function(done,o){open({level:3},function(){if(done)done();},(o&&o.card)||true);}}; // the poison cards by themselves: both, or {card:1} for √−4, {card:2} for 5/0; done() runs once, after they are gone
-window.CastleRound={open:open,isOpen:function(){return G.on;},_test:{L:function(){return L;},grid:function(){return grid;},info:info,ROOTS:ROOTS,OTHER:OTHER,deal:deal,G:function(){return G;},step:step,draw:draw,keys:function(){return keys;},flap:flap,fire:fire,next:nextCard,at:at,manual:function(m){manual=m;}}};
+window.CastleRound={open:open,isOpen:function(){return G.on;},_test:{songOf:songOf,L:function(){return L;},grid:function(){return grid;},info:info,ROOTS:ROOTS,OTHER:OTHER,deal:deal,G:function(){return G;},step:step,draw:draw,keys:function(){return keys;},flap:flap,fire:fire,next:nextCard,at:at,manual:function(m){manual=m;}}};
 if(AUTO){var go=function(v){open({level:v},function(r){go(r.won?Math.min(3,v+1):v);});};go(+AUTO||1);}
 })();
