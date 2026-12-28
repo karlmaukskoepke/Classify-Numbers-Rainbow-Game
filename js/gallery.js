@@ -22,7 +22,7 @@ var ITEMS=[
   {l:'√2',a:'irr-sqrt',long:1,f:'Draw a 1 by 1 square. The line from corner to corner is √2 long. Irrational means <b>no ratio</b>: no fraction makes it.'},
   {l:'5/11',a:'frac-rep',long:1,f:'Elevenths repeat in pairs, and the pair is a multiple of 9: <b>5 × 9 = 45</b>.'},
   {l:'√11',a:'irr-sqrt',long:1,f:'3 × 3 = 9 is too small and 4 × 4 = 16 is too big. <b>No fraction</b> in between hits 11 exactly.'},
-  {l:'0.101001…',a:'irr-dec',long:1,f:'It has a pattern, but the pattern <b>keeps growing</b>. Repeating means the same block every time.'},
+  {l:'0.1010010001…',a:'irr-dec',long:1,f:'It has a pattern, but the pattern <b>keeps growing</b>. Repeating means the same block every time.'},
   {l:'π',a:'irr-dec',long:1,f:'The distance around a circle ÷ the distance across. Computers have found <b>trillions of digits</b>, and it never ends.'},
   {l:'3/8',a:'frac-term',s:'twofive',les:'twofive'},
   {l:'√(4/9)',a:'frac-rep',s:'rootfrac',les:'rootfrac'},
@@ -39,7 +39,7 @@ var ITEMS=[
   {l:'0/5',a:'whole',s:'neither',f:'<b>5 × 0 = 0</b>, so 0/5 = 0. But 5/0 has no answer. The order matters!'}
 ];
 var COL={whole:'#4fb4f0','frac-term':'#2ecc8e','frac-rep':'#a596ff','irr-sqrt':'#ff9f43','irr-dec':'#ff7f9d',neither:'#dfe4ff'};
-var ORDER=['1/7','√7','1/3','√2','5/11','√11','0.101001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
+var ORDER=['1/7','√7','1/3','√2','5/11','√11','0.1010010001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
 var G=window.HomeGate;
 
 // digits of one number: head (before any loop), loop (the repeating block), more = goes on forever
@@ -49,7 +49,7 @@ function digitsOf(it){
   else{
     var p=__rd3.plan(numOf(it));
     if(it.a.slice(0,3)==='irr'){var s='';
-      if(it.l==='0.101001…'){s='0.';for(var k=0;s.length<90;k++)s+='0'.repeat(k)+'1';}else s=p.digits;
+      if(it.l==='0.1010010001…'){s='0.';for(var k=0;s.length<90;k++)s+='0'.repeat(k)+'1';}else s=p.digits;
       if(s.indexOf('.')<0)s=s[0]+'.'+s.slice(1);d={head:s.slice(0,90),loop:'',more:true};}
     else d={head:(p.neg?'−':'')+p.ip+(p.pre||p.block?'.'+p.pre:''),loop:p.block,more:!!p.block};
   }
@@ -66,6 +66,7 @@ window.GalleryProgress=window.GalleryProgress||{ // {'1/7':1, ...}
 };
 if(P.get('fresh')==='1')window.GalleryProgress.save({});
 var ALL=P.get('awake')==='all',awake=window.GalleryProgress.load();
+if(awake['0.101001…']){awake['0.1010010001…']=1;delete awake['0.101001…'];window.GalleryProgress.save(awake);} // its old, shorter name
 function lessonSeen(id){return!!(window.NumberLesson&&window.NumberLesson.seen(id));}
 function tiers(){try{return Object.keys(window.RoundProgress.load()||{}).length;}catch(e){return 0;}}
 function here(it){return ALL||!it.s||(it.s==='tier1'?tiers()>0:lessonSeen(it.s));}
@@ -108,7 +109,7 @@ var glow=[];
 function words(){
   var n=G.toWake(),a=awakeCount(),all=shown().length;glow=next2();
   hint.textContent=G.fix?'💡 Quick fix first: click here':n?'🔒 Wake up '+n+(n===1?' number':' numbers')+' to play':'▶ Click to play';
-  bill.textContent=G.fix?'One kind of number keeps tricking you':n?'Tap a glowing number and make a guess':a<all?'Play a round to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
+  bill.textContent=G.fix?'One kind of number keeps tricking you':n?'Tap a glowing number and make a guess':a<all?'Play a level to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
   cnt.textContent=a+' of '+all+' awake';
 }
 
@@ -251,7 +252,7 @@ function tell(it){
   stopTune();hot=null;mouse.vx=mouse.vy=0;
   if(it.les&&window.NumberLesson)return window.NumberLesson.open(it.les,function(){},{again:true});
   if(lit(it))return picture(it,null);
-  if(!G.canWake())return window.DragonHome.say('Shh, '+it.l+' is asleep. Play a round to wake up 2 more!',4);
+  if(!G.canWake())return window.DragonHome.say('Shh, '+it.l+' is asleep. Play a level to wake up 2 more!',4);
   var three=lessonSeen('neither')||ALL,c=screen('<button type="button" class="x">✕ Back</button><div class="n">'+it.l+'</div><div class="q">What’s your guess?</div><div class="row"><button type="button" data-g="rational">Rational</button><button type="button" data-g="irrational">Irrational</button>'+(three?'<button type="button" data-g="neither">Neither</button>':'')+'</div>');
   c.querySelector('.x').onclick=shut;
   [].forEach.call(c.querySelectorAll('[data-g]'),function(b){b.onclick=function(){picture(it,b.dataset.g);};});

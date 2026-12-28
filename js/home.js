@@ -35,10 +35,6 @@ window.HomeGate={
   get fix(){return free?null:st.fix||null;}
 };
 
-// TEMPORARY, until js/rounds.js calls roundDone: any trip into the game and back counts as a round
-var oStart=window.startGame,went=false;if(oStart)window.startGame=function(){went=true;return oStart.apply(this,arguments);};
-var oBack=window.goToSplash;window.goToSplash=function(){if(went&&!st.rounds){st.credits=PAIR;save();}went=false;return oBack.apply(this,arguments);};
-
 // ── 2. QUICK FIXES ── q: question, o: [choice, reason], the right choice first
 var FIX={
   perfect:{t:'Square roots',qs:[
@@ -137,7 +133,7 @@ function openFix(k,done){
 }
 function runFix(){var k=st.fix;if(!k)return;openFix(k,function(){st.fix=null;st.miss[k]=0;save();if(window.NumberGallery)window.NumberGallery.refresh();cheer();});}
 window.HomeGate.openFix=runFix;
-var WHEN={twofive:'round 3',rootfrac:'round 5',cuberoot:'round 7',neither:'round 15'};
+var WHEN={twofive:'level 3',rootfrac:'level 5',cuberoot:'level 7',neither:'level 15'};
 function shelf(){
   var NL=window.NumberLesson,c=screen('<button type="button" class="x">✕ Back</button><div class="q">My lessons</div><div class="cards">'+NL.list().map(function(l){var s=free||NL.seen(l.id);return'<button type="button" data-l="'+l.id+'"'+(s?'':' disabled')+'>'+(s?l.title:'🔒 '+l.title)+'<small>'+(s?'Watch it again':'Opens before '+WHEN[l.id])+'</small></button>';}).join('')+'</div>');
   c.querySelector('.x').onclick=shut;
