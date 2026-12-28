@@ -16,7 +16,7 @@ function iroot(n,k){ // whole part of the k-th root
   while(hi-lo>1n){var m=(lo+hi)/2n;if(m**k<=n)lo=m;else hi=m;}return lo;
 }
 var REPS={'0.333…':[1n,3n],'0.666…':[2n,3n],'0.121212…':[4n,33n],'0.1666…':[1n,6n],'0.444…':[4n,9n]};
-var GROWS={'0.121121112…':function(k){return '1'.repeat(k)+'2';},'0.303003000…':function(k){return '3'+'0'.repeat(k);},'0.101001000…':function(k){return '1'+'0'.repeat(k);}};
+var GROWS={'0.121121112…':function(k){return '1'.repeat(k)+'2';},'0.303003000…':function(k){return '3'+'0'.repeat(k);},'0.1010010001…':function(k){return '1'+'0'.repeat(k);}};
 function plainFrac(s){ // "-12", "3.14", "2/3" → [n,d]
   var m=s.split('/');if(m.length===2)return[BigInt(m[0]),BigInt(m[1])];
   var d=s.split('.');return d.length===2?[BigInt(d[0]+d[1]),10n**BigInt(d[1].length)]:[BigInt(s),1n];
@@ -41,7 +41,7 @@ function info(s){
       o.why=(q.d===1n?mn(ins)+' is not a perfect '+(cube?'cube':'square'):'No fraction '+(cube?'cubed':'times itself')+' makes '+mn(ins))+', so the digits never end or repeat.';return o;}
   }else{
     var r=plainFrac(b);
-    if(r[1]===0n){o.kind='poi';o.why='Undefined. Nothing times 0 makes '+r[0]+'.';return o;}
+    if(r[1]===0n){o.kind='poi';o.why='Undefined. No number of 0s adds up to '+mn(String(r[0]))+'.';return o;}
     o.v=low(r[0],r[1]);if(b.indexOf('.')>0&&o.v.d>10n)o.v={n:r[0],d:r[1]}; // 3.14 reads best as 314/100
   }
   // rational: digits by long division, and the count of unit pieces
@@ -90,7 +90,7 @@ var ROOTS=[
  ['∛8 ∛9','∛27 √27','√(2/8) √(2/9)','√(8/2) √(8/3)','√(12/3) √12','√0.04 √0.4','∛125 √125','∛216 ∛200','√(50/2) √50','∛(1/8) √(1/8)', '∛64 √64','∛1 √1','√(3/12) √256','∛-27 √0.01', '∛4 √8','∛2 ∛16','∛25 √(1/5)','√250 ∛100', '∛-8 √-8','√-256 √256','∛-1 √-1','∛-64 √-64','√-225 √225','-√4 √-4','√-9 -√9','√-16 √16']
 ];
 var OTHER=[
- ['3.14 π','0.121212… 0.121121112…','0.333… 0.303003000…','1.414 √2','22/7 2π','3 √3', '1/7 0.25','2/3 0.666…','-12 5/4','0.1666… 7','-3 1/3', 'π 2π','0.101001000… π/2'],
+ ['3.14 π','0.121212… 0.121121112…','0.333… 0.303003000…','1.414 √2','22/7 2π','3 √3', '1/7 0.25','2/3 0.666…','-12 5/4','0.1666… 7','-3 1/3', 'π 2π','0.1010010001… π/2'],
  ['22/7 π','1.732 √3','0.444… √0.4','3.1416 2π', '1/7 -0.5','11/9 2.25','0.1666… -8', 'π/2 √7','0.121121112… 2π'],
  ['1/17 √17','22/7 π/2','0.121212… 0.121121112…','2.236 √5', '1/17 1/19','-2.5 0.1666…','1/13 0.05', 'π √10','0.303003000… 2π', '0/9 9/0','-6/0 -0.6','1/0 0/1','0/5 5/0','8/0 0.8']
 ];
@@ -260,10 +260,10 @@ function hurt(msg){
 }
 function toSafe(){var d=G.d;d.x=G.safe.x;d.y=G.safe.y;d.vx=d.vy=0;d.inv=1.5;G.shots=[];}
 function showCard(c){G.card=c;G.cardT=0;G.state='card';keys={};}
-var POI_END=5.2;
+var POI_HOLD=4.2;function poiEnd(c){return c.step===0?5.2:c.go?POI_HOLD+6.6:POI_HOLD;} // the 5/0 card has two halves, and waits for a click in between
 function nextCard(){
   var c=G.card;if(!c||G.cardT<0.6)return;
-  if(c.type==='poi'){if(G.cardT<POI_END){G.cardT=POI_END;return;}if(c.step===0&&G.only!==1)showCard({type:'poi',step:1});else if(G.only)finish(true);else showCard({type:'intro'});return;} // an early click shows the finished picture first
+  if(c.type==='poi'){if(G.cardT<poiEnd(c)){G.cardT=poiEnd(c);return;}if(c.step===1&&!c.go){c.go=true;return;}if(c.step===0&&G.only!==1)showCard({type:'poi',step:1});else if(G.only)finish(true);else showCard({type:'intro'});return;} // an early click shows the finished picture first
   G.card=null;
   if(c.type==='intro'){G.state='play';return;}
   if(c.type==='pause'){G.state='play';return;}
@@ -289,7 +289,7 @@ function fire(){
   G.shots.push({x:d.x+d.face*26,y:d.y+2,v:d.face*640+d.vx*0.3,t:0});
 }
 function step(dt){
-  G.t+=dt;G.cardT+=dt;G.shake=Math.max(0,G.shake-dt);
+  G.t+=dt;G.cardT+=dt;if(G.card&&G.card.type==='poi'&&G.card.step===1&&!G.card.go)G.cardT=Math.min(G.cardT,POI_HOLD);G.shake=Math.max(0,G.shake-dt);
   G.pops=G.pops.filter(function(p){p.t+=dt;return p.t<1.9;});
   G.notes=G.notes.filter(function(q){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;return q.t<(q.long?1.5:1.1);});
   if(G.state==='dizzy'){G.dizzy+=dt;G.d.mouth=Math.max(0,G.d.mouth-dt);if(G.dizzy>7)dizzyDone();return;}
@@ -342,8 +342,10 @@ function ambient(dt){
   creatures(dt);if(G.state==='card')return;
   // the room title, and the gem behind the secret wall
   var rm=roomAt(d.x/T,d.y/T);G.titleT+=dt;if(rm>=0&&rm!==G.room){G.room=rm;G.title=L.rooms[rm][0];G.titleT=0;G.titleDone=false;}
-  if(!G.gem&&Math.hypot(L.gem.x-d.x,L.gem.y-d.y)<44){G.gem=true;G.points+=10*G.visit;pop(d.x,d.y-60,'Secret gem! +'+10*G.visit,'#7df3ff');for(var gi=0;gi<20;gi++)G.parts.push({k:'spark',x:d.x,y:d.y,vx:(Math.random()-0.5)*460,vy:(Math.random()-0.5)*460,t:0,life:0.8,c:gi%2?'#7df3ff':'#fff'});
-    var egg=false;try{egg=!!(window.DragonPals&&window.DragonPals.hatch('gold'));}catch(e){}if(egg)pop(d.x,d.y-104,'A golden egg is hatching at home!',GOLD);}
+  if(!G.gem&&Math.hypot(L.gem.x-d.x,L.gem.y-d.y)<44){G.gem=true;G.points+=10*G.visit;var P=window.DragonPals,ng=null;pop(d.x,d.y-60,'Secret gem! +'+10*G.visit,'#7df3ff');for(var gi=0;gi<20;gi++)G.parts.push({k:'spark',x:d.x,y:d.y,vx:(Math.random()-0.5)*460,vy:(Math.random()-0.5)*460,t:0,life:0.8,c:gi%2?'#7df3ff':'#fff'});
+    try{if(P&&P.gem)ng=P.gem(G.visit);else if(P)ng={hatched:P.hatch('gold')};}catch(e){} // one gem per castle level; all three hatch the golden egg
+    var gs=!ng?'':ng.hatched?'A golden egg is hatching at home!':ng.isNew?'Gem '+ng.count+' of 3 for the golden egg!':ng.isNew===false&&ng.count<3?'You have this gem. '+ng.count+' of 3 so far.':'';
+    if(gs)pop(d.x,d.y-104,gs,GOLD);}
   G.shots=G.shots.filter(function(s){
     s.t+=dt;s.x+=s.v*dt;if(s.t>0.5)return false;
     if(solid(at(Math.floor(s.x/T),Math.floor(s.y/T)))){puff(s.x,s.y);return false;}
@@ -448,7 +450,7 @@ function draw(){
   G.crocs.forEach(function(q){if(!q.dead)croc(q);});
   G.streams.forEach(function(s){font(26);cx.textAlign='center';cx.textBaseline='middle';for(var i=0;i<s.s.length;i++){var u=s.t*1.5-i*0.07;if(u<0)continue;cx.globalAlpha=Math.max(0,1-u/1.7);cx.fillStyle=DC10[+s.s[i]];cx.fillText(s.s[i],s.x+u*330,s.y-u*150+Math.sin(u*7+i)*18);}cx.globalAlpha=1;});
   dragon();
-  G.shots.forEach(function(s){for(var i=0;i<5;i++){cx.globalAlpha=1-i*0.18;cx.fillStyle=['#fff6c2','#ffe600','#ff9326','#ff5b2e','#c2281d'][i];cx.beginPath();cx.arc(s.x-Math.sign(s.v)*i*11,s.y+Math.sin(G.t*40+i)*3,13-i*1.8,0,7);cx.fill();}cx.globalAlpha=1;});
+  var FL=G.shots.length?flames():null;G.shots.forEach(function(s){for(var i=0;i<5;i++){cx.globalAlpha=1-i*0.18;cx.fillStyle=FL[Math.max(0,FL.length-1-i)];cx.beginPath();cx.arc(s.x-Math.sign(s.v)*i*11,s.y+Math.sin(G.t*40+i)*3,13-i*1.8,0,7);cx.fill();}cx.globalAlpha=1;});
   G.parts.forEach(function(p){cx.globalAlpha=Math.max(0,1-p.t/p.life);cx.fillStyle=p.k==='piece'?'#7dffc4':p.c;if(p.k==='piece'){cx.fillRect(p.x-8,p.y-8,16,16);cx.strokeStyle='#0b3b28';cx.lineWidth=2;cx.strokeRect(p.x-8,p.y-8,16,16);}else{cx.beginPath();cx.arc(p.x,p.y,5,0,7);cx.fill();}cx.globalAlpha=1;});
   for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++)if(at(x,y)==='w')water(x,y);
   G.notes.forEach(function(q){var life=q.long?1.5:1.1,a=Math.min(1,(life-q.t)*2.2),z=q.long?1+q.t*0.5:1;cx.save();cx.globalAlpha=Math.max(0,a);cx.translate(q.x+Math.sin(q.t*q.w*4)*6,q.y);cx.scale(z,z);
@@ -521,6 +523,8 @@ function plaque(q){
 }
 function bat(b){var f=Math.sin(G.t*16+b.ph)*12;cx.save();cx.translate(b.x,b.y);cx.fillStyle='#7a2c52';cx.beginPath();cx.moveTo(0,2);cx.quadraticCurveTo(-16,-20-f,-36,-4-f);cx.quadraticCurveTo(-22,2,-18,10);cx.quadraticCurveTo(-8,4,0,10);cx.quadraticCurveTo(8,4,18,10);cx.quadraticCurveTo(22,2,36,-4-f);cx.quadraticCurveTo(16,-20-f,0,2);cx.fill();
   cx.fillStyle='#a33a6c';cx.beginPath();cx.ellipse(0,3,10,13,0,0,7);cx.fill();cx.beginPath();cx.moveTo(-8,-6);cx.lineTo(-7,-17);cx.lineTo(-1,-9);cx.lineTo(1,-9);cx.lineTo(7,-17);cx.lineTo(8,-6);cx.fill();cx.fillStyle='#ffe600';cx.beginPath();cx.arc(-4,-1,2.6,0,7);cx.arc(4,-1,2.6,0,7);cx.fill();cx.restore();}
+var FIRES={mama:['#c2281d','#ff9326','#ffe600','#fff6c2'],crystal:['#2f86c9','#58c8f0','#b5f1ff','#ffffff'],midnight:['#4a22b8','#8a4dff','#c9a6ff','#ffffff'],ember:['#8f1206','#e2341a','#ff7a1f','#ffd08a'],gold:['#b87a00','#ffc21f','#ffe98c','#fffdf0'],rainbow:['#a06bff','#38b6ff','#45d483','#ffe14d','#ff4d5e']};
+function flames(){var k=null;try{k=window.DragonSkin&&window.DragonSkin.current();}catch(e){}return(k&&k.fires)||FIRES[k&&k.id]||FIRES.mama;} // outside to center
 function skin(){var k=null;try{k=window.DragonSkin&&window.DragonSkin.current();}catch(e){}k=k||{};return{body:k.body||'#34347a',line:k.line||'#a79cff',horn:k.horn||k.line||'#a79cff',leg:k.leg||k.wing||'#6c63ff',eye:k.eye||'#1a0838',rainbow:k.id==='rainbow',wing:k.wing||'#6c63ff',jaw:k.dark||'#4a48a0',fire:k.fire||null};}
 function dragon(){
   var K=skin();
@@ -615,18 +619,36 @@ function card(){
   }else if(c.type==='win'){
     para('The king is free!',x,y0+90,w-60,52,GOLD,HEAD,900);para(G.fed+' rationals for your baby dragons!',x,y0+180,w-60,32,'#fff',MONO,700);para('Time bonus: +'+G.bonus,x,y0+232,w-60,32,'#7dffc4',MONO,700);para(G.gem?'Secret gem: found!':'Secret gem: still hidden…',x,y0+366,w-60,27,G.gem?'#7df3ff':'#8d88ad',MONO,700);para(G.points+' points',x,y0+302,w-60,48,GOLD,MONO,700);
   }else if(c.type==='pause')para('Paused',x,y0+200,w,52,GOLD,HEAD,900);
-  if(G.cardT>(c.type==='poi'?POI_END:0.6)){cx.globalAlpha=0.65+0.35*Math.sin(G.t*5);para(c.type==='intro'?'Click to start':'Click for next',x,y0+h-42,w,30,GOLD,HEAD,800);cx.globalAlpha=1;}
+  if(G.cardT>=(c.type==='poi'?poiEnd(c):0.6)){cx.globalAlpha=0.65+0.35*Math.sin(G.t*5);para(c.type==='intro'?'Click to start':'Click for next',x,y0+h-42,w,30,GOLD,HEAD,800);cx.globalAlpha=1;}
 }
 function poison(step,x,y0,w){ // why these are not real numbers: try to find an answer, and nothing works
-  var t=G.cardT,rows=step===0?[['2 × 2','= 4','too big'],['0 × 0','= 0','too big'],['−2 × −2','= 4','too big']]:[['0 × 1','= 0','not 5'],['0 × 5','= 0','not 5'],['0 × 1,000','= 0','not 5']];
+  var t=G.cardT,rows=[['2 × 2','= 4'],['0 × 0','= 0'],['−2 × −2','= 4']];
   function show(at,fn){if(t<at)return;var k=Math.min(1,(t-at)*4);cx.save();cx.globalAlpha=k;fn(k);cx.restore();}
+  if(step===1){byZero(x,y0,w,t,show);return;}
   para('Something new…',x,y0+44,w,30,'#cbbcff',SANS,700);
-  putMid(step===0?'√-4':'5/0',x,y0+130,84,300,130,'#fff');
-  show(0.7,function(){para(step===0?'What number times itself makes −4?':'What number times 0 makes 5?',x,y0+234,w-60,31,GOLD,MONO,700);});
+  putMid('√-4',x,y0+130,84,300,130,'#fff');
+  show(0.7,function(){para('What number times itself makes −4?',x,y0+234,w-60,31,GOLD,MONO,700);});
   rows.forEach(function(q,i){show(1.3+i*0.75,function(){var y=y0+298+i*52;font(34);cx.textBaseline='middle';cx.fillStyle='#fff';cx.textAlign='right';cx.fillText(q[0],x-30,y);cx.textAlign='left';cx.fillText(q[1],x-8,y);
-    if(t>1.65+i*0.75){cx.fillStyle='#ff6b81';cx.fillText('✗',x+110,y);font(25);cx.fillText(step===0?'not −4':q[2],x+150,y);}});});
-  show(3.7,function(k){var z=1+(1-k)*0.6;cx.translate(x,y0+490);cx.scale(z,z);cx.rotate(-0.05);cx.strokeStyle='#ff4d6d';cx.lineWidth=6;rr(-170,-38,340,76,12);cx.fillStyle='#2b1020';cx.fill();cx.stroke();para('POISON',0,3,400,50,'#ff4d6d',HEAD,900);});
-  show(4.5,function(){para(step===0?'It is not a real number.':'It is undefined. No number works.',x,y0+564,w-60,28,'#fff',MONO,700);para('Not rational. Not irrational.',x,y0+602,w-60,28,'#cbd0ff',MONO,700);});
+    if(t>1.65+i*0.75){cx.fillStyle='#ff6b81';cx.fillText('✗',x+110,y);font(25);cx.fillText('not −4',x+150,y);}});});
+  show(3.7,function(k){stamp(x,y0+490,k);});
+  show(4.5,function(){para('It is not a real number.',x,y0+564,w-60,28,'#fff',MONO,700);para('Not rational. Not irrational.',x,y0+602,w-60,28,'#cbd0ff',MONO,700);});
+}
+function stamp(x,y,k){var z=1+(1-k)*0.6;cx.translate(x,y);cx.scale(z,z);cx.rotate(-0.05);cx.strokeStyle='#ff4d6d';cx.lineWidth=6;rr(-170,-38,340,76,12);cx.fillStyle='#2b1020';cx.fill();cx.stroke();para('POISON',0,3,400,50,'#ff4d6d',HEAD,900);}
+function byZero(x,y0,w,t,show){ // 12/3 first, a division they know, then the same question about 5/0
+  var a=x-w/4,b=x+w/4,B=POI_HOLD,fs=Math.min(27,w/33);
+  function side(at,cxm,head,num,ask,digit,col){
+    show(at,function(){para(head,cxm,y0+44,w/2-30,28,'#cbbcff',SANS,700);putMid(num,cxm,y0+128,80,300,124,'#fff');});
+    show(at+0.6,function(){para(ask,cxm,y0+226,w/2-20,fs,GOLD,MONO,700);});
+    for(var i=0;i<4;i++)(function(i){show(at+1.2+i*0.5,function(){var px=cxm+(i-1.5)*84;cx.strokeStyle=col;cx.lineWidth=3;rr(px-32,y0+262,64,60,9);cx.stroke();para(digit,px,y0+293,60,36,'#fff',MONO,700);if(i)para('+',px-42,y0+293,30,24,'#bdb8dc',MONO,700);para(String(digit*(i+1)),px,y0+350,80,28,col,MONO,700);});})(i);
+  }
+  side(0,a,'A division you know','12/3','How many 3s make 12?','3','#7dffc4');
+  show(3.3,function(){para('Four 3s make 12.',a,y0+412,w/2-30,fs,'#fff',MONO,700);para('12 ÷ 3 = 4  ✓',a,y0+470,w/2-30,38,'#7dffc4',MONO,700);});
+  if(t<=B)return;
+  show(B,function(){cx.fillStyle='#3a3558';cx.fillRect(x-1,y0+34,2,466);});
+  side(B,b,'Something new…','5/0','How many 0s make 5?','0','#ff9aa8');
+  show(B+3.1,function(){var n=Math.min(1000000,Math.floor(Math.pow(10,0.7+(t-B-3.1)*3.6)));para(n.toLocaleString('en-US')+' zeros',b,y0+400,w/2-30,fs,'#fff',MONO,700);para('still 0',b,y0+438,w/2-30,fs,'#ff9aa8',MONO,700);});
+  show(B+5,function(k){stamp(b,y0+500,k);});
+  show(B+5.8,function(){para('No number of 0s makes 5, so 5/0 is undefined.',x,y0+572,w-40,Math.min(28,w/31),'#fff',MONO,700);para('Not rational. Not irrational.',x,y0+610,w-60,26,'#cbd0ff',MONO,700);});
 }
 function rule(x,y,a,b,c,col,ex){cx.strokeStyle=col;cx.lineWidth=3;rr(x-190,y,380,176,14);cx.stroke();para(a,x-70,y+48,240,44,col,HEAD,900);para(b,x-70,y+96,240,23,'#fff',SANS,700);para(c,x-70,y+136,240,21,'#bdb8dc',SANS,700);cx.fillStyle='#0c0a1c';rr(x+66,y+44,96,86,12);cx.fill();cx.lineWidth=3;cx.strokeStyle=GOLD;cx.stroke();putMid(ex,x+114,y+87,40,80,72,'#fff');}
 function whyRat(n){var v=n.v,f=mn(v.d===1n?String(v.n):v.n+'/'+v.d);return(f===mn(n.s)?'':mn(n.s)+' = '+f+'. ')+'That is '+(v.n===0n?'0 copies of 1.':n.why);}
