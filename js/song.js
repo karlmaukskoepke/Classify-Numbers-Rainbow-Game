@@ -9,10 +9,11 @@
    Kinds: 'whole'   one long note            'ends'    just its notes, then silence
           'repeats' the same tune, over and over, trailing off (steady speed)
           'never'   never the same tune, faster and faster, wobbling, trailing off
-          'neither' a dull thud: there is no number to sing
+          'neither' a machine that breaks down: there is no number to sing
+   A negative number sings an octave lower: the display starts with −, its value is negative (∛−8), or the song has neg:true.
    A new song stops the one before. stop() can be called twice. Nothing here ever throws because of audio.
 
-   Sound is OFF until someone turns it on: DigitSong.setOn(true|false), DigitSong.on. The choice lasts while the tab is open.
+   Sound is ON until someone turns it off (the browser waits for the first click): DigitSong.setOn(true|false), DigitSong.on. The choice lasts while the tab is open.
    DigitSong.note(digit, volume) rings one note. DigitSong.onChange(fn) tells you when the setting changes. */
 (function(){
 'use strict';
@@ -21,8 +22,8 @@ if(P.get('rd5')!=='1'&&P.get('gallery')!=='1'&&!P.get('castle'))return;
 
 // 0-9 on a five-note scale (C D E G A), so any two digits sound good together
 var NOTE=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880];
-var AC=null,out=null,on=false,voices=0,subs=[];
-try{on=sessionStorage.getItem('digit-sound')==='1';}catch(e){}
+var AC=null,out=null,on=true,voices=0,subs=[];
+try{on=sessionStorage.getItem('digit-sound')!=='0';}catch(e){}
 
 function ready(){ // the browser only allows sound after a click or a key
   if(!on)return false;
@@ -34,18 +35,26 @@ function ready(){ // the browser only allows sound after a click or a key
 }
 ['pointerdown','keydown'].forEach(function(t){window.addEventListener(t,function(){if(on)ready();},true);});
 
-function note(d,vol,o){ // o: {len in seconds, bend in cents}
+function note(d,vol,o){ // o: {len in seconds, bend in cents, low: an octave down}
   if(!ready()||voices>13||!(d>=0&&d<=9))return;o=o||{};
   try{
-    var t=AC.currentTime,len=o.len||1.4,f=NOTE[d],g=AC.createGain();voices++;g.connect(out);
+    var t=AC.currentTime,len=o.len||1.4,f=NOTE[d]*(o.low?0.5:1),g=AC.createGain();voices++;g.connect(out);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol==null?0.26:vol,t+0.005);if(o.hold)g.gain.setValueAtTime(vol==null?0.26:vol,t+o.hold);g.gain.exponentialRampToValueAtTime(0.0004,t+len);
     [[1,1],[2.76,0.28],[5.4,0.1]].forEach(function(p,i){var q=AC.createOscillator(),h=AC.createGain();q.frequency.value=f*p[0];if(o.bend){q.detune.setValueAtTime(-o.bend,t);q.detune.linearRampToValueAtTime(o.bend,t+Math.min(len,0.25));}
       h.gain.setValueAtTime(p[1],t);h.gain.exponentialRampToValueAtTime(0.001,t+len*[1,0.5,0.18][i]);q.connect(h);h.connect(g);q.start(t);q.stop(t+len+0.03);if(!i)q.onended=function(){voices--;g.disconnect();};});
   }catch(e){}
 }
-function thud(){
+function glitch(){ // a malfunction: it tries a note, stutters, jumps around, then winds down
   if(!ready())return;
-  try{var t=AC.currentTime,q=AC.createOscillator(),g=AC.createGain();q.type='triangle';q.frequency.setValueAtTime(130,t);q.frequency.exponentialRampToValueAtTime(55,t+0.2);g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);q.connect(g);g.connect(out);q.start(t);q.stop(t+0.32);}catch(e){}
+  try{
+    var t=AC.currentTime,g=AC.createGain(),q=AC.createOscillator(),r=AC.createOscillator(),f=AC.createBiquadFilter();
+    q.type='square';r.type='sawtooth';f.type='lowpass';f.frequency.setValueAtTime(2200,t);f.frequency.exponentialRampToValueAtTime(260,t+0.95);
+    [440,440,466,220,622,208,440,147].forEach(function(v,i){q.frequency.setValueAtTime(v,t+i*0.06);r.frequency.setValueAtTime(v*1.06,t+i*0.06);});
+    q.frequency.setValueAtTime(300,t+0.5);q.frequency.exponentialRampToValueAtTime(42,t+0.98);r.frequency.setValueAtTime(318,t+0.5);r.frequency.exponentialRampToValueAtTime(38,t+0.98);
+    g.gain.setValueAtTime(0,t);[0,0.06,0.12,0.24,0.3,0.42].forEach(function(p){g.gain.setValueAtTime(0.13,t+p);g.gain.setValueAtTime(0.0,t+p+0.042);});
+    g.gain.setValueAtTime(0.13,t+0.5);g.gain.linearRampToValueAtTime(0.0001,t+1);
+    q.connect(f);r.connect(f);f.connect(g);g.connect(out);q.start(t);r.start(t);q.stop(t+1.02);r.stop(t+1.02);q.onended=function(){g.disconnect();};
+  }catch(e){}
 }
 
 // ── WHAT A NUMBER SINGS ── its digits without the point; the 0 of 0.375 is left off
@@ -66,6 +75,11 @@ function exact(raw){ // whole numbers, fractions, decimals that stop, and any �
   var v=root(n*10n**(45n*K)/d,k).toString().padStart(46,'0');return{kind:'never',pre:lead(v.slice(0,-45),v.slice(-45)).slice(0,40),rep:''};
 }
 function songOf(x){
+  var s=song0(x),d=typeof x==='string'?x:x&&(x.display||''),m=norm(d);
+  s.neg=x&&x.neg!=null&&typeof x!=='string'?!!x.neg:s.kind!=='neither'&&(/^-/.test(m)!==/^-?∛\(?-/.test(m))&&/[1-9]/.test(s.pre+s.rep);return s;
+}
+function norm(d){return String(d||'').replace(/\s/g,'').replace(/[\u2212−]/g,'-');}
+function song0(x){
   if(x&&x.kind)return{kind:x.kind,pre:String(x.pre||''),rep:String(x.rep||'')};
   var num=typeof x==='string'?null:x,R=window.__rd3,s=typeof x==='string'?x:x.display;
   var ex=num&&num.repeat?null:exact(s);if(ex)return ex;
@@ -89,10 +103,10 @@ function score(s){
     return{a:a,ms:t+200};
   }
   if(s.kind==='never'){
-    var g=270;n=Math.min(s.pre.length,36);for(i=0;i<n;i++){a.push({d:s.pre[i],at:t,v:0.27*(1-0.85*Math.max(0,(i/n-0.6)/0.4)),len:Math.max(0.3,g/300),bend:i<6?0:Math.min(90,(i-5)*5)});t+=g;g=Math.max(48,g*0.92);}
+    var g=430;n=Math.min(s.pre.length,36);for(i=0;i<n;i++){a.push({d:s.pre[i],at:t,v:0.27*(1-0.85*Math.max(0,(i/n-0.6)/0.4)),len:Math.max(0.3,g/300),bend:i<6?0:Math.min(90,(i-5)*5)});t+=g;g=i<5?g-28:Math.max(48,g*0.91);}
     return{a:a,ms:t+250};
   }
-  return{a:[],ms:350};
+  return{a:[],ms:1000};
 }
 var now=null;
 function play(x,o){
@@ -100,8 +114,8 @@ function play(x,o){
   var s;try{s=songOf(x);}catch(e){s={kind:'neither',pre:'',rep:''};}
   var sc=score(s),z=o.max&&sc.ms>o.max?o.max/sc.ms:1,timers=[],over=false,me={ms:Math.round(sc.ms*z),kind:s.kind,song:s,
     stop:function(){if(over)return;over=true;timers.forEach(clearTimeout);if(now===me)now=null;}};
-  now=me;if(s.kind==='neither')thud();
-  sc.a.forEach(function(n,i){function f(){if(over)return;note(+n.d,n.v,n);if(o.onNote)o.onNote(n.d,i);}
+  now=me;if(s.kind==='neither')glitch();
+  sc.a.forEach(function(n,i){function f(){if(over)return;n.low=s.neg;note(+n.d,n.v,n);if(o.onNote)o.onNote(n.d,i);}
     timers.push(setTimeout(f,n.at*z));});
   timers.push(setTimeout(function(){if(over)return;over=true;if(now===me)now=null;if(o.onEnd)o.onEnd();},me.ms));
   return me;
