@@ -1,16 +1,16 @@
 /* GALLERY: the hanging numbers on the opening screen. TEST ONLY: on with ?rd5=1&gallery=1.
    Every number starts gray and silent. Tap it, guess, watch its animation, read its fact: then it gets its colors and its sound for good.
-   Two numbers have to be woken up before the first game. New strings arrive as lessons and tiers are finished.
+   Two numbers wake up, then a round is played, then two more (window.HomeGate, js/home.js). New strings arrive as lessons and tiers are finished.
    Each digit has its own note, so 1/8 stops, 1/7 loops, √7 never settles.
    Test helpers: &fresh=1 forgets everything, &awake=all shows the full collection in color. */
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-if(P.get('gallery')!=='1'||!window.__rd3||!window.DigitSong)return;
+if(P.get('gallery')!=='1'||!window.__rd3||!window.DigitSong||!window.HomeGate)return;
 var splash=document.getElementById('splash-screen'),garland=document.getElementById('garland');
 if(!splash||!garland)return;
 
-// ── THE COLLECTION ── s = when it arrives: '' from the start, a lesson id, or 'tier1'. les = tap replays that lesson.
+// ── THE COLLECTION ── s = when it arrives: '' from the start, a lesson id, or 'tier1'. The first 12 crack the first egg. les = tap replays that lesson.
 var ITEMS=[
   {l:'7',a:'whole',f:'Every whole number is a fraction over 1: <b>7 = 7/1</b>.'},
   {l:'√49',a:'whole',f:'<b>7 × 7 = 49</b>, so √49 is just 7 in a costume.'},
@@ -24,6 +24,7 @@ var ITEMS=[
   {l:'√11',a:'irr-sqrt',long:1,f:'3 × 3 = 9 is too small and 4 × 4 = 16 is too big. <b>No fraction</b> in between hits 11 exactly.'},
   {l:'0.101001…',a:'irr-dec',long:1,f:'It has a pattern, but the pattern <b>keeps growing</b>. Repeating means the same block every time.'},
   {l:'π',a:'irr-dec',long:1,f:'The distance around a circle ÷ the distance across. Computers have found <b>trillions of digits</b>, and it never ends.'},
+  {l:'3/8',a:'frac-term',s:'twofive',les:'twofive'},
   {l:'√(4/9)',a:'frac-rep',s:'rootfrac',les:'rootfrac'},
   {l:'√(1/4)',a:'frac-term',s:'rootfrac',f:'<b>1/2 × 1/2 = 1/4</b>. Notice that the root, 1/2, is bigger than 1/4!'},
   {l:'√(2/3)',a:'irr-sqrt',s:'rootfrac',f:'2/3 is already simplified, and <b>2 and 3 aren’t perfect squares</b>. No fraction times itself makes 2/3.'},
@@ -38,7 +39,8 @@ var ITEMS=[
   {l:'0/5',a:'whole',s:'neither',f:'<b>5 × 0 = 0</b>, so 0/5 = 0. But 5/0 has no answer. The order matters!'}
 ];
 var COL={whole:'#4fb4f0','frac-term':'#2ecc8e','frac-rep':'#a596ff','irr-sqrt':'#ff9f43','irr-dec':'#ff7f9d',neither:'#dfe4ff'};
-var NEED=2,FIRST=['1/7','√7'];
+var ORDER=['1/7','√7','1/3','√2','5/11','√11','0.101001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
+var G=window.HomeGate;
 
 // digits of one number: head (before any loop), loop (the repeating block), more = goes on forever
 function digitsOf(it){
@@ -70,14 +72,15 @@ function here(it){return ALL||!it.s||(it.s==='tier1'?tiers()>0:lessonSeen(it.s))
 function lit(it){return ALL||!!it.les||!!awake[it.l];}
 function awakeCount(){return shown().filter(lit).length;}
 function shown(){return ITEMS.filter(here);}
-var skipGate=ALL||['round','fly','sky','castle','lesson','explain','training'].some(function(k){return P.get(k);});
-function locked(){return!skipGate&&tiers()===0&&Object.keys(awake).length<NEED;}
+function sleepers(){return shown().filter(function(it){return!lit(it);});}
+function locked(){return G.due();}
+function next2(){if(!G.toWake())return[];var z=sleepers(),o=ORDER.map(function(l){return z.filter(function(i){return i.l===l;})[0];}).filter(Boolean);return o.concat(z.filter(function(i){return o.indexOf(i)<0;})).slice(0,G.toWake());}
 
-// ── SOUND ── songs and notes come from js/song.js. Off until the button is pressed.
+// ── SOUND ── songs and notes come from js/song.js. On until the button is pressed.
 var DS=window.DigitSong,lastRing=0;
 function note(d,vol){DS.note(d,vol);}
 function setSound(on){DS.setOn(on);if(on)[0,2,4,5].forEach(function(d,i){setTimeout(function(){note(d,0.25);},150+i*110);});}
-function showSound(on){sBtn.innerHTML=on?'🔊 Sound is on':'🔇 Turn on sound';sBtn.classList.toggle('on',on);sBtn.classList.remove('ask');}
+function showSound(on){setTimeout(function(){var b=document.getElementById('dh-les');if(b)b.style.left=sBtn.offsetLeft+sBtn.offsetWidth+12+'px';},0);sBtn.innerHTML=on?'🔊 Sound is on':'🔇 Turn on sound';sBtn.classList.toggle('on',on);sBtn.classList.remove('ask');}
 
 // ── LOOK ──
 var css=document.createElement('style');css.textContent=[
@@ -86,9 +89,9 @@ var css=document.createElement('style');css.textContent=[
 '.splash-billboard .billboard-arrow{display:none;}.splash-billboard .billboard-text{font-size:min(3vh,1.9vw)!important;letter-spacing:0.01em;text-transform:none;color:#e4e4f4;line-height:1.3;margin:0;background:rgba(13,13,20,0.85);border-radius:10px;padding:0.1em 0.7em;}',
 '.title-click-hint{font-size:min(2.8vh,1.7vw)!important;letter-spacing:0.02em!important;text-transform:none!important;color:#ffd700!important;font-weight:700;}',
 '.ng-no{animation:ngNo 0.4s;}@keyframes ngNo{20%,60%{transform:translateX(-9px);}40%,80%{transform:translateX(9px);}}',
-'#ng-sound{position:absolute;left:1.4vw;bottom:2.2vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3.2vh,2vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:16px;padding:0.4em 0.9em;cursor:pointer;}',
+'#ng-sound{position:fixed;left:1.4vw;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}',
 '#ng-sound.on{border-color:#35e39d;}#ng-sound.ask{animation:ngAsk 0.9s ease-in-out infinite;}@keyframes ngAsk{50%{background:#ffd700;color:#14141f;border-color:#ffd700;}}',
-'#ng-count{position:absolute;right:1.4vw;bottom:2.2vh;z-index:3;pointer-events:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);color:#e4e4f4;background:rgba(13,13,20,0.85);border-radius:12px;padding:0.3em 0.7em;}',
+'#ng-count{position:fixed;right:1.4vw;bottom:1.6vh;z-index:3;pointer-events:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);color:#e4e4f4;background:rgba(13,13,20,0.85);border-radius:12px;padding:0.3em 0.7em;}',
 '.ngs{position:fixed;inset:0;z-index:410;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:2vh 4vw;text-align:center;background:radial-gradient(ellipse at center,#18143a,#06050f);color:#f4f4fb;font-family:Syne,sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;}',
 '.ngs .n{font-family:"Space Mono",monospace;font-weight:700;font-size:min(23vh,14vw);line-height:1.05;}.ngs .q{font-size:min(6.6vh,4.4vw);}',
 '.ngs .row{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;}.ngs button{font:inherit;font-size:min(6.4vh,4vw);color:#fff;background:#2a2360;border:3px solid #7a6cff;border-radius:20px;padding:0.4em 1em;cursor:pointer;}.ngs button:hover,.ngs button:focus-visible{background:#43389a;outline:none;}',
@@ -101,10 +104,11 @@ var stage=splash.querySelector('.splash-stage'),cv=document.createElement('canva
 var sBtn=document.createElement('button');sBtn.id='ng-sound';sBtn.type='button';sBtn.innerHTML='🔇 Turn on sound';stage.appendChild(sBtn);sBtn.onclick=function(e){e.stopPropagation();setSound(!DS.on);};DS.onChange(showSound);showSound(DS.on);
 var cnt=document.createElement('div');cnt.id='ng-count';stage.appendChild(cnt);
 var hint=splash.querySelector('.title-click-hint'),bill=splash.querySelector('.billboard-text'),box=document.getElementById('title-box');
+var glow=[];
 function words(){
-  var n=Object.keys(awake).length,a=awakeCount(),all=shown().length;
-  hint.textContent=locked()?'🔒 Wake up '+(NEED-n)+(n?' more number':' numbers')+' to play':'click to play';
-  bill.textContent=locked()?'Tap a gray number and make a guess':a<all?'Tap a gray number to bring it to life':'Every number is awake!';
+  var n=G.toWake(),a=awakeCount(),all=shown().length;glow=next2();
+  hint.textContent=G.fix?'💡 Quick fix first: click here':n?'🔒 Wake up '+n+(n===1?' number':' numbers')+' to play':'▶ Click to play';
+  bill.textContent=G.fix?'One kind of number keeps tricking you':n?'Tap a glowing number and make a guess':a<all?'Play a round to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
   cnt.textContent=a+' of '+all+' awake';
 }
 
@@ -147,7 +151,7 @@ function step(dt){
     for(var i=1;i<r.nodes.length;i++){var p=r.nodes[i],vx=(p.x-p.px)*0.9965,vy=(p.y-p.py)*0.9965;
       // a slow breeze that travels across the screen
       var ax=calm*(Math.sin(T*0.7-r.x0*0.004+p.y*0.002)*34+Math.sin(T*1.7+r.x0*0.011)*14),ay=1500;
-      if(ms>0.02){var dx=p.x-mouse.x,dy=p.y-mouse.y,g=Math.exp(-(dx*dx+dy*dy)/(2*110*110));ax+=mouse.vx*g*3;ay+=mouse.vy*g*0.8;}
+      if(ms>0.02){var dx=p.x-mouse.x,dy=p.y-mouse.y,g=Math.exp(-(dx*dx+dy*dy)/(2*110*110));ax+=mouse.vx*g*2.4;ay+=mouse.vy*g*0.65;}
       for(var k=0;k<waves.length;k++){var w=waves[k],ex=p.x-w.x,ey=p.y-w.y,d=Math.hypot(ex,ey)||1,q=(d-w.t*1100)/110;if(q*q<6){var s=2300*(w.s||1)*Math.exp(-q*q-d/650);ax+=ex/d*s;ay+=ey/d*s*0.5;}}
       ax*=r.light;p.px=p.x;p.py=p.y;p.x+=vx+ax*dt*dt;p.y+=vy+ay*dt*dt;
       if(p.f>0)p.f=Math.max(0,p.f-dt*2.6);
@@ -176,9 +180,8 @@ function bead(ch,on){ // a glossy round bead, drawn once and reused
 }
 function draw(){
   cx.clearRect(0,0,W,H);
-  var g=cx.createLinearGradient(0,0,0,9);g.addColorStop(0,'#6f63c9');g.addColorStop(1,'#2c2660');cx.fillStyle=g;cx.fillRect(0,0,W,8);
   ropes.forEach(function(r){
-    var N=r.nodes,on=r.lit,col=on?COL[r.it.a]:'#8b8ba6',last=N.length-1,wake=!on&&locked()&&FIRST.indexOf(r.it.l)>=0;
+    var N=r.nodes,on=r.lit,col=on?COL[r.it.a]:'#8b8ba6',last=N.length-1,wake=!on&&glow.indexOf(r.it)>=0;
     cx.lineWidth=2;cx.lineJoin='round';cx.strokeStyle=on?'#8d86c9':'#44445c';cx.beginPath();cx.moveTo(N[0].x,N[0].y);
     for(var i=1;i<last;i++)cx.quadraticCurveTo(N[i].x,N[i].y,(N[i].x+N[i+1].x)/2,(N[i].y+N[i+1].y)/2);cx.lineTo(N[last].x,N[last].y);cx.stroke();
     if(hot===r||wake){cx.save();cx.lineCap='round';cx.lineWidth=B+10;cx.strokeStyle=wake?'rgba(255,215,0,'+(0.13+0.09*Math.sin(T*4))+')':'rgba(255,255,255,0.12)';cx.beginPath();for(i=2;i<N.length;i++)cx.lineTo(N[i].x,N[i].y);cx.lineTo(N[last].x,N[last].y+0.1);cx.stroke();cx.restore();}
@@ -213,7 +216,7 @@ function stopTune(){ropes.forEach(function(r){if(r.tune){r.tune.stop();r.tune=nu
 
 // ── RUNNING ── only while the opening screen shows and nothing covers it
 var last=0,acc=0,manual=false;
-function running(){return!splash.classList.contains('hidden')&&!document.querySelector('.ngs,#number-lesson,#rd3x')&&!document.hidden;}
+function running(){return!splash.classList.contains('hidden')&&!document.querySelector('.ngs,.dhx,#number-lesson,#rd3x')&&!document.hidden;}
 function loop(t){
   if(!running()){last=t;return setTimeout(function(){requestAnimationFrame(loop);},200);}
   if(!manual){var dt=Math.min(0.04,(t-last)/1000||0);last=t;acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120;}
@@ -248,6 +251,7 @@ function tell(it){
   stopTune();hot=null;mouse.vx=mouse.vy=0;
   if(it.les&&window.NumberLesson)return window.NumberLesson.open(it.les,function(){},{again:true});
   if(lit(it))return picture(it,null);
+  if(!G.canWake())return window.DragonHome.say('Shh, '+it.l+' is asleep. Play a round to wake up 2 more!',4);
   var three=lessonSeen('neither')||ALL,c=screen('<button type="button" class="x">✕ Back</button><div class="n">'+it.l+'</div><div class="q">What’s your guess?</div><div class="row"><button type="button" data-g="rational">Rational</button><button type="button" data-g="irrational">Irrational</button>'+(three?'<button type="button" data-g="neither">Neither</button>':'')+'</div>');
   c.querySelector('.x').onclick=shut;
   [].forEach.call(c.querySelectorAll('[data-g]'),function(b){b.onclick=function(){picture(it,b.dataset.g);};});
@@ -256,7 +260,7 @@ function picture(it,guess){shut();window.__rd3.open(numOf(it),'learn',function()
 function strip(it){var d=digitsOf(it),s='',n=d.more?15:d.head.length;for(var i=0;i<n;i++){var ch=charAt(d,i);s+=/\d/.test(ch)?'<i style="background:'+DC[+ch]+'">'+ch+'</i>':'<u>'+ch+'</u>';}return'<div class="s">'+s+(d.more?'<u>…</u>':'')+'</div>';}
 function fact(it,guess){
   var kind=it.a.slice(0,3)==='irr'?'irrational':'rational',fresh=!lit(it),g=guess?(guess===kind?'<div class="g" style="color:#35e39d">You called it: '+kind+'!</div>':'<div class="g" style="color:#ff9fb4">You said '+guess+'. It’s '+kind+'.</div>'):'';
-  if(fresh){awake[it.l]=1;window.GalleryProgress.save(awake);}
+  if(fresh){awake[it.l]=1;window.GalleryProgress.save(awake);G.woke();hatch();}
   var c=screen(g+'<div class="n" style="font-size:min(15vh,10vw);color:'+COL[it.a]+'">'+it.l+'</div>'+strip(it)+'<div class="f">'+M(it.f)+'</div><div class="row"><button type="button" class="y">'+(fresh?'Hang it up ▶':'Back ▶')+'</button></div>');
   // its song, bead by bead
   var bs=[].slice.call(c.querySelectorAll('.s i'));if(/^[−]?0\./.test(c.querySelector('.s').textContent))bs.shift();
@@ -265,7 +269,7 @@ function fact(it,guess){
   c.querySelector('.y').onclick=function(){
     var was=ropes.filter(function(r){return r.it===it;})[0];DS.stop();shut();
     if(was&&fresh){was.lit=true;words();if(!DS.on)sBtn.classList.add('ask');last=performance.now();setTimeout(function(){waves.push({x:was.x0,y:was.tagY+60,t:0,s:0.35});playTune(was);},80);
-      if(!locked()&&Object.keys(awake).length===NEED&&!skipGate)hint.textContent='🔓 Unlocked! Click to play';}
+      if(!locked())hint.textContent='🔓 Unlocked! Click to play';window.DragonHome.cheer();setTimeout(window.DragonHome.hatchNext,1200);}
   };
 }
 window.addEventListener('keydown',function(e){
@@ -274,17 +278,25 @@ window.addEventListener('keydown',function(e){
   if((e.key===' '||e.key==='Enter')&&!e.repeat&&!card.contains(document.activeElement)){var y=card.querySelector('.y');if(y){e.preventDefault();y.click();}}
 });
 
-// ── TWO NUMBERS BEFORE THE FIRST GAME ──
+// ── EGGS ── what the home screen can see for itself. The castle gem calls DragonPals.hatch('gold').
+function first(){var z=ITEMS.filter(function(i){return!i.s;});return z.filter(lit).length/z.length;}
+function hatch(){
+  if(ALL)return;var D=window.DragonPals;if(first()===1)D.hatch('crystal');if(tiers()>0)D.hatch('midnight');
+  if(window.NumberLesson&&window.NumberLesson.list().every(function(l){return lessonSeen(l.id);}))D.hatch('ember');
+  if(ITEMS.every(function(i){return here(i)&&lit(i);}))D.hatch('rainbow');
+}
+
+// ── TWO NUMBERS, OR A QUICK FIX, BEFORE THE NEXT GAME ──
 var oMenu=window.toggleTitleMenu;
 window.toggleTitleMenu=function(e){
   if(!locked())return oMenu.apply(this,arguments);
-  if(e)e.stopPropagation();box.classList.remove('ng-no');void box.offsetWidth;box.classList.add('ng-no');
-  ropes.forEach(function(r){if(FIRST.indexOf(r.it.l)>=0&&!r.lit)waves.push({x:r.x0-60,y:r.tagY+200,t:0});});
+  if(e)e.stopPropagation();if(G.fix)return G.openFix();box.classList.remove('ng-no');void box.offsetWidth;box.classList.add('ng-no');
+  ropes.forEach(function(r){if(glow.indexOf(r.it)>=0)waves.push({x:r.x0-60,y:r.tagY+200,t:0});});
 };
 var oHome=window.goToSplash;window.goToSplash=function(){var v=oHome.apply(this,arguments);refresh();return v;};
-function refresh(){awake=window.GalleryProgress.load();size();}
-window.NumberGallery={refresh:refresh};
+function refresh(){awake=window.GalleryProgress.load();hatch();size();}
+window.NumberGallery={refresh:refresh,first:first,asleep:function(){return sleepers().length;}};
 window.__gallery={items:ITEMS,digitsOf:digitsOf,numOf:numOf,tell:tell,gust:function(x,y){waves.push({x:x,y:y,t:0});},get ropes(){return ropes;},get hits(){return hits;},locked:locked,note:note,setSound:setSound,
   advance:function(s){manual=true;for(var i=0;i<s*120;i++)step(1/120);draw();},auto:function(){manual=false;},playTune:playTune,get B(){return B;}};
-size();requestAnimationFrame(loop);
+hatch();size();requestAnimationFrame(loop);
 })();
