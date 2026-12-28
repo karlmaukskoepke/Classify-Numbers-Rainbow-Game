@@ -238,7 +238,7 @@ function poison(){ // the pictures belong to the castle: PoisonIntro (js/castle.
   S.root.style.display='none';
   function back(){if(S!==me)return;S.root.style.display='';S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+q.n+'</div><div class="nl-q">'+line()+'</div><div class="nl-r b">'+M(q.card===1?'A number times itself is never negative.':'Add as many 0s as you like. It’s still 0.')+'</div><div class="nl-o"><button type="button" class="nx">Click for next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
   if(!window.PoisonIntro)return back();
-  window.PoisonIntro.open(back,{card:q.card});
+  window.PoisonIntro.open(back,{card:q.card,quiz:true});
 }
 function play(){
   stop();S.root.innerHTML='';cv=el('canvas');cx=cv.getContext('2d');S.root.appendChild(cv);
