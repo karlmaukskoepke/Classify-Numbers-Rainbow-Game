@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-var RD4=(P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0'; // LIVE since 12/28 (?rd4=0 = the version before): turns on all of rd3 plus the RD4 pictures (see the RD4 part below)
+var RD4=(P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0'||P.get('rd5')==='1'; // LIVE since 12/28 (?rd4=0 = the version before): turns on all of rd3 plus the RD4 pictures (see the RD4 part below)
+var RD5=P.get('rd5')==='1'; // ?rd5=1: the picture stays until "click for next"; cube roots; NEITHER
 if(P.get('rd3')!=='1'&&!RD4)return;
 if(typeof BANK==='undefined'||typeof classify!=='function')return;
 
@@ -218,7 +219,17 @@ function frac(n,d,opts){
     '<div class="fd"'+(opts.denColor?' style="color:'+opts.denColor+'"':'')+'>'+d+'</div><div class="dv'+(opts.div?'':' hide')+'">'+(opts.div||'')+'</div>';
   return f;
 }
-function at(ms,fn){if(!run)return;var r=run;r.timers.push(setTimeout(function(){if(run===r)fn();},ms));}
+function at(ms,fn){if(!run)return;var r=run,it={ms:ms,fn:fn,done:false,n:(r.q||(r.q=[])).length};r.q.push(it);r.timers.push(setTimeout(function(){if(run===r&&!it.done){it.done=true;fn();}},ms));}
+function toEnd(){ // rd5: play everything that is left at once, in order
+  var r=run,g=0;while(run===r&&g++<4000){var left=r.q.filter(function(i){return!i.done;});if(!left.length)return;left.sort(function(a,b){return a.ms-b.ms||a.n-b.n;});left[0].done=true;left[0].fn();}
+}
+function ready5(){ // rd5: the finished picture waits
+  var r=run;if(!r||r.waiting)return;r.waiting=true;
+  var h=r.root.querySelector('.rd3x-skip');
+  if(r.kind==='fast'){var b=el('div','r5hold');r.root.appendChild(b);r.timers.push(setTimeout(function(){if(run===r)finish();},1500));}
+  else if(h){h.textContent='Click for next ▶';h.classList.add('r5next');}
+}
+function step5(){if(!run)return;if(!RD5)return finish();if(run.waiting||run.kind==='fast')return finish();toEnd();}
 function show(e,cls){e.classList.remove('hide');if(cls){e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);}}
 
 function stamp(o,rational,t){
@@ -408,10 +419,19 @@ function picFor(n,d){
   if(S*D>4000)return null;
   return{n:N,d:D,squares:S,arr:arrange(S),cut:cutGrid(D)};
 }
+function cbrt(n){var r=1n;if(n<1n)return 0n;while((r+1n)*(r+1n)*(r+1n)<=n)r++;return r;}
+function cbrtDigits(n,k){var N=big(n)*pow10(3*k),lo=0n,hi=1n;while(hi*hi*hi<=N)hi*=2n;while(hi-lo>1n){var m=(lo+hi)/2n;if(m*m*m<=N)lo=m;else hi=m;}return scaledToStr(lo,k);}
 function plan4(num){
+  if(num.answer==='neither')return{type:'neither',rational:false,shown:num.display};
+  var rf=/^√\((\d+)\/(\d+)\)$/.exec(norm(num.display));
+  if(rf&&num.answer==='irr-sqrt')return{type:'pi',rational:false,shown:num.display,digits:scaledToStr(isqrt(big(rf[1])*pow10(640)/big(rf[2])),320)};
+  if(num.answer==='irr-sqrt'&&/^-?[√∛]/.test(norm(num.display))&&!/^√/.test(norm(num.display))){var ds=norm(num.display),ng=ds[0]==='-',cu=ds.indexOf('∛')>=0,rd=ds.replace(/[^0-9]/g,'');
+    return{type:'pi',rational:false,shown:num.display,digits:(ng?'\u2212':'')+(cu?cbrtDigits(rd,320):sqrtDigits(rd,320))};}
   if(ZONE_PARENT[num.answer]==='irrational'){var b=planFor(num);b.rational=false;b.shown=num.display;return b;}
   var disp=norm(num.display),neg=disp[0]==='-',abs=neg?disp.slice(1):disp,q={rational:true,neg:neg,shown:num.display},n,d,base;
-  if(abs[0]==='√'){q.type='root';q.area=big(abs.slice(1));n=isqrt(q.area);d=1n;}
+  if(rf){q.type='rootf';q.of=rf[1]+'/'+rf[2];n=isqrt(big(rf[1]));d=isqrt(big(rf[2]));}
+  else if(abs[0]==='√'){q.type='root';q.area=big(abs.slice(1));n=isqrt(q.area);d=1n;}
+  else if(abs[0]==='∛'){q.type='root';q.cube=true;q.inNeg=abs[1]==='-';q.area=big(abs.slice(q.inNeg?2:1));n=cbrt(q.area);d=1n;if(q.inNeg)neg=q.neg=true;}
   else if(abs.indexOf('/')>0){var ab=abs.split('/');q.type='frac';q.a=big(ab[0]);q.b=big(ab[1]);var s=simplify(q.a,q.b);n=s.sn;d=s.sd;}
   else if(num.repeat){base=planFor(num);q.type='rep';n=base.sn;d=base.sd;}
   else if(abs.indexOf('.')>=0){base=planFor(num);q.type='dec';q.walk=base;n=base.sn;d=base.sd;}
@@ -422,7 +442,7 @@ function plan4(num){
   q.pic=picFor(n,d);
   return q;
 }
-var BIN4={'whole':'INTEGER','frac-term':'TERMINATES (stops)','frac-rep':'REPEATS','irr-sqrt':'√ of a NON-PERFECT SQUARE','irr-dec':'NEVER STOPS or REPEATS'};
+var BIN4={'whole':'INTEGER','frac-term':'TERMINATES (stops)','frac-rep':'REPEATS','irr-sqrt':'√ of a NON-PERFECT SQUARE','irr-dec':'NEVER STOPS or REPEATS','neither':'NOT A REAL NUMBER'};
 if(RD4){
   css.textContent+='\n'+[
   '.r4x{--f:min(11.5vh,6.4vw);display:block;background:radial-gradient(ellipse at center,#18143a,#06050f);}',
@@ -468,6 +488,9 @@ if(RD4){
   '.r4run{left:0;white-space:nowrap;font-family:"Space Mono",monospace;font-weight:700;line-height:1.1;}'
   ].join('\n');
 }
+if(RD5)css.textContent+='\n'+['.r4stamp.r5nei{color:#dfe4ff;border-style:dashed;box-shadow:0 0 30px rgba(200,210,255,0.3);}',
+  '.rd3x .r5next{top:auto;bottom:0.6vh;font-family:Syne,sans-serif;font-weight:800;font-size:min(4.2vh,3vw);line-height:1.25;color:#ffd700;letter-spacing:0.02em;animation:r5Blink 1.1s ease-in-out infinite;cursor:pointer;}','@keyframes r5Blink{0%,100%{opacity:1;}50%{opacity:0.35;}}',
+  '.r4x .r5hold{left:0;bottom:0;height:7px;width:100%;background:#ffd700;transform-origin:0 50%;animation:r5Hold 1.5s linear forwards;}','@keyframes r5Hold{to{transform:scaleX(0);}}'].join('\n');
 var SVGN='http://www.w3.org/2000/svg';
 function sv(tag,a,to,txt){var e=document.createElementNS(SVGN,tag);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;if(to)to.appendChild(e);return e;}
 function fr4(a,b,cls,neg){return(neg?'<span style="margin-right:0.12em">\u2212</span>':'')+'<span class="r4f '+(cls||'')+'"><b>'+a+'</b><i></i><u>'+b+'</u></span>';}
@@ -575,7 +598,7 @@ function rat4(o,q,fast){
   pic=makePic(o.pic,o.cap,q);
   function dec(tt,quick){ // decimal made from the fraction
     if(q.block)return rep4(R,q,tt,quick);
-    var s=plainDec(q),sp=el('span','');R.innerHTML='';R.appendChild(sp);sp.textContent=s;if(q.type==='root')s='√'+q.area+' = '+s,sp.textContent=s;
+    var s=plainDec(q),sp=el('span','');R.innerHTML='';R.appendChild(sp);sp.textContent=s;if(q.type==='root')s=esc(RD5?q.shown:'√'+q.area)+' = '+s,sp.textContent=s;
     if(sp.offsetWidth>R.clientWidth)sp.style.fontSize=(R.clientWidth/sp.offsetWidth*0.96)+'em';
     var wall=q.pre?el('span','stopwall'):null,stops=q.pre?el('div','r4stops','stops'):null;
     if(wall){R.appendChild(wall);o.R2.appendChild(stops);}
@@ -609,9 +632,15 @@ function rat4(o,q,fast){
   function fracIn(tt){at(tt,function(){slot.replaceWith(fEl);slam(fEl);vis(o.eq,true);});return tt+330;}
   if(q.type==='int'){R.innerHTML='<span>'+esc(q.shown)+'</span>';slam(R.firstChild);t=fracIn(420);}
   else if(q.type==='root'){
-    R.innerHTML='<span>√'+q.area+'</span><span style="margin-left:0.3em">= '+q.n+'</span>';slam(R.firstChild);var e2=R.lastChild;vis(e2,false);
-    var chk=el('div','r4stops',q.n+' × '+q.n+' = '+q.area);chk.style.color='#ffd700';vis(chk,false);o.R2.appendChild(chk);
+    R.innerHTML='<span>'+(RD5?esc(q.shown):'√'+q.area)+'</span><span style="margin-left:0.3em">= '+(q.neg?'\u2212':'')+q.n+'</span>';slam(R.firstChild);var e2=R.lastChild;vis(e2,false);
+    var nn=(q.inNeg?'\u2212':'')+q.n,chk=el('div','r4stops',q.cube?nn+' × '+nn+' × '+nn+' = '+(q.inNeg?'\u2212':'')+q.area:q.n+' × '+q.n+' = '+q.area);chk.style.color='#ffd700';vis(chk,false);o.R2.appendChild(chk);
     at(420,function(){slam(e2);slam(chk);});t=fracIn(950);
+  }
+  else if(q.type==='rootf'){
+    R.innerHTML='<span>'+esc(q.shown)+'</span>';slam(R.firstChild);
+    var me=q.n+'/'+q.d,ck=el('div','r4stops',me+' × '+me+' = '+q.of),dc=el('div','','= '+(q.block?q.ip+'.'+q.pre+'<span style="border-top:0.09em solid;line-height:1;display:inline-block">'+q.block+'</span>':plainDec(q)));
+    ck.style.color='#ffd700';dc.style.fontSize='min(8vh,5vw)';[ck,dc].forEach(function(e){vis(e,false);o.R2.appendChild(e);});
+    at(420,function(){slam(ck);});t=fracIn(950);at(t,function(){slam(dc);});t+=350;
   }
   else if(q.type==='rep'){t=rep4(R,q,150,false);t=fracIn(t+50);}
   else{ // a terminating decimal: Karl's place-value walk, then the fraction, then the picture
@@ -717,8 +746,19 @@ var IRR4={
     return stamp4(o,false,t+500);
   }
 };
+IRR4.neither=function(o,p,fast){
+  var H=o.R.clientHeight,d=norm(p.shown),zero=/\/0$/.test(d),n=zero?d.split('/')[0]:d.slice(2),r=zero?0n:isqrt(big(n)),sq=!zero&&r*r===big(n),M='\u2212';
+  o.L.style.display='none';o.R.style.cssText='left:0;width:100vw;';o.R.innerHTML='';
+  var L=zero?['? × 0 = '+n,'1 × 0 = 0','100 × 0 = 0','Nothing times 0 makes '+n+'.']:['? × ? = '+M+n,(sq?r+' × '+r:'+ × +')+' = '+(sq?n:'positive'),(sq?M+r+' × '+M+r:M+' × '+M)+' = '+(sq?n:'positive'),'No real number times itself is '+M+n+'.'];
+  var big1=el('div','r4run',esc(p.shown));big1.style.cssText='left:0;width:100%;text-align:center;top:'+H*0.02+'px;font-size:'+H*0.25+'px;color:#fff;';o.R.appendChild(big1);
+  var es=L.map(function(x,i){var e=el('div','r4run',esc(x));e.style.cssText='left:0;width:100%;text-align:center;top:'+H*[0.32,0.47,0.6,0.79][i]+'px;font-size:'+(i===3?'min('+H*0.105+'px,3.9vw)':H*0.12+'px')+';color:'+['#ffd700','#c9c9e2','#c9c9e2','#fff'][i]+';'+(i===3?'font-family:Syne,sans-serif;font-weight:800;':'');o.R.appendChild(e);return e;});
+  if(fast){es[1].remove();es[2].remove();slam(big1);vis(es[0],false);vis(es[3],false);at(210,function(){slam(es[0]);slam(es[3]);});return stamp4(o,'neither',420,true);}
+  slam(big1);es.forEach(function(e,i){vis(e,false);at(600+i*650,function(){slam(e);});});
+  return stamp4(o,'neither',3300);
+};
 function stamp4(o,rational,t,fast){
   at(t,function(){
+    if(rational==='neither'){var sn=o.stamp;sn.className='r4stamp r5nei';sn.textContent='NEITHER';vis(sn,true);sn.classList.add('r4stampin');return;}
     var s=o.stamp;s.className='r4stamp '+(rational?'rat':'irr');
     if(rational)s.textContent='RATIONAL';
     else s.innerHTML='IRRATIONAL'.split('').map(function(c,i){return '<span style="color:'+RAINBOW[i%RAINBOW.length]+';text-shadow:0 0 16px '+RAINBOW[i%RAINBOW.length]+'99">'+c+'</span>';}).join('');
@@ -732,18 +772,18 @@ function open4(num,kind,cont){
   var p;try{p=plan4(num);}catch(e){console.warn('rd4 plan',e);cont&&cont();return;}
   var fast=kind==='fast',root=el('div','rd3x r4x'+(p.rational?'':' irrat'));root.id='rd3x';
   function add(cls,html){var e=el('div',cls,html);root.appendChild(e);return e;}
-  var pill=add('r4pill','<span>'+esc(BIN4[num.answer]||'')+'</span>');pill.style.color=BIN_COLOR[num.answer]||'#fff';
+  var pill=add('r4pill','<span>'+esc(num.answer==='irr-sqrt'&&/√|∛/.test(num.display)&&RD5?'NON-PERFECT ROOT':BIN4[num.answer]||'')+'</span>');pill.style.color=BIN_COLOR[num.answer]||'#fff';
   var o={root:root,L:add('r4L'),R:add('r4R')};
   if(p.rational){o.eq=add('r4eq','=');o.pic=add('r4pic');o.cap=add('r4cap');o.R2=add('r4R2');}
   var sw=add('r4stampwrap','<div class="r4stamp" style="visibility:hidden">\u00a0</div>');o.stamp=sw.firstChild;
-  if(!fast)add('rd3x-skip','tap, click or press Space to skip');
+  if(!fast)add('rd3x-skip',RD5?'click to see the whole picture':'tap, click or press Space to skip');
   document.body.appendChild(root);
   if(fast)root.style.transition='none',root.classList.add('show');
   run={timers:[],cont:cont,root:root,num:num,kind:kind,plan:p,t0:Date.now()};
   var end=p.rational?rat4(o,p,fast):IRR4[p.type](o,p,fast);run.end=end;
   if(!fast)requestAnimationFrame(function(){root.classList.add('show');});
-  at(end,finish);
-  root.addEventListener('click',function(e){e.stopPropagation();finish();});
+  at(end,RD5?ready5:finish);
+  root.addEventListener('click',function(e){e.stopPropagation();step5();});
   if(window.__rd3)window.__rd3.log.push({display:num.display,kind:kind,type:p.type,end:end});
 }
 if(RD4)open=open4;
@@ -760,7 +800,7 @@ function abort(){if(!run)return;var r=run;run=null;r.timers.forEach(clearTimeout
 window.addEventListener('keydown',function(e){
   if(!run)return;
   e.preventDefault();e.stopImmediatePropagation();
-  if((e.code==='Space'||e.key===' '||e.key==='Enter'||e.key==='Escape')&&!e.repeat)finish();
+  if((e.code==='Space'||e.key===' '||e.key==='Enter'||e.key==='Escape')&&!e.repeat)step5();
 },true);
 ['keyup','keypress'].forEach(function(t){window.addEventListener(t,function(e){if(run){e.preventDefault();e.stopImmediatePropagation();}},true);});
 

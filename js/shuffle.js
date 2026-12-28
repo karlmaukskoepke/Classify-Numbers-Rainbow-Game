@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var P=new URLSearchParams(location.search);
-if(!((P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0')||typeof classify!=='function')return;
+if(!((P.get('rd4')||(P.get('rd2')==='0'?'0':'1'))!=='0'||P.get('rd5')==='1')||typeof classify!=='function')return;
 var SLIDE_MS=500,IDS=ZONES.map(function(z){return z.id;}); // standard order
 var LEVELS=['normal','mega','crazy','ultra','insane'];
 
