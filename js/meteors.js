@@ -21,12 +21,12 @@ var RAT={
 };
 var IRR={
   easy:['√2','√3','√5','√6','√7','√10','√11','π','2π'].map(I),
-  mid:['√2','√5','√7','√8','√10','√11','√13','√15','π','2π','π/2','0.101001…'].map(I),
-  hard:['√8','√12','√13','√14','√17','√20','√24','√35','√50','π','2π','π/2','0.101001…'].map(I)
+  mid:['√2','√5','√7','√8','√10','√11','√13','√15','π','2π','π/2','0.1010010001…'].map(I),
+  hard:['√8','√12','√13','√14','√17','√20','√24','√35','√50','π','2π','π/2','0.1010010001…'].map(I)
 };
 // Look-alikes, side by side in the sky: one of each kind.
-var PAIRS=[[R('√9',3,1),I('√10')],[R('√16',4,1),I('√15')],[R('1.5',3,2),I('π/2')],[R('0.111…',1,9),I('0.101001…')],
-           [R('√4',2,1),I('√5')],[R('3',3,1),I('π')],[R('0.4',2,5),I('0.404004…')],[R('√25',5,1),I('√24')]];
+var PAIRS=[[R('√9',3,1),I('√10')],[R('√16',4,1),I('√15')],[R('1.5',3,2),I('π/2')],[R('0.111…',1,9),I('0.1010010001…')],
+           [R('√4',2,1),I('√5')],[R('3',3,1),I('π')],[R('0.4',2,5),I('0.4040040004…')],[R('√25',5,1),I('√24')]];
 
 var LEVELS={ // v = fall speed (px/s on a 768 px high screen); up = faster after each wrong hit; lunge = drop at a wrong hit (again = times farther from the 2nd wrong hit on); clear = pause once the sky is empty
   mega:  {name:'MEGA',  goal:3,extra:2,clear:2.0,rat:'easy',irr:'easy',pairs:0,shells:0,rocks:0,v:36,gap:6.2,max:2,up:1.45,lunge:45, again:1.6,drift:0, news:''},
@@ -620,15 +620,15 @@ var R5={
 };
 R5[3]=R5[2].concat([RN('−√9',3,1),RN('−√16',4,1),RN('−3/4',3,4),R('0/3',0,3)]);
 var I5={
-  1:['√2','√3','√5','√6','√7','√8','√10','√11','√13','√15','π','2π','π/2','0.101001…'].map(I),
-  2:['√8','√12','√15','√24','√50','√63','√80','√99','√120','√150','√200','√250','π','2π','π/2','0.101001…','∛2','∛4','∛9','∛16','∛25','∛100','∛200'].map(I)
+  1:['√2','√3','√5','√6','√7','√8','√10','√11','√13','√15','π','2π','π/2','0.1010010001…'].map(I),
+  2:['√8','√12','√15','√24','√50','√63','√80','√99','√120','√150','√200','√250','π','2π','π/2','0.1010010001…','∛2','∛4','∛9','∛16','∛25','∛100','∛200'].map(I)
 };
 I5[3]=I5[2].concat(['−√5','−√10','−π'].map(I));
 var POISON=[['4','−√4',2],['9','−√9',3],['16','−√16',4],['25','−√25',5]].map(function(p){
   return{it:X('√−'+p[0],'√−'+p[0]+': no real number times itself makes −'+p[0]),twin:RN(p[1],p[2],1)};
 }).concat([5,3,7,2].map(function(k){return{it:X(k+'/0',k+'/0: you can\'t divide by 0'),twin:R('0/'+k,0,k)};}));
 var TWINS={2:[[R('√64',8,1),I('√63')],[R('√81',9,1),I('√80')],[R('√100',10,1),I('√99')],[R('√121',11,1),I('√120')],[R('√144',12,1),I('√143')],[R('√225',15,1),I('√224')],[R('√256',16,1),I('√255')],
-  [R('∛8',2,1),I('√8')],[R('∛27',3,1),I('√27')],[R('∛64',4,1),I('∛60')],[R('√9',3,1),I('∛9')],[R('√16',4,1),I('∛16')],[R('√4',2,1),I('∛4')],[R('0.111…',1,9),I('0.101001…')],[R('1.5',3,2),I('π/2')]]};
+  [R('∛8',2,1),I('√8')],[R('∛27',3,1),I('√27')],[R('∛64',4,1),I('∛60')],[R('√9',3,1),I('∛9')],[R('√16',4,1),I('∛16')],[R('√4',2,1),I('∛4')],[R('0.111…',1,9),I('0.1010010001…')],[R('1.5',3,2),I('π/2')]]};
 TWINS[1]=PAIRS;TWINS[3]=TWINS[2];
 var LV5={ // v = phase 1 speeds (first, 8th); ahead = shifts the bonus ramp (seconds; less than 0 = gentler, for the harder numbers); twin = how often a look-alike follows
   1:{v:[40,56],ahead:0, twin:0.15,shells:0,rocks:0,news:''},
@@ -655,7 +655,7 @@ function open5(opts,done){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   G={open:false};resize();G=fresh5(lv,o);G.x=FW/2;art={};
   el.news5.innerHTML=G.L.news;
-  el.level5.innerHTML=(G.round?'Round '+G.round:'Level '+lv)+(G.hearts?' &nbsp; <span class="mt-hearts">'+'♥'.repeat(clamp(G.hearts,0,9))+'</span>':'');
+  el.level5.innerHTML=(G.round?'Level '+G.round:'Level '+lv)+(G.hearts?' &nbsp; <span class="mt-hearts">'+'♥'.repeat(clamp(G.hearts,0,9))+'</span>':'');
   el.end.className='mt-card mt-end';el.count.classList.remove('show');el.pause.classList.remove('show');el.intro5.classList.add('show');
   root.classList.add('open');lastT=performance.now();requestAnimationFrame(loop);
   return true;
@@ -1106,6 +1106,8 @@ function build(){
   if(RD5)css.textContent+=[
   '.mt-intro5{left:calc((100% - var(--pw))/2);} .mt-hearts{color:#ff4d6d;font-size:calc(var(--s)*28);} .mt-end .mt-pts{color:#ffd700;font-size:calc(var(--s)*46);font-family:Orbitron,monospace;} .mt-end .mt-why{font-size:calc(var(--s)*30);margin:calc(var(--s)*6) 0 calc(var(--s)*12);}',
   '.mt-intro5 .mt-how{margin:calc(var(--s)*8) 0;} .mt-goal{display:flex;align-items:center;gap:calc(var(--s)*20);text-align:left;font-size:calc(var(--s)*25);line-height:1.25;margin-top:calc(var(--s)*12);padding:0 calc(var(--s)*18);} .mt-goal svg{width:calc(var(--s)*150);height:calc(var(--s)*84);flex:none;} .mt-goal b{color:#8fe9ff;}',
+  '.mt-intro5{padding:calc(var(--s)*20) calc(var(--s)*28);} .mt-two{display:flex;gap:calc(var(--s)*22);margin-top:calc(var(--s)*12);} .mt-side{flex:1 1 0;border:2px solid #4b4388;border-radius:18px;padding:calc(var(--s)*12) calc(var(--s)*16);width:calc(var(--s)*410);box-sizing:border-box;} .mt-side h3{margin:0 0 calc(var(--s)*8);font-family:Orbitron,monospace;font-weight:900;font-size:calc(var(--s)*26);letter-spacing:0.08em;color:#ffd700;}',
+  '.mt-side .mt-how{font-size:calc(var(--s)*31);gap:calc(var(--s)*14);height:calc(var(--s)*86);box-sizing:border-box;} .mt-side .mt-how small{display:block;font-size:0.68em;color:#c9c4ea;} .mt-key.f{background:#2ecc8e;} .mt-key.d{background:#ff6fb5;} .mt-side .mt-goal{height:calc(var(--s)*86);margin:calc(var(--s)*8) 0;padding:0;font-size:calc(var(--s)*26);} .mt-side .mt-goal small{display:block;font-size:0.8em;color:#c9c4ea;} .mt-side .mt-goal svg{width:calc(var(--s)*118);height:calc(var(--s)*72);} .mt-8{width:calc(var(--s)*118);flex:none;text-align:center;font-family:Orbitron,monospace;font-weight:900;font-size:calc(var(--s)*62);line-height:1;}',
   '.mt-root sup{font-size:0.7em;vertical-align:0.45em;line-height:0;margin-right:-0.1em;}'].join('\n');
   document.head.appendChild(css);
   function svgT(x,y,s,fs,c){return '<text x="'+x+'" y="'+y+'" font-family="Space Mono,monospace" font-weight="700" font-size="'+fs+'" fill="'+c+'" text-anchor="middle">'+s+'</text>';}
@@ -1127,11 +1129,15 @@ function build(){
   if(RD5){
     var i5=document.createElement('div');i5.className='mt-card mt-intro5';
     i5.innerHTML='<div class="mt-title">METEORS</div><div class="mt-level"></div>'+
-      '<div class="mt-how"><span class="mt-key">F</span><svg viewBox="0 0 236 76">'+rock('3/8',24)+bits+'</svg><span><span class="g">Rational?</span><br>Break it. Eat the pieces!</span></div>'+
-      '<div class="mt-how"><span class="mt-key">D</span><svg viewBox="0 0 236 76">'+rock('√10',24)+dg+'</svg><span><span class="p">Irrational?</span><br>Its digits run away.</span></div>'+
-      '<div class="mt-goal"><svg viewBox="0 0 150 84"><path d="M6 80 Q6 8 75 8 T144 80Z" fill="#3cb4e033" stroke="#c9f6ff" stroke-width="4"/><path d="M40 80V44h6v5h6v-5h6v-14h6v5h6v-5h10v5h6v-5h6v14h6v5h6v-5h6v36Z" fill="#6a5fa3" stroke="#b9adff" stroke-width="2"/><path d="M67 80V66q8-12 16 0v14Z" fill="#1a1236"/></svg>'+
-      '<span>Protect the castle. Clear 8: <b>shield up!</b><br>Then bonus points until one lands.</span></div>'+
-      '<div class="mt-news"></div><div class="mt-rule">← → or mouse to move</div><button type="button" class="mt-start">▶ Start</button>';
+      '<div class="mt-two"><div class="mt-side"><h3>CONTROLS</h3>'+
+        '<div class="mt-how"><span class="mt-key f">F</span><span><span class="g">Rational</span><small>fraction fire</small></span></div>'+
+        '<div class="mt-how"><span class="mt-key d">D</span><span><span class="p">Irrational</span><small>digits fire</small></span></div>'+
+        '<div class="mt-how"><span class="mt-key">←</span><span class="mt-key">→</span><span>Move<small>or use the mouse</small></span></div></div>'+
+      '<div class="mt-side"><h3>YOUR JOB</h3>'+
+        '<div class="mt-goal"><svg viewBox="0 0 150 84"><path d="M6 80 Q6 8 75 8 T144 80Z" fill="#3cb4e033" stroke="#c9f6ff" stroke-width="4"/><path d="M40 80V44h6v5h6v-5h6v-14h6v5h6v-5h10v5h6v-5h6v14h6v5h6v-5h6v36Z" fill="#6a5fa3" stroke="#b9adff" stroke-width="2"/><path d="M67 80V66q8-12 16 0v14Z" fill="#1a1236"/></svg><span>Protect the castle.</span></div>'+
+        '<div class="mt-goal"><svg viewBox="112 6 128 64">'+bits+'</svg><span>Eat the broken pieces.</span></div>'+
+        '<div class="mt-goal"><b class="mt-8">8</b><span>Clear 8: <br><b>shield up!</b><small>Then it\'s all bonus.</small></span></div></div></div>'+
+      '<div class="mt-news"></div><button type="button" class="mt-start">▶ Start</button>';
     root.appendChild(i5);
   }
   document.body.appendChild(root);
