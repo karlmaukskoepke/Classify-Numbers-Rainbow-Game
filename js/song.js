@@ -69,7 +69,8 @@ function songOf(x){
   if(x&&x.kind)return{kind:x.kind,pre:String(x.pre||''),rep:String(x.rep||'')};
   var num=typeof x==='string'?null:x,R=window.__rd3,s=typeof x==='string'?x:x.display;
   var ex=num&&num.repeat?null:exact(s);if(ex)return ex;
-  if(s.indexOf('0.101001')===0){var g='';for(var k=0;g.length<40;k++)g+='0'.repeat(k)+'1';return{kind:'never',pre:g,rep:''};}
+  var zp=/^0\.([1-9])0\1(?:00\1)?0*(…|\.\.\.)$/.exec(s); // 0.101001…, 0.404004…: one more zero each time
+  if(zp){var g='';for(var k=0;g.length<40;k++)g+='0'.repeat(k)+zp[1];return{kind:'never',pre:g,rep:''};}
   if(!R)return{kind:'whole',pre:'1',rep:''};
   if(!num||!num.answer)num=R.findNum(s)||{display:s,dec:'',answer:'irr-sqrt'};
   var p=R.plan(num);

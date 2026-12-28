@@ -128,7 +128,7 @@ function layout(){ // short numbers over the title, long ones down the sides, lo
     if(d.more)max-=1;var beads=[],len=d.more?Math.min(max,40):d.head.length;
     for(var k=0;k<len;k++)beads.push(charAt(d,k));
     if(it.a==='neither')beads=['x'];
-    return{it:it,x0:x,gap:q.gap,tagY:tagY,beads:beads,d:d,nodes:null,tune:null,lit:lit(it)};
+    return{it:it,x0:x,gap:q.gap,tagY:tagY,beads:beads,d:d,light:[0.7,1.35,1,1.5][i%4],nodes:null,tune:null,lit:lit(it)};
   });
   ropes.forEach(function(r){ // node 0 = rail, 1 = tag, then beads, then 3 fading dots
     var N=[{x:r.x0,y:4,l:0}];N.push({x:r.x0,y:r.tagY,l:r.tagY-4});
@@ -147,9 +147,9 @@ function step(dt){
     for(var i=1;i<r.nodes.length;i++){var p=r.nodes[i],vx=(p.x-p.px)*0.9965,vy=(p.y-p.py)*0.9965;
       // a slow breeze that travels across the screen
       var ax=calm*(Math.sin(T*0.7-r.x0*0.004+p.y*0.002)*34+Math.sin(T*1.7+r.x0*0.011)*14),ay=1500;
-      if(ms>0.02){var dx=p.x-mouse.x,dy=p.y-mouse.y,g=Math.exp(-(dx*dx+dy*dy)/(2*110*110));ax+=mouse.vx*g*1.9;ay+=mouse.vy*g*0.8;}
-      for(var k=0;k<waves.length;k++){var w=waves[k],ex=p.x-w.x,ey=p.y-w.y,d=Math.hypot(ex,ey)||1,q=(d-w.t*1100)/110;if(q*q<6){var s=1900*(w.s||1)*Math.exp(-q*q-d/650);ax+=ex/d*s;ay+=ey/d*s*0.5;}}
-      p.px=p.x;p.py=p.y;p.x+=vx+ax*dt*dt;p.y+=vy+ay*dt*dt;
+      if(ms>0.02){var dx=p.x-mouse.x,dy=p.y-mouse.y,g=Math.exp(-(dx*dx+dy*dy)/(2*110*110));ax+=mouse.vx*g*3;ay+=mouse.vy*g*0.8;}
+      for(var k=0;k<waves.length;k++){var w=waves[k],ex=p.x-w.x,ey=p.y-w.y,d=Math.hypot(ex,ey)||1,q=(d-w.t*1100)/110;if(q*q<6){var s=2300*(w.s||1)*Math.exp(-q*q-d/650);ax+=ex/d*s;ay+=ey/d*s*0.5;}}
+      ax*=r.light;p.px=p.x;p.py=p.y;p.x+=vx+ax*dt*dt;p.y+=vy+ay*dt*dt;
       if(p.f>0)p.f=Math.max(0,p.f-dt*2.6);
     }
   });
