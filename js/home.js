@@ -35,6 +35,10 @@ window.HomeGate={
   get fix(){return free?null:st.fix||null;}
 };
 
+// TEMPORARY, until js/rounds.js calls roundDone: any trip into the game and back counts as a round
+var oStart=window.startGame,went=false;if(oStart)window.startGame=function(){went=true;return oStart.apply(this,arguments);};
+var oBack=window.goToSplash;window.goToSplash=function(){if(went&&!st.rounds){st.credits=PAIR;save();}went=false;return oBack.apply(this,arguments);};
+
 // ── 2. QUICK FIXES ── q: question, o: [choice, reason], the right choice first
 var FIX={
   perfect:{t:'Square roots',qs:[
@@ -92,12 +96,12 @@ window.MissLog={kindOf:kindOf,add:function(m){
 }};
 
 var css=document.createElement('style');css.textContent=[
-'#splash-screen{background:#0d0d14;}#dh-bg,#dh-fg{position:absolute;left:0;pointer-events:none;}#dh-bg{top:0;z-index:0;}#dh-fg{bottom:0;z-index:2;}',
+'#splash-screen{background:#0d0d14;}#dh-bg,#dh-fg{position:absolute;left:0;pointer-events:none;}#dh-bg{top:0;z-index:0;}#dh-fg{z-index:2;}',
 '#splash-screen.dh-hot{cursor:pointer;}',
 '.dh-say{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-100%);background:#fffbe8;color:#1b1330;border-radius:16px;padding:0.4em 0.8em;font-family:Syne,sans-serif;font-weight:700;font-size:min(3.2vh,2vw);line-height:1.2;text-align:center;max-width:44vw;width:max-content;box-shadow:0 4px 18px rgba(0,0,0,0.5);}',
 '.dh-say:after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top:12px solid #fffbe8;}',
 '.dh-say.low:after{display:none;}',
-'#dh-les{position:absolute;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}#dh-les:hover{background:#43389a;}',
+'#dh-les{position:fixed;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}#dh-les:hover{background:#43389a;}',
 '.dhx{position:fixed;inset:0;z-index:415;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.6vh;padding:2vh 4vw;text-align:center;background:radial-gradient(ellipse at center,#2a1c3e,#0b0714);color:#f4f4fb;font-family:Syne,sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;}',
 '.dhx code{font-family:"Space Mono",monospace;font-size:0.95em;letter-spacing:-0.06em;white-space:nowrap;}.dhx .k{font-size:min(4vh,2.8vw);color:#ffb347;border:2px solid currentColor;border-radius:999px;padding:0.15em 1em;}',
 '.dhx .q{font-size:min(9vh,5.6vw);line-height:1.15;max-width:90vw;}.dhx .r{font-size:min(6vh,3.9vw);line-height:1.2;max-width:86vw;min-height:2.4em;}.dhx .row{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;}',
@@ -178,7 +182,7 @@ function paintWall(){ // drawn once per size: bricks that fade into the dark, pi
   torches=[0.3,0.7].concat(W>700?[0.012,0.988]:[]).map(function(f,i){return{x:Math.max(W*0.02,Math.min(W*0.98,W*f)),y:i<2?H*0.52:H*0.6,s:Math.max(0.6,H/768),n:i*2.3};});
 }
 function size(){R=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;floorY=H*0.76;Z=Math.min(H/768*0.92,W/900);FH=Math.min(H,260*Z+H*0.2);
-  bg.width=W*R;bg.height=H*R;bg.style.cssText='width:'+W+'px;height:'+H+'px';fg.width=W*R;fg.height=FH*R;fg.style.cssText='width:'+W+'px;height:'+FH+'px';
+  bg.width=W*R;bg.height=H*R;bg.style.cssText='width:'+W+'px;height:'+H+'px';fg.width=W*R;fg.height=FH*R;fg.style.cssText='width:'+W+'px;height:'+FH+'px;top:'+(H-FH)+'px';
   paintWall();bx.setTransform(1,0,0,1,0,0);bx.drawImage(wall,0,0);place();}
 function drawTorches(t){
   torches.forEach(function(q){var r=170*q.s,fl=1+Math.sin(t*9+q.n)*0.06+Math.sin(t*23+q.n*3)*0.04,x0=Math.floor((q.x-r)*R),y0=Math.floor((q.y-r)*R),w=Math.ceil(2*r*R);
@@ -232,12 +236,13 @@ function live(a,dt){
 function hatchNext(){ // an egg that is ready opens in front of the student
   if(show||free)return;var id=DP.list.map(function(d){return d.id;}).filter(function(k){return k!=='mama'&&DP.has(k)&&!DP.state.met[k];})[0];if(!id)return;
   var e=eggs.filter(function(q){return q.id===id;})[0];if(!e)return;show={e:e,t:0};
+  var m=crew[0],away=e.x<0.5?0.78:0.2;m.mood='walk';m.goal=away;m.left=12;m.then=function(){m.dir=away>e.x?-1:1;m.mood='stand';m.left=3;}; // mama makes room and turns to watch
 }
 function runShow(dt){
   if(!show)return;var e=show.e;show.t+=dt;e.shake=show.t<2.4?0.4+0.6*Math.abs(Math.sin(show.t*3)):0;e.crack=Math.min(1,Math.max(0,(show.t-0.6)/1.6));
   if(show.t>2.5){
     DP.state.met[e.id]=1;DP.save();puff(W*e.x,eggY()-34*Z,'shell',0,-120,14);puff(W*e.x,eggY()-50*Z,'star',0,-60,8);place();
-    var a=crew.filter(function(q){return q.id===e.id;})[0];show=null;if(!a)return;a.x=e.x;a.depth=0.6;a.mood='stand';a.left=5;a.hop=1;
+    var a=crew.filter(function(q){return q.id===e.id;})[0];show=null;if(!a)return;a.x=e.x;a.depth=0.3;a.mood='stand';a.left=5;a.hop=1;
     [0,2,4,7].forEach(function(d,i){setTimeout(function(){window.DigitSong.note(d,0.3);},i*110);});
     say(a,name(e.id)+' hatched! Tap to be '+name(e.id)+'.',5);setTimeout(hatchNext,5200);
   }

@@ -89,9 +89,9 @@ var css=document.createElement('style');css.textContent=[
 '.splash-billboard .billboard-arrow{display:none;}.splash-billboard .billboard-text{font-size:min(3vh,1.9vw)!important;letter-spacing:0.01em;text-transform:none;color:#e4e4f4;line-height:1.3;margin:0;background:rgba(13,13,20,0.85);border-radius:10px;padding:0.1em 0.7em;}',
 '.title-click-hint{font-size:min(2.8vh,1.7vw)!important;letter-spacing:0.02em!important;text-transform:none!important;color:#ffd700!important;font-weight:700;}',
 '.ng-no{animation:ngNo 0.4s;}@keyframes ngNo{20%,60%{transform:translateX(-9px);}40%,80%{transform:translateX(9px);}}',
-'#ng-sound{position:absolute;left:1.4vw;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}',
+'#ng-sound{position:fixed;left:1.4vw;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}',
 '#ng-sound.on{border-color:#35e39d;}#ng-sound.ask{animation:ngAsk 0.9s ease-in-out infinite;}@keyframes ngAsk{50%{background:#ffd700;color:#14141f;border-color:#ffd700;}}',
-'#ng-count{position:absolute;right:1.4vw;bottom:1.6vh;z-index:3;pointer-events:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);color:#e4e4f4;background:rgba(13,13,20,0.85);border-radius:12px;padding:0.3em 0.7em;}',
+'#ng-count{position:fixed;right:1.4vw;bottom:1.6vh;z-index:3;pointer-events:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);color:#e4e4f4;background:rgba(13,13,20,0.85);border-radius:12px;padding:0.3em 0.7em;}',
 '.ngs{position:fixed;inset:0;z-index:410;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:2vh 4vw;text-align:center;background:radial-gradient(ellipse at center,#18143a,#06050f);color:#f4f4fb;font-family:Syne,sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;}',
 '.ngs .n{font-family:"Space Mono",monospace;font-weight:700;font-size:min(23vh,14vw);line-height:1.05;}.ngs .q{font-size:min(6.6vh,4.4vw);}',
 '.ngs .row{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;}.ngs button{font:inherit;font-size:min(6.4vh,4vw);color:#fff;background:#2a2360;border:3px solid #7a6cff;border-radius:20px;padding:0.4em 1em;cursor:pointer;}.ngs button:hover,.ngs button:focus-visible{background:#43389a;outline:none;}',
@@ -108,7 +108,7 @@ var glow=[];
 function words(){
   var n=G.toWake(),a=awakeCount(),all=shown().length;glow=next2();
   hint.textContent=G.fix?'💡 Quick fix first: click here':n?'🔒 Wake up '+n+(n===1?' number':' numbers')+' to play':'▶ Click to play';
-  bill.textContent=G.fix?'One kind of number keeps tricking you':n?'Tap a glowing number and make a guess':a<all?'Play a round to wake up 2 more':'Every number is awake!';
+  bill.textContent=G.fix?'One kind of number keeps tricking you':n?'Tap a glowing number and make a guess':a<all?'Play a round to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
   cnt.textContent=a+' of '+all+' awake';
 }
 
