@@ -86,6 +86,7 @@ var css=document.createElement('style');css.textContent=[
 '.rr-in .go{font-weight:800;font-size:min(5vh,3.3vw);color:#ffd700;animation:r5Blink 1.1s ease-in-out infinite;margin-top:1.5vh;}',
 '.rr-map{display:flex;gap:1.2vw;font-weight:800;font-size:min(2.6vh,1.7vw);}.rr-map div{padding:0.35em 0.8em;border-radius:999px;border:3px solid #4a4a6c;color:#9a9abf;}.rr-map .d{border-color:#35e39d;color:#35e39d;}.rr-map .x{border-color:#ff4f6d;color:#ff4f6d;}.rr-map .c{border-color:#ffd700;color:#14141f;background:#ffd700;}',
 '.rr-in button{font-family:Syne,sans-serif;font-weight:800;font-size:min(4.4vh,2.9vw);padding:0.45em 1.1em;border-radius:16px;border:3px solid #7a6cff;background:#2a2360;color:#fff;cursor:pointer;}.rr-in .row{display:flex;gap:1.5vw;flex-wrap:wrap;justify-content:center;}',
+'.rr-card>.rr-snd{position:absolute;right:2vw;top:2.4vh;font-family:Syne,sans-serif;font-weight:800;font-size:min(3vh,2vw);padding:0.4em 0.9em;border-radius:12px;border:2px solid #7a6cff;background:#1b1738;color:#fff;cursor:pointer;}',
 '.rr-321{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(7,6,15,0.72);font-family:Orbitron,sans-serif;font-weight:900;font-size:34vh;color:#ffd700;}.rr-321.on{display:flex;}'
 ].join('\n');document.head.appendChild(css);
 
@@ -112,13 +113,17 @@ function newRun(tier,score){R={round:(tier-1)*6+1,tier0:tier,hearts:3,score:scor
 function hearts(){return R.hearts>0?'❤️'.repeat(R.hearts):'💔';}
 function drawTop(){
   top.innerHTML='<button type="button">Home</button><span class="rr-round">ROUND '+R.round+'</span><span class="rr-dots">'+(G?Array.apply(null,Array(8)).map(function(_,i){return'<i'+(i<G.right?' class="on"':'')+'></i>';}).join(''):'')+'</span><span class="rr-sp"></span><span>'+hearts()+'</span><span class="rr-score">'+R.score+'</span>';
-  top.firstChild.onclick=function(){home();};
+  top.firstChild.onclick=function(){home();};top.insertBefore(soundBtn(),top.children[1]);
 }
 function home(){stopClock();stopCount();root.classList.remove('on');if(G)G.left=true;window.goToSplash();}
 
+// ── SOUND ── one setting for every game (js/song.js); starts off
+function soundBtn(){var b=el('button','rr-snd'),S=window.DigitSong;b.type='button';if(!S){b.style.display='none';return b;}b.textContent=S.on?'🔊 Sound on':'🔇 Sound off';b.onclick=function(e){e.stopPropagation();b.blur();S.setOn(!S.on);if(S.on)S.play('1/3',{max:1500});};return b;}
+if(window.DigitSong&&DigitSong.onChange)DigitSong.onChange(function(on){[].forEach.call(root.querySelectorAll('.rr-snd'),function(b){b.textContent=on?'🔊 Sound on':'🔇 Sound off';});});
+
 // ── CARDS ── between rounds: also the place to pause
 var onCard=null,cardAt=0;
-function openCard(html,next){card.innerHTML='<div class="rr-in">'+html+'</div>';card.classList.add('on');onCard=next;}
+function openCard(html,next){card.innerHTML='<div class="rr-in">'+html+'</div>';card.appendChild(soundBtn());card.classList.add('on');onCard=next;}
 function go(){if(!onCard)return;var f=onCard;onCard=null;card.classList.remove('on');f();}
 card.addEventListener('click',function(e){if(e.target.closest('button'))return;go();});
 function map(){var t=tierOf(R.round),s='';for(var i=1;i<=6;i++){var r=(t-1)*6+i,x=R.results[r];s+='<div class="'+(r===R.round?'c':x===undefined?'':x?'d':'x')+'">'+(gameOf(r)||'SORT')+'</div>';}return'<div class="rr-map">'+s+'</div>';}
@@ -255,7 +260,7 @@ function miss(n,id){
     if(q){current=n;vocabNext=nextCard;showVocabPopup(id,n.answer,n.display);}else nextCard();
   });},G===me?900:0);
 }
-function after(n,kind,cb){var me=G;setTimeout(function(){if(G!==me||me.left)return;tray.innerHTML='';window.__rd3.open(n,kind,function(){if(G===me&&!me.left)cb();});},kind==='miss'?0:320);}
+function after(n,kind,cb){var me=G;setTimeout(function(){if(G!==me||me.left)return;tray.innerHTML='';var song=null;try{song=window.DigitSong&&DigitSong.play(n,kind==='fast'?{max:1700}:{});}catch(e){}window.__rd3.open(n,kind,function(){if(song)song.stop();if(G===me&&!me.left)cb();});},kind==='miss'?0:320);}
 var vocabNext=null,oDis=window.dismissVocab;
 window.dismissVocab=function(){if(!vocabNext)return oDis.apply(this,arguments);var f=vocabNext;vocabNext=null;if(vocabTimer){clearTimeout(vocabTimer);vocabTimer=null;}document.getElementById('vocab-overlay').classList.remove('show');f();};
 function tell(s){say.textContent=s;say.classList.remove('show');void say.offsetWidth;say.classList.add('show');}

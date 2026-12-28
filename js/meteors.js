@@ -780,6 +780,7 @@ function hit5(m,k){
   if(m.it.rat){if(plain5(m.it))shatter5(m);else{m.st='rewrite';m.rw=0;burst(m,[BLUE,RED_T],8);}}
   else{
     m.st='gone';chunks(m,6);burst(m,DC.slice(1),16);bump(4);G.irr++;
+    sing5(m.it);
     var ds=digitsOf(m.it.d);G.streams.push({x:m.x,y:m.y,dir:m.x<FW*0.4?1:-1,t:0,ds:ds.slice(0,16)});G.irrCard={it:m.it,ds:ds,t:0};
   }
   clearNum(m);
@@ -795,7 +796,8 @@ function shatter5(m){ // the pieces burst outward, rain down and lie in a row on
   }
   if(!k)finishCol(c,m.x,m.y); // 0/5: nothing to eat, it is 0
 }
-function finishCol(c,x,y){c.done=true;c.doneT=0;G.rat++;score5(2,x,y-34*S,true);G.log.push({ev:'rational',d:c.it.d});}
+function sing5(it){if(window.DigitSong)try{DigitSong.play(it.rat?it.n+'/'+it.q:{kind:'never',pre:digitsOf(it.d).replace(/\D/g,'').replace(/^0/,'').slice(0,36)},{max:900});}catch(e){}} // the shared songs, js/song.js
+function finishCol(c,x,y){sing5(c.it);c.done=true;c.doneT=0;G.rat++;score5(2,x,y-34*S,true);G.log.push({ev:'rational',d:c.it.d});}
 function movePieces5(dt){
   G.pieces.forEach(function(p){
     p.t+=dt;

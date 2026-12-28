@@ -368,6 +368,20 @@ function closeRound(success){
   }
 }
 
+// ── SONGS (rd5) ── the dragon sings what it eats; an irrational speeds up and makes it dizzy (js/song.js)
+function sing5(num,wrong){
+  if(!D.r5)return;D.dizzy=0;
+  var irr=parentOf(num)==='irrational';if(wrong&&!irr){if(window.DigitSong)DigitSong.stop();return;}
+  if(irr)D.dizzy=D.dizzyN=wrong?1900:1100;
+  if(window.DigitSong)try{var sg=DigitSong.songOf(num);if(irr&&sg.kind!=='never')sg={kind:'never',pre:String(num.dec).replace(/\D/g,'').replace(/^0/,'').slice(0,36)};DigitSong.play(sg,{max:wrong?1500:1300});}catch(e){}
+}
+function drawDizzy5(ex,ey){ // spiral eye and three stars circling the head
+  var a=D.tf*0.16,i;
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(ex,ey,R*0.33,0,6.283);cx.fill();
+  cx.strokeStyle='#7a1fd1';cx.lineWidth=R*0.07;cx.beginPath();for(i=0;i<=40;i++){var q=i/40,t=a+q*13;cx.lineTo(ex+Math.cos(t)*q*R*0.29,ey+Math.sin(t)*q*R*0.29);}cx.stroke();
+  for(i=0;i<3;i++){var b=a*0.9+i*2.094,sx=Math.cos(b)*R*1.25,sy=-R*1.35+Math.sin(b)*R*0.32,k;cx.fillStyle='#ffd700';cx.beginPath();for(k=0;k<10;k++){var rr=R*(k%2?0.1:0.24),c=k*0.628+a;cx.lineTo(sx+Math.cos(c)*rr,sy+Math.sin(c)*rr);}cx.closePath();cx.fill();}
+}
+
 // ── PASS / CRASH ──
 function passGate(g,portal){
   if(g.kind==='words')return passWordGate(g,portal);
@@ -381,10 +395,11 @@ function passGate(g,portal){
   }
   D.log.push({ev:'gate',idx:g.idx,num:portal?portal.num.display:null,correct:correct,target:D.target});
   if(correct){
-    g.flash=20;g.fc='rgba(46,204,142,0.2)';sparkle(D.dr.x,D.dr.y);if(D.r5)D.r5.points+=5;
+    g.flash=20;g.fc='rgba(46,204,142,0.2)';sparkle(D.dr.x,D.dr.y);if(D.r5){D.r5.points+=5;sing5(portal.num,false);}
   } else {
     g.flash=35;g.fc='rgba(247,37,133,0.28)';
     D.hearts--;
+    if(portal)sing5(portal.num,true);
     showMsg(portal?portal.say||(portal.look?lookMsg(portal):numText(portal.num)+' is '+parentOf(portal.num)):'Crashed into the wall!');
     explode(D.dr.x,D.dr.y);
   }
@@ -735,6 +750,7 @@ function drawHead(x,y,vy){
   cx.fillStyle='#1a0838';cx.beginPath();cx.arc(ex+R*0.03,ey,R*0.11,0,Math.PI*2);cx.fill();
   cx.fillStyle='#040010';cx.beginPath();cx.ellipse(ex+R*0.03,ey,R*0.035,R*0.10,0,0,Math.PI*2);cx.fill();
   cx.fillStyle='rgba(255,255,255,0.9)';cx.beginPath();cx.arc(ex-R*0.04,ey-R*0.05,R*0.04,0,Math.PI*2);cx.fill();
+  if(D.r5&&D.dizzy>0)drawDizzy5(ex,ey);
   // snout
   var sl=R*(D.r5?2.0:2.8),tip=R*0.10;
   cx.fillStyle='#1c1c40';cx.beginPath();cx.moveTo(R*0.7,-R*0.15);cx.quadraticCurveTo(R*1.4,-R*0.22,R*0.7+sl,-tip*0.5);
@@ -1500,6 +1516,7 @@ function open5(opts,done){
 }
 function startPlay5(){if(!D.gates.length)build5();D.state='playing';}
 function endRound5(success){
+  D.dizzy=0;
   var r=D.r5;D.state='end';
   elEndTitle.textContent=success?'Round complete!':'Dragon down!';elEndSub.textContent='+'+r.points+' points';
   elEnd.className='dr-card dr-end r5 show '+(success?'win':'lose');
@@ -1624,6 +1641,7 @@ function gates5(){
   }
 }
 function step5(dt,ms){
+  if(D.dizzy>0&&D.state!=='exploding')D.dizzy-=ms;
   var r=D.r5,dr=D.dr,st=D.state;
   D.tf+=dt;stepSlap(ms);st=D.state;
   D.theme+=(D.themeGoal-D.theme)*Math.min(1,0.05*dt);D.shake=Math.max(0,D.shake-0.06*dt);if(D.eggT>0)D.eggT-=ms;
@@ -1980,7 +1998,7 @@ buildDom();
 // Debug/test hook (flag on only)
 window.__dragon={
   get state(){return D.state;},get open(){return D.open;},get target(){return D.target;},get passed(){return D.passed;},
-  get hearts(){return D.hearts;},get cur(){return D.cur;},get gates(){return D.gates;},get log(){return D.log;},
+  get dizzy(){return D.dizzy;},get hearts(){return D.hearts;},get cur(){return D.cur;},get gates(){return D.gates;},get log(){return D.log;},
   get tailCells(){return D.tailCells;},get tier(){return D.tier;},get next(){return D.next;},
   set autopilot(v){D.autopilot=v;},get autopilot(){return D.autopilot;},
   set timeScale(v){D.timeScale=v;},set freeze(v){D.freeze=!!v;},
