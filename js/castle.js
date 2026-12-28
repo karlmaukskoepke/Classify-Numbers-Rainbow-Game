@@ -227,15 +227,15 @@ function eat(q){
     for(var i=0;i<m;i++)G.parts.push({k:'piece',x:q.x+(i-(m-1)/2)*18,y:q.y,vx:(Math.random()-0.5)*160,vy:-140-Math.random()*120,t:0,life:0.7});
     pop(q.x,q.y-60,eqText(q.n),'#7dffc4');return;}
   if(q.n.kind==='irr'){hush();G.state='dizzy';G.dizzy=0;G.sick=q;keys={};d.vx=d.vy=0;G.tail=tailOf(q.n);sing(q.n,function(){if(G.state==='dizzy')dizzyDone();});return;}
-  thud();mistake(q,q.n.kind==='poi'?'POISON!':'You can’t eat '+mn(q.n.s)+'!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is irrational. Burn it!');
+  thud();mistake(q,q.n.kind==='poi'?'POISON!':'You can’t eat '+mn(q.n.s)+'!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is irrational. Burn it!','rational');
 }
-function dizzyDone(){var q=G.sick;G.state='play';hush();G.tail=[];mistake(q,'What a headache!',mn(q.n.s)+' is irrational. Burn it!');}
+function dizzyDone(){var q=G.sick;G.state='play';hush();G.tail=[];mistake(q,'What a headache!',mn(q.n.s)+' is irrational. Burn it!','rational');}
 function burn(q){
   if(q.n.kind==='irr'){right(q);
     G.streams.push({x:q.x,y:q.y,s:q.n.dec.replace(/[^0-9]/g,''),t:0});
     for(var i=0;i<14;i++)G.parts.push({k:'spark',x:q.x,y:q.y,vx:(Math.random()-0.5)*420,vy:(Math.random()-0.5)*420,t:0,life:0.6,c:DC10[1+i%9]});
     pop(q.x,q.y-60,'digits never end!','#ffb3dc');return;}
-  if(q.n.kind==='poi')thud();mistake(q,q.n.kind==='poi'?'POISON!':mn(q.n.s)+' won’t burn!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is rational. Eat it!');
+  if(q.n.kind==='poi')thud();mistake(q,q.n.kind==='poi'?'POISON!':mn(q.n.s)+' won’t burn!',q.n.kind==='poi'?mn(q.n.s)+' is not a real number.':mn(q.n.s)+' is rational. Eat it!','irrational');
 }
 function right(q){
   var p=(q.known?0:q.near>QUICK?1:2)*G.visit;G.points+=p;q.gone=true;G.right++;if(q.n.kind==='rat')G.fed++;q.doneT=G.t;if(!left(q.area)&&left()){G.title=L.rooms[q.area][0];G.titleT=0;G.titleDone=true;}G.row=q.known?0:G.row+1;
@@ -247,8 +247,8 @@ function sortOf(n){ // which bin a number belongs to, in the sorting game's word
   if(n.kind==='poi')return 'neither';if(n.kind==='irr')return /[√∛]/.test(n.s)?'irr-sqrt':'irr-dec';
   if(n.v.d===1n)return 'whole';var b=low(n.v.n,n.v.d).d;while(b%2n===0n)b/=2n;while(b%5n===0n)b/=5n;return b===1n?'frac-term':'frac-rep';
 }
-function mistake(q,title,line){
-  try{if(window.MissLog)window.MissLog.add({display:q.n.s,answer:sortOf(q.n),picked:null});}catch(e){}
+function mistake(q,title,line,picked){ // picked: eating says 'rational', burning says 'irrational'
+  try{if(window.MissLog)window.MissLog.add({display:q.n.s,answer:sortOf(q.n),picked:picked});}catch(e){}
   G.wrong++;G.row=0;q.known=true;q.shake=0.5;G.shake=0.3;
   var dead=q.n.kind==='poi'||G.health<=1;G.health=q.n.kind==='poi'?0:G.health-1;
   showCard({type:'why',title:title,num:q.n,line:line,why:q.n.why,then:dead?'lose':'back'});
