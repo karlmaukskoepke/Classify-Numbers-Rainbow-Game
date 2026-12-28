@@ -166,7 +166,7 @@ function cube2(t){ // ∛9: 8 make a cube, 1 is left over
 // ── THE LESSONS ── no:[...] says why a wrong guess fails
 var L={
   twofive:{title:'Why some fractions stop',steps:[
-    {n:'3/8',ask:'What will the decimal for 3/8 do?',opts:['Stop','Repeat','Never settle'],right:0,why:{1:'It stops at 3 digits: 0.375. Here is why.',2:'A fraction never does that. It stops or it repeats.'},stops:[{t:3.6,q:'How many 5s turn these into 10s?',o:['1','3','5'],r:1,w:['Each 2 needs its own 5.','','One 5 for each 2.']},{t:6.6,q:'10 × 10 × 10 = ?',o:['30','100','1000'],r:2,w:['That’s 10 + 10 + 10.','That’s only two 10s.','']}],draw:two5a,dur:9.7},
+    {n:'3/8',ask:'What will the decimal for 3/8 do?',opts:['Stop','Repeat','Never settle'],right:0,why:{1:'It stops at 3 digits: 0.375. Here is why.',2:'A fraction never does that. It stops or it repeats.'},stops:[{t:3.6,pic:1,q:'How many 5s turn these 2s into 10s?',o:['1','3','5'],r:1,w:['Each 2 needs its own 5.','','One 5 for each 2.']},{t:6.6,q:'10 × 10 × 10 = ?',o:['30','100','1000'],r:2,w:['That’s 10 + 10 + 10.','That’s only two 10s.','']}],draw:two5a,dur:9.7},
     {n:'5/6',ask:'Now 5/6. Remember, 6 = 2 × 3.',opts:['Stops: 6 is even','Repeats: the 3','Stops: 5 is on top'],right:1,brief:1,why:{0:'6 is even, but it also has a 3.',2:'The bottom decides, not the top.'},stops:[{t:3.8,q:'3 times which whole number is 10?',o:['3','4','None'],r:2,w:['3 × 3 = 9. One short.','3 × 4 = 12. Too big.','']},{t:7.3,q:'Will 3 ever hit a 10, 100, 1000…?',o:['Yes, later','No, always 1 short'],r:1,w:['3 × 3333 = 9999. Still 1 short.','']}],draw:two5b,dur:10.8}],
     rule:['Only <code>2</code>s and <code>5</code>s on the bottom? It stops.<br>Anything else down there? It repeats.','Simplify first! <code>3/12 = 1/4</code>, so it stops.']},
   rootfrac:{title:'Roots of fractions',steps:[
@@ -177,11 +177,11 @@ var L={
     {n:'∛27',ask:'This is a cube root. What is it?',opts:['9','3','It’s irrational'],right:1,why:{0:'9 is 27 ÷ 3. But 9 × 9 × 9 = 729.',2:'27 is not a perfect square, but it is a perfect cube.'},stops:[{t:4.7,q:'How many small cubes long is the edge?',o:['3','9','27'],r:0,w:['','9 is one whole layer.','27 is all of them.']}],draw:cube1,dur:8.5},
     {n:'∛9',ask:'<code>√9 = 3</code>. So what is <code>∛9</code>?',opts:['3','4.5','It’s irrational'],right:2,why:{0:'3 × 3 = 9, but 3 × 3 × 3 = 27.',1:'4.5 is half of 9. 4.5 × 4.5 × 4.5 is more than 91.'},stops:[{side:1,t:3.9,q:'How many cubes does the next big cube need?',o:['12','16','27'],r:2,w:['It’s 3 long, 3 wide and 3 tall.','That’s 4 × 4. A cube is 3 × 3 × 3.','']}],draw:cube2,dur:9.2}],
     rule:['<code>√</code> is the side of a square.<br><code>∛</code> is the edge of a cube.','Perfect cubes: <code>1, 8, 27, 64, 125, 216</code>']},
-  neither:{title:'Two strange ones',poison:true,steps:[
+  neither:{title:'Two strange ones',strange:true,steps:[
     {n:'√−4',card:1,ask:'What number times itself makes −4?',opts:['2','−2','Nothing works'],right:2,why:{0:'2 × 2 = 4, not −4.',1:'−2 × −2 = 4, not −4.'}},
     {n:'12/3',plain:'<span class="nl-ch"><b>3</b>+<b>3</b>+<b>3</b>+<b>3</b> = 12</span>',say:'Four 3s make 12, so 12/3 = 4.',ask:'One you know. How many 3s make 12?',opts:['3','4','36'],right:1,why:{0:'Three 3s make 9.',2:'36 is 12 × 3.'}},
     {n:'5/0',card:2,ask:'Same question. How many 0s make 5?',opts:['0','5','No number of them'],right:2,why:{0:'No 0s at all is 0, not 5.',1:'0 + 0 + 0 + 0 + 0 = 0, not 5.'}}],
-    rule:['The bin for these is NEITHER.','Careful! <code>−√4 = −2</code> and <code>0/5 = 0</code> are both rational.']}
+    rule:['√−4 is not real. 5/0 is undefined.<br>Not rational, not irrational: NEITHER.','Careful! <code>−√4 = −2</code> and <code>0/5 = 0</code> are both rational.']}
 };
 
 // ── LOOK ──
@@ -203,6 +203,7 @@ var css=document.createElement('style');css.textContent=[
 '.nl-v{display:inline-flex;align-items:stretch;vertical-align:middle;font-family:"Space Mono",monospace;font-weight:700;line-height:1.05;margin:0 0.12em;}.nl-v>span{display:inline-flex;flex-direction:column;}.nl-v b{padding:0 0.18em;font-weight:700;font-size:0.8em;}.nl-v b+b{border-top:0.07em solid currentColor;}.nl-v.rt>span{border-top:0.08em solid currentColor;padding:0.04em 0.06em 0;}.nl-v i{display:block;width:0.62em;font-size:1em;color:transparent;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M2 62 L12 54 L24 97 L39 3%27 fill=%27none%27 stroke=%27%23f4f4fb%27 stroke-width=%275%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;}',
 '.nl-r.b .nl-v i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M2 62 L12 54 L24 97 L39 3%27 fill=%27none%27 stroke=%27%23ffd700%27 stroke-width=%275%27/%3E%3C/svg%3E");}',
 '.nl-stop{position:absolute;left:50%;bottom:1.5vh;transform:translateX(-50%);width:max-content;max-width:94vw;background:#17123a;border:3px solid #ffd700;border-radius:22px;padding:1.4vh 2.4vw;text-align:center;font-size:min(4.8vh,3vw);line-height:1.2;box-shadow:0 0 5vh rgba(0,0,0,0.8);}.nl-stop.side{left:71%;max-width:56vw;bottom:5vh;}.nl-stop .nl-o{margin:1.2vh 0 0.6vh;gap:1.4vw;}.nl-stop button{font-size:min(4.6vh,2.9vw);padding:0.25em 0.8em;min-width:3.2em;}.nl-stop .h{min-height:1.25em;font-size:0.82em;color:#ff9fb4;}.nl-stop button.bad{background:#5a2036;border-color:#ff8fae;opacity:0.6;}.nl-stop button.ok{background:#167a52;border-color:#35e39d;}',
+'.nl-stop.pic{padding-right:calc(2.4vw + 27vh);}.nl-pair{position:absolute;right:2.4vw;top:50%;margin-top:-10vh;width:24vh;height:20vh;border-left:3px solid #4a4a6c;font-family:"Space Mono",monospace;font-size:7vh;}.nl-pair i,.nl-pair u{position:absolute;font-style:normal;text-decoration:none;}.nl-pair i{left:2.6vh;width:8.6vh;height:7.8vh;line-height:7.8vh;border-radius:1.8vh;color:#14141f;}.nl-pair .a{top:1vh;background:#6cb2ff;}.nl-pair .b{top:11.2vh;background:#ffd700;animation:nlB 3.4s infinite;}.nl-pair em{position:absolute;left:1.4vh;top:0;width:11vh;height:20vh;box-sizing:border-box;border:0.6vh solid #35e39d;border-radius:2.4vh;animation:nlE 3.4s infinite;}.nl-pair s{position:absolute;left:5.2vh;top:8.3vh;width:3.4vh;height:3.4vh;line-height:3.1vh;border-radius:50%;background:#14141f;color:#fff;font-size:3.4vh;text-decoration:none;animation:nlE 3.4s infinite;}.nl-pair u{left:13.2vh;top:6vh;color:#35e39d;font-size:5.4vh;white-space:nowrap;letter-spacing:-0.08em;animation:nlE 3.4s infinite;}@keyframes nlB{0%,15%{transform:translate(9vh,2vh);opacity:0.25;}38%,100%{transform:none;opacity:1;}}@keyframes nlE{0%,42%{opacity:0;transform:scale(0.8);}52%,96%{opacity:1;transform:none;}100%{opacity:0;}}',
 '.nl-ch{font-family:"Space Mono",monospace;}.nl-ch b{display:inline-block;background:#6cb2ff;color:#14141f;border-radius:0.25em;padding:0 0.35em;margin:0 0.12em;}',
 '.nl code{font-family:"Space Mono",monospace;font-weight:700;letter-spacing:-0.06em;white-space:nowrap;}.nl-r{font-size:min(7vh,4.5vw);line-height:1.25;max-width:88vw;}.nl-r.b{color:#ffd700;font-size:min(5.6vh,3.7vw);}'
 ].join('\n');document.head.appendChild(css);
@@ -228,15 +229,15 @@ function ask(){
 function line(){var q=S.L.steps[S.i],g=S.guess[S.i];return g===q.right?'<span class="g">You called it!</span>':q.brief?'<span class="w">'+M(q.why[g])+'</span>':'<span class="w">You said '+(q.opts[g]==='It’s irrational'?'irrational':M(q.opts[g]))+'. '+M(q.why[g])+'</span>';}
 function pick(i){
   var q=S.L.steps[S.i];S.guess[S.i]=i;
-  if(q.plain)return plain();if(S.L.poison)return poison();
+  if(q.plain)return plain();if(S.L.strange)return strange();
   play();
 }
 function plain(){ // a quick answer without a movie
   var q=S.L.steps[S.i];S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+V(q.n)+'</div><div class="nl-r">'+q.plain+'</div><div class="nl-r b">'+M(q.say)+'</div><div class="nl-q" style="font-size:min(4.6vh,3vw)">'+line()+'</div><div class="nl-o"><button type="button" class="nx">Next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
-function poison(){ // the pictures belong to the castle: PoisonIntro (js/castle.js)
+function strange(){ // the pictures belong to the castle: PoisonIntro (js/castle.js)
   var me=S,q=S.L.steps[S.i];
   S.root.style.display='none';
-  function back(){if(S!==me)return;S.root.style.display='';S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+q.n+'</div><div class="nl-q">'+line()+'</div><div class="nl-r b">'+M(q.card===1?'A number times itself is never negative.':'Add as many 0s as you like. It’s still 0.')+'</div><div class="nl-o"><button type="button" class="nx">Click for next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
+  function back(){if(S!==me)return;S.root.style.display='';S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+q.n+'</div><div class="nl-q">'+line()+'</div><div class="nl-r b">'+M(q.card===1?'No real number times itself makes −4.':'Add as many 0s as you like. It’s still 0, so 5/0 is undefined.')+'</div><div class="nl-q">Not rational. Not irrational. Not a real number.</div><div class="nl-o"><button type="button" class="nx">Click for next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
   if(!window.PoisonIntro)return back();
   window.PoisonIntro.open(back,{card:q.card,quiz:true});
 }
@@ -252,8 +253,9 @@ function loop(now){
   if(!S)return;if(!S.manual){var dt=Math.min(0.05,(now-S.last)/1000)*SPEED;S.last=now;if(!S.wait){S.t+=dt;var p=nextStop();if(p&&S.t>=p.t){S.t=p.t;halt(p);}}paint();if(S.t>=S.L.steps[S.i].dur&&!S.end)finishScene();}
   if(!S.end)S.raf=requestAnimationFrame(loop);
 }
+var PAIR='<div class="nl-pair"><span><i class="a">2</i><i class="b">5</i><em></em><s>×</s></span><u>= 10</u></div>'; // a small picture that keeps showing: a 2 and a 5 make a 10
 function halt(p){ // the picture holds still until the question has a right answer
-  S.wait=p;S.n++;S.foot.innerHTML='';var d=el('div','nl-stop'+(p.side?' side':''),'<div>'+M(p.q)+'</div><div class="nl-o"></div><div class="h"></div>'),o=d.querySelector('.nl-o');
+  S.wait=p;S.n++;S.foot.innerHTML='';var d=el('div','nl-stop'+(p.side?' side':'')+(p.pic?' pic':''),(p.pic?PAIR:'')+'<div>'+M(p.q)+'</div><div class="nl-o"></div><div class="h"></div>'),o=d.querySelector('.nl-o');
   p.o.forEach(function(x,i){var b=el('button','',M(x));b.type='button';b.onclick=function(){
     if(i!==p.r){b.disabled=true;b.className='bad';d.querySelector('.h').innerHTML=M(p.w[i]);return;}
     b.className='ok';d.querySelector('.h').innerHTML='<span style="color:#35e39d">Yes!</span>';[].forEach.call(o.children,function(z){z.onclick=null;});var me=S;setTimeout(function(){if(S!==me||S.wait!==p)return;d.remove();S.wait=null;S.last=performance.now();S.foot.innerHTML='<span style="color:#9a9abf">click to skip ahead</span>';},650);

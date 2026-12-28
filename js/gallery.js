@@ -12,32 +12,67 @@ if(!splash||!garland)return;
 
 // ── THE COLLECTION ── s = when it arrives: '' from the start, a lesson id, or 'tier1'. Any 12 awake crack the first egg. les = tap replays that lesson.
 var ITEMS=[
-  {l:'7',a:'whole',f:'Every whole number is a fraction over 1: <b>7 = 7/1</b>.'},
-  {l:'√49',a:'whole',f:'<b>7 × 7 = 49</b>, so √49 is just 7 in a costume.'},
-  {l:'3/4',a:'frac-term',f:'4 goes into 100 evenly, so 3/4 stops at the hundredths: <b>75/100</b>.'},
-  {l:'1/8',a:'frac-term',f:'8 doesn’t go into 10 or 100 evenly, but it does go into 1,000. So 1/8 needs <b>3 digits</b>.'},
-  {l:'1/7',a:'frac-rep',long:1,f:'The same 6 digits forever. And 142857 × 2 = 285714: <b>the same digits, shifted!</b>'},
-  {l:'√7',a:'irr-sqrt',long:1,f:'7 is between 4 and 9, so √7 is between 2 and 3. Its digits <b>never settle into a loop</b>.'},
-  {l:'1/3',a:'frac-rep',long:1,f:'Divide 1 by 3 and there is always 1 left over. So you write <b>another 3, forever</b>.'},
-  {l:'√2',a:'irr-sqrt',long:1,f:'Draw a 1 by 1 square. The line from corner to corner is √2 long. Irrational means <b>no ratio</b>: no fraction makes it.'},
-  {l:'5/11',a:'frac-rep',long:1,f:'Elevenths repeat in pairs, and the pair is a multiple of 9: <b>5 × 9 = 45</b>.'},
-  {l:'√11',a:'irr-sqrt',long:1,f:'3 × 3 = 9 is too small and 4 × 4 = 16 is too big. <b>No fraction</b> in between hits 11 exactly.'},
-  {l:'0.1010010001…',a:'irr-dec',long:1,f:'It has a pattern, but the pattern <b>keeps growing</b>. Repeating means the same block every time.'},
-  {l:'π',a:'irr-dec',long:1,f:'The distance around a circle ÷ the distance across. Computers have found <b>trillions of digits</b>, and it never ends.'},
+  {l:'7',a:'whole'},
+  {l:'√49',a:'whole'},
+  {l:'3/4',a:'frac-term'},
+  {l:'1/8',a:'frac-term'},
+  {l:'1/7',a:'frac-rep',long:1},
+  {l:'√7',a:'irr-sqrt',long:1},
+  {l:'1/3',a:'frac-rep',long:1},
+  {l:'√2',a:'irr-sqrt',long:1},
+  {l:'5/11',a:'frac-rep',long:1},
+  {l:'√11',a:'irr-sqrt',long:1},
+  {l:'0.1010010001…',a:'irr-dec',long:1},
+  {l:'π',a:'irr-dec',long:1},
   {l:'3/8',a:'frac-term',s:'twofive',les:'twofive'},
   {l:'√(4/9)',a:'frac-rep',s:'rootfrac',les:'rootfrac'},
-  {l:'√(1/4)',a:'frac-term',s:'rootfrac',f:'<b>1/2 × 1/2 = 1/4</b>. Notice that the root, 1/2, is bigger than 1/4!'},
-  {l:'√(2/3)',a:'irr-sqrt',s:'rootfrac',f:'2/3 is already simplified, and <b>2 and 3 aren’t perfect squares</b>. No fraction times itself makes 2/3.'},
-  {l:'22/7',a:'frac-rep',s:'tier1',f:'People use 22/7 for π, but it’s a fraction, so it repeats. <b>22/7 = 3.142…</b> and <b>π = 3.141…</b>'},
-  {l:'3.14',a:'frac-term',s:'tier1',f:'3.14 stops, so it’s <b>314/100</b>. It’s only a rounded π.'},
+  {l:'√(1/4)',a:'frac-term',s:'rootfrac'},
+  {l:'√(2/3)',a:'irr-sqrt',s:'rootfrac'},
+  {l:'22/7',a:'frac-rep',s:'tier1'},
+  {l:'3.14',a:'frac-term',s:'tier1'},
   {l:'∛27',a:'whole',s:'cuberoot',les:'cuberoot'},
-  {l:'∛−8',a:'whole',s:'cuberoot',f:'<b>−2 × −2 × −2 = −8</b>. Cube roots of negatives work fine.'},
-  {l:'∛16',a:'irr-sqrt',s:'cuberoot',f:'16 is a perfect square but <b>not a perfect cube</b>. 2 × 2 × 2 = 8 and 3 × 3 × 3 = 27.'},
+  {l:'∛−8',a:'whole',s:'cuberoot'},
+  {l:'∛16',a:'irr-sqrt',s:'cuberoot'},
   {l:'√−4',a:'neither',s:'neither',les:'neither'},
-  {l:'−√4',a:'whole',s:'neither',f:'Find √4 first, then make it negative: <b>−√4 = −2</b>. The minus sign is outside the root.'},
+  {l:'−√4',a:'whole',s:'neither'},
   {l:'5/0',a:'neither',s:'neither',les:'neither'},
-  {l:'0/5',a:'whole',s:'neither',f:'<b>5 × 0 = 0</b>, so 0/5 = 0. But 5/0 has no answer. The order matters!'}
+  {l:'0/5',a:'whole',s:'neither'}
 ];
+// ── HOW TO SEE IT ── the page after each picture: the math, line by line. [a|b] = a fraction, √{…} = a root.
+// m = the line, m0 = the line before its question is answered, n = the note beside it (two notes point at the top and the bottom), q = the question, right choice first, w = why the others miss
+function perfect(a,b,c){return{m0:'? × ? = '+a,m:b+' × '+b+' = '+a,n:a+' is a perfect square.',q:'What number times itself makes '+a+'?',o:c[0],w:c[1]};}
+function between(n,k,d){return{r:[{m:k+' × '+k+' = '+k*k,n:'Too small'},{m:(k+1)+' × '+(k+1)+' = '+(k+1)*(k+1),n:'Too big'},{m0:'√{'+n+'} = ?',m:'√{'+n+'} = '+d+'…',n:n+' is not a perfect square.',q:'Is '+n+' a perfect square?',o:['No','Yes'],w:['','No whole number times itself makes '+n+'.']}],e:'Not a perfect square, so no fraction makes it.'};}
+var AGAIN=['Start over','Stop'],ZERO=['','To stop, you need 0 left over.'],LOW={n:'Already in lowest terms'};
+var HOW={
+  '7':{r:[{m0:'7 = [7|?]',m:'7 = [7|1]',n:'Any whole number can go over 1.',q:'What goes under the 7?',o:['1','7','0'],w:['','7/7 is just 1.','You can’t divide by 0.']}],e:'It’s a fraction.'},
+  '√49':{r:[perfect(49,7,[['7','6','8'],['','6 × 6 = 36','8 × 8 = 64']]),{m:'√{49} = 7 = [7|1]'}],e:'It’s a fraction.'},
+  '3/4':{r:[{m0:'4 × ? = 100',m:'4 × 25 = 100',n:'Turn the bottom into 100.',q:'4 times what makes 100?',o:['25','20','50'],w:['','4 × 20 = 80','4 × 50 = 200']},{m:'[3 × 25|4 × 25] = [75|100] = 0.75',n:'It stops.'}],e:'It’s a fraction.'},
+  '1/8':{r:[{m0:'8 × ? = 1000',m:'8 × 125 = 1000',n:'10 and 100 don’t work, but 1000 does.',q:'8 times what makes 1000?',o:['125','100','250'],w:['','8 × 100 = 800','8 × 250 = 2000']},{m:'[1 × 125|8 × 125] = [125|1000] = 0.125',n:'It stops.'}],e:'It’s a fraction.'},
+  '3/8':{r:[{m:'8 = 2 × 2 × 2',n:'Only 2s, so it stops.'},{m:'[3 × 125|8 × 125] = [375|1000] = 0.375'}],e:'It’s a fraction.'},
+  '1/3':{r:[{m:'10 ÷ 3 = 3 r 1',n:'1 left over'},{m:'10 ÷ 3 = 3 r 1',n:'1 left over again'},{m0:'[1|3] = 0.33?',m:'[1|3] = 0.333…',n:'It repeats.',q:'It’s 1 again. What will the digits do?',o:['Keep giving 3','Stop'],w:ZERO}],e:'It repeats, and it’s a fraction.'},
+  '1/7':{r:[{m:'1 → 3 → 2 → 6 → 4 → 5 → 1',n:'What’s left over at each step of 1 ÷ 7'},{m0:'[1|7] = 0.142857?',m:'[1|7] = 0.142857 142857…',n:'It repeats.',q:'The 1 came back. What will the digits do?',o:AGAIN,w:ZERO}],e:'It repeats, and it’s a fraction.'},
+  '5/11':{r:[{m:'50 ÷ 11 = 4 r 6',n:'6 left over'},{m:'60 ÷ 11 = 5 r 5',n:'5 left over, and we started with 5'},{m0:'[5|11] = 0.45?',m:'[5|11] = 0.454545…',n:'It repeats.',q:'The 5 came back. What will the digits do?',o:AGAIN,w:ZERO}],e:'It repeats, and it’s a fraction.'},
+  '√7':between(7,2,'2.6'),'√2':between(2,1,'1.4'),'√11':between(11,3,'3.3'),
+  '0.1010010001…':{r:[{m:'0.1 01 001 0001…',n:'Cut it after every 1.'},{m0:'1, 01, 001, 0001…',m:'1, 01, 001, 0001…',n:'One more 0 each time',q:'Is it the same block every time?',o:['No','Yes'],w:['','Count the 0s in each block.']}],e:'It never stops, and no block repeats.'},
+  'π':{r:[{m:'3.14 = [314|100]',n:'Close to π, but not π'},{m:'[22|7] = 3.1428…',n:'Close to π, but not π'},{m0:'π = 3.1415…',m:'π = 3.1415…',n:'No fraction lands on it.',q:'Does any fraction land on π exactly?',o:['No','Yes'],w:['','Mathematicians proved that none of them do.']}],e:'It never stops, and no block repeats.'},
+  '√(4/9)':{r:[Object.assign({m:'[4|9]'},LOW),{m:'√{[4|9]} = [√{4}|√{9}]',n:['4 is a perfect square','9 is a perfect square']},{m:'[√{4}|√{9}] = [2|3]'}],e:'Both are perfect squares, so it’s a fraction.'},
+  '√(1/4)':{r:[Object.assign({m:'[1|4]'},LOW),{m:'√{[1|4]} = [√{1}|√{4}]',n:['1 is a perfect square','4 is a perfect square'],q:'Which ones are perfect squares?',o:['Both','Only 1','Only 4'],w:['','2 × 2 = 4, so 4 is one too.','1 × 1 = 1, so 1 is one too.']},{m:'[√{1}|√{4}] = [1|2]'}],e:'Both are perfect squares, so it’s a fraction.'},
+  '√(2/3)':{r:[Object.assign({m:'[2|3]'},LOW),{m:'√{[2|3]} = [√{2}|√{3}]',n:['2 is not a perfect square','3 is not a perfect square'],q:'Which ones are perfect squares?',o:['Neither one','Only 2','Only 3'],w:['','1 × 1 = 1 and 2 × 2 = 4. Nothing lands on 2.','1 × 1 = 1 and 2 × 2 = 4. Nothing lands on 3.']}],e:'In lowest terms, the top and the bottom both have to be perfect squares.',tip:'Why simplify first? √{[2|8]} = √{[1|4]} = [1|2]'},
+  '22/7':{r:[{m:'[22|7] = 3.142857…',n:'It repeats.'},{m0:'π = 3.141592…',m:'π = 3.141592…',n:'Close, but not equal',q:'Is 22/7 equal to π?',o:['No','Yes'],w:['','Look at the third decimal place.']}],e:'It’s a fraction. π isn’t.'},
+  '3.14':{r:[{m0:'3.14 = [314|?]',m:'3.14 = [314|100]',n:'2 decimal places, so hundredths',q:'What goes on the bottom?',o:['100','10','1000'],w:['','314/10 = 31.4','314/1000 = 0.314']}],e:'It stops, so it’s a fraction.'},
+  '∛27':{r:[{m:'3 × 3 × 3 = 27',n:'27 is a perfect cube.'},{m:'∛{27} = 3 = [3|1]'}],e:'It’s a fraction.'},
+  '∛−8':{r:[{m0:'−2 × −2 × −2 = ?',m:'−2 × −2 × −2 = −8',n:'Three negatives make a negative.',q:'What does it make?',o:['−8','8','−6'],w:['','−2 × −2 = 4. Then 4 × −2 is negative.','That’s adding. This is multiplying.']},{m:'∛{−8} = −2 = [−2|1]'}],e:'It’s a fraction.'},
+  '∛16':{r:[{m:'2 × 2 × 2 = 8',n:'Too small'},{m:'3 × 3 × 3 = 27',n:'Too big'},{m0:'∛{16} = ?',m:'∛{16} = 2.5…',n:'16 is not a perfect cube.',q:'Is 16 a perfect cube?',o:['No','Yes'],w:['','It’s a perfect square: 4 × 4. But 4 × 4 × 4 = 64.']}],e:'Not a perfect cube, so no fraction makes it.'},
+  '√−4':{r:[{m:'2 × 2 = 4',n:'Not −4'},{m:'−2 × −2 = 4',n:'Not −4'},{m:'? × ? = −4',n:'Nothing works.'}],e:'Not rational. Not irrational. Not a real number.',k:'not real'},
+  '−√4':{r:[{m0:'√{4} = ?',m:'√{4} = 2',n:'Find the root first.',q:'What is √4?',o:['2','−2','16'],w:['','The √ sign asks for the positive root.','4 × 4 = 16. Go the other way: ? × ? = 4.']},{m:'−√{4} = −2 = [−2|1]',n:'Then make it negative.'}],e:'It’s a fraction.'},
+  '5/0':{r:[{m:'[10|5] = 2',n:'because 5 × 2 = 10'},{m:'[5|0] = ?',n:'0 × ? = 5. Nothing works.'}],e:'Not rational. Not irrational. Not a real number.',k:'undefined'},
+  '0/5':{r:[{m0:'5 × ? = 0',m:'5 × 0 = 0',n:'So 0/5 = 0.',q:'5 times what makes 0?',o:['0','5','1'],w:['','5 × 5 = 25','5 × 1 = 5']},{m:'[0|5] = 0 = [0|1]'}],e:'It’s a fraction.',tip:'Flip it and it breaks: [5|0] is undefined.'}
+};
+function X(s){ // [a|b] and √{…} into tall fractions and roots
+  for(var i=0;i<4;i++)s=s.replace(/([√∛])\{([^{}\[\]]*)\}/g,function(m,r,x){return'<span class="rt"><svg viewBox="0 0 40 100" preserveAspectRatio="none"><path d="M2 60 L12 53 L23 96 L40 3" fill="none" stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke"/></svg>'+(r==='∛'?'<sup>3</sup>':'')+'<span>'+x+'</span></span>';}).replace(/\[([^{}\[\]|]*)\|([^{}\[\]|]*)\]/g,'<span class="fr"><b>$1</b><b>$2</b></span>');
+  return s;
+}
+function name(l){return X(l.replace(/√\((\d+)\/(\d+)\)/,'√{[$1|$2]}').replace(/^(\d+)\/(\d+)$/,'[$1|$2]').replace(/([√∛])([−\d]+)$/,'$1{$2}'));}
 var COL={whole:'#4fb4f0','frac-term':'#2ecc8e','frac-rep':'#a596ff','irr-sqrt':'#ff9f43','irr-dec':'#ff7f9d',neither:'#dfe4ff'};
 var ORDER=['1/7','√7','1/3','√2','5/11','√11','0.1010010001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
 var G=window.HomeGate;
@@ -89,7 +124,7 @@ var css=document.createElement('style');css.textContent=[
 '#splash-screen.ng-hot{cursor:pointer;}',
 '.splash-billboard .billboard-arrow{display:none;}.splash-billboard .billboard-text{font-size:min(3vh,1.9vw)!important;letter-spacing:0.01em;text-transform:none;color:#e4e4f4;line-height:1.3;margin:0;background:rgba(13,13,20,0.85);border-radius:10px;padding:0.1em 0.7em;}',
 '.title-click-hint{font-size:min(2.8vh,1.7vw)!important;letter-spacing:0.02em!important;text-transform:none!important;color:#ffd700!important;font-weight:700;}',
-'.splash-billboard .billboard-text.ng-bump{animation:ngBump 1.6s;}@keyframes ngBump{10%,70%{background:#ffd700;color:#14141f;transform:scale(1.18);}}','.ng-no{animation:ngNo 0.4s;}@keyframes ngNo{20%,60%{transform:translateX(-9px);}40%,80%{transform:translateX(9px);}}',
+'.title-click-hint.ng-bump{animation:ngBump 1.6s!important;}@keyframes ngBump{10%,70%{background:#fff3a0;color:#14141f;transform:scale(1.25);}}','.title-click-hint.go{display:inline-block;font-size:min(5.4vh,3.3vw)!important;color:#14141f!important;background:linear-gradient(#fff3a0,#ffd700 45%,#f0a800)!important;border-radius:999px;padding:0.22em 1.3em;margin-top:0.35em;cursor:pointer;box-shadow:0 0.14em 0 #a86f00,0 0 0 0 rgba(255,215,0,0.8);animation:ngGo 1.25s ease-in-out infinite!important;}.title-click-hint.go:hover{filter:brightness(1.1);}@keyframes ngGo{50%{transform:scale(1.1);box-shadow:0 0.14em 0 #a86f00,0 0 0.9em 0.45em rgba(255,215,0,0.55);}}','.ng-no{animation:ngNo 0.4s;}@keyframes ngNo{20%,60%{transform:translateX(-9px);}40%,80%{transform:translateX(9px);}}',
 '#ng-sound{position:fixed;right:1.4vw;bottom:1.6vh;z-index:3;font-family:Syne,sans-serif;font-weight:700;font-size:min(3vh,1.9vw);color:#fff;background:#1d1a3c;border:3px solid #7a6cff;border-radius:14px;padding:0.35em 0.8em;cursor:pointer;}',
 '#ng-sound.on{border-color:#35e39d;}#ng-sound.ask{animation:ngAsk 0.9s ease-in-out infinite;}@keyframes ngAsk{50%{background:#ffd700;color:#14141f;border-color:#ffd700;}}',
 '#ng-count{position:fixed;right:22vw;bottom:1.6vh;z-index:3;pointer-events:none;font-family:"Space Mono",monospace;font-weight:700;font-size:min(3vh,1.8vw);color:#e4e4f4;background:rgba(13,13,20,0.85);border-radius:12px;padding:0.3em 0.7em;}',
@@ -97,19 +132,25 @@ var css=document.createElement('style');css.textContent=[
 '.ngs .n{font-family:"Space Mono",monospace;font-weight:700;font-size:min(23vh,14vw);line-height:1.05;}.ngs .q{font-size:min(6.6vh,4.4vw);}',
 '.ngs .row{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center;}.ngs button{font:inherit;font-size:min(6.4vh,4vw);color:#fff;background:#2a2360;border:3px solid #7a6cff;border-radius:20px;padding:0.4em 1em;cursor:pointer;}.ngs button:hover,.ngs button:focus-visible{background:#43389a;outline:none;}',
 '.ngs .y{background:#ffd700!important;border-color:#ffd700;color:#14141f;}.ngs .x{position:absolute;top:2vh;right:1.6vw;font-size:min(3.4vh,2.3vw);padding:0.3em 0.8em;border-color:#4a4a6c;background:none;color:#c9c9e2;}',
-'.ngs .g{font-size:min(5vh,3.3vw);}.ngs .f{font-size:min(6.6vh,4.3vw);line-height:1.25;max-width:86vw;}.ngs .f b{color:#ffd700;font-weight:700;}.ngs code{font-family:"Space Mono",monospace;font-size:0.94em;letter-spacing:-0.06em;white-space:nowrap;}',
-'.ngs .s{display:flex;gap:0.16em;align-items:center;font-family:"Space Mono",monospace;font-weight:700;font-size:min(5.6vh,3.7vw);white-space:nowrap;}.ngs .s i{font-style:normal;width:1.3em;height:1.3em;line-height:1.3em;border-radius:50%;color:#14141f;}.ngs .s u{text-decoration:none;}',
-'.ngs .s i.hit{transform:scale(1.25);}.ngs .s i{transition:transform 0.12s;}'
+'.ngs code{font-family:"Space Mono",monospace;font-size:0.94em;letter-spacing:-0.06em;white-space:nowrap;}',
+'.ngs:has(.hr){gap:2.6vh;}.ngs .hh{display:flex;gap:1.2em;align-items:center;font-size:min(4.4vh,2.9vw);}.ngs .hh>span:first-child{color:#ffd700;border:2px solid currentColor;border-radius:999px;padding:0.1em 0.9em;}',
+'.ngs .off{visibility:hidden;animation:none!important;}.ngs .hz{display:grid;align-items:center;justify-items:center;}.ngs .hz>*{grid-area:1/1;}.ngs .hr{display:flex;flex-direction:column;gap:2vh;align-items:center;}.ngs .hl{display:flex;align-items:center;gap:2.2vw;animation:hwIn 0.35s ease-out;}.ngs .hl.hit .t{animation:hwIn 0.35s ease-out;}@keyframes hwIn{from{opacity:0;transform:translateY(14px);}}',
+'.ngs .m{font-family:"Space Mono",monospace;font-size:calc(var(--z,1)*min(8.6vh,5vw));letter-spacing:-0.05em;line-height:1.1;white-space:nowrap;display:flex;align-items:center;gap:0.25em;white-space:pre;}.ngs .t{max-width:34vw;font-size:min(4.4vh,2.7vw);color:#ffd700;text-align:left;line-height:1.15;display:flex;flex-direction:column;justify-content:space-around;align-self:stretch;}.ngs .t:empty{display:none;}.ngs .t .ok{color:#35e39d;white-space:nowrap;}.ngs .t .no{color:#ff9f43;white-space:nowrap;}.ngs .he>div{font-size:0.88em;}',
+'.ngs .fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.12;margin:0 0.08em;}.ngs .fr b{padding:0.04em 0.16em;color:#6cb2ff;font-weight:700;display:flex;justify-content:center;}.ngs .fr b+b{border-top:0.07em solid #f4f4fb;color:#ff7a7e;}',
+'.ngs .rt{display:inline-flex;vertical-align:middle;position:relative;align-items:stretch;}.ngs .rt svg{width:0.5em;height:auto;min-height:100%;flex:none;overflow:visible;}.ngs .rt>span{border-top:0.07em solid currentColor;padding:0.06em 0.08em 0;display:flex;align-items:center;}.ngs .rt sup{position:absolute;left:-0.12em;top:-0.1em;font-size:0.42em;line-height:1;}',
+'.ngs .hq{font-size:min(5.6vh,3.6vw);display:flex;flex-direction:column;gap:2vh;align-items:center;}.ngs .hq button{font-size:0.95em;padding:0.25em 0.9em;}.ngs .hq button:disabled{opacity:0.5;border-color:#ff8fae;background:#5a2036;}.ngs .hq .w{min-height:1.2em;font-size:0.8em;color:#ff9fb4;}',
+'.ngs .he{font-size:min(5vh,3.1vw);line-height:1.2;max-width:94vw;animation:hwIn 0.35s ease-out;}.ngs .he b{font-family:Orbitron,sans-serif;font-size:1.7em;text-transform:uppercase;letter-spacing:0.03em;}.ngs .he small{display:flex;justify-content:center;align-items:center;gap:0.35em;font-size:0.78em;color:#b9b9d6;margin-top:1.4vh;}.ngs .hb button{font-size:min(5vh,3.2vw);}.ngs .hb .ls{border-color:#4a4a6c;background:none;}'
 ].join('\n');document.head.appendChild(css);
 var stage=splash.querySelector('.splash-stage'),cv=document.createElement('canvas'),cx=cv.getContext('2d');cv.id='ng';stage.insertBefore(cv,stage.firstChild);
 var sBtn=document.createElement('button');sBtn.id='ng-sound';sBtn.type='button';sBtn.innerHTML='🔇 Turn on sound';stage.appendChild(sBtn);sBtn.onclick=function(e){e.stopPropagation();setSound(!DS.on);};DS.onChange(showSound);showSound(DS.on);
 var cnt=document.createElement('div');cnt.id='ng-count';stage.appendChild(cnt);
 var hint=splash.querySelector('.title-click-hint'),bill=splash.querySelector('.billboard-text'),box=document.getElementById('title-box');
 var glow=[];
+hint.addEventListener('click',function(e){if(!hint.classList.contains('go')||locked())return;e.stopPropagation();window.startGame();}); // the big button skips the menu
 function words(){
   var n=G.toWake(),a=awakeCount(),all=shown().length,z=sleepers().length;glow=next2();
-  hint.textContent=G.fix||n?'🔒 Follow the golden glow':'▶ Click to play';
-  bill.textContent=G.fix?'Open the glowing book for a quick fix':n?'Wake up '+n+' glowing number'+(n===1?'':'s'):G.canWake()&&z?'You can wake up more numbers':z?'Finish level '+G.nextLevel()+' to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
+  var shutUp=!!(G.fix||n);hint.textContent=G.fix?'🔒 Open the glowing book for a quick fix':n?'🔒 Wake up the '+(n===1?'':n+' ')+'glowing number'+(n===1?'':'s')+' to play':'▶ PLAY';hint.classList.toggle('go',!shutUp);
+  bill.style.display=shutUp?'none':'';bill.textContent=shutUp?'':G.canWake()&&z?'You can wake up more numbers':z?'Finish level '+G.nextLevel()+' to wake up 2 more':all<ITEMS.length?'More numbers arrive as you play':'Every number is awake!';
   cnt.textContent=a+' of '+all+' awake';
 }
 
@@ -193,6 +234,8 @@ function draw(){
     var N=r.nodes,on=r.lit,col=on?COL[r.it.a]:'#8b8ba6',last=N.length-1,wake=!on&&glow.indexOf(r.it)>=0;
     cx.lineWidth=2;cx.lineJoin='round';cx.strokeStyle=on?'#8d86c9':'#44445c';cx.beginPath();cx.moveTo(N[0].x,N[0].y);
     for(var i=1;i<last;i++)cx.quadraticCurveTo(N[i].x,N[i].y,(N[i].x+N[i+1].x)/2,(N[i].y+N[i+1].y)/2);cx.lineTo(N[last].x,N[last].y);cx.stroke();
+    if(wake&&r.pop<0.3){var lo2=N[last],pu=0.5+0.5*Math.sin(T*4.2),hy=(r.tagY+lo2.y)/2,hr=Math.max(70,(lo2.y-r.tagY)*0.75)*(1+0.12*pu);cx.save();cx.translate(r.x0,hy);cx.scale(0.62,1);var hg=cx.createRadialGradient(0,0,4,0,0,hr);hg.addColorStop(0,'rgba(255,215,0,'+(0.34+0.3*pu)+')');hg.addColorStop(1,'rgba(255,190,0,0)');cx.fillStyle=hg;cx.beginPath();cx.arc(0,0,hr,0,7);cx.fill();cx.restore();
+      cx.save();cx.translate(lo2.x,lo2.y+B0*0.9+10+pu*9);cx.fillStyle='#ffd700';cx.strokeStyle='#14141f';cx.lineWidth=3;cx.beginPath();cx.moveTo(0,0);cx.lineTo(B0*0.75,B0*0.8);cx.lineTo(B0*0.28,B0*0.8);cx.lineTo(B0*0.28,B0*1.7);cx.lineTo(-B0*0.28,B0*1.7);cx.lineTo(-B0*0.28,B0*0.8);cx.lineTo(-B0*0.75,B0*0.8);cx.closePath();cx.stroke();cx.fill();cx.restore();}
     if(hot===r||wake){cx.save();cx.lineCap='round';cx.lineWidth=B+10;cx.strokeStyle=wake?'rgba(255,215,0,'+Math.min(0.85,0.24+0.12*Math.sin(T*4)+0.5*Math.min(1,G.boost))+')':'rgba(255,255,255,0)';cx.beginPath();for(i=2;i<N.length;i++)cx.lineTo(N[i].x,N[i].y);cx.lineTo(N[last].x,N[last].y+0.1);cx.stroke();cx.restore();}
     for(i=2;i<N.length;i++){var p=N[i];
       if(p.f>0){cx.globalAlpha=A*p.f*0.75;cx.beginPath();cx.arc(p.x,p.y,p.r*(1.3+0.5*p.f),0,7);cx.fillStyle='#fff';cx.fill();cx.globalAlpha=A;}
@@ -261,33 +304,49 @@ function screen(html){if(card)card.remove();card=document.createElement('div');c
 function shut(){if(card)card.remove();card=null;}
 function tell(it){
   stopTune();hot=null;mouse.vx=mouse.vy=0;
-  if(it.les&&window.NumberLesson)return window.NumberLesson.open(it.les,function(){},{again:true});
+  if(it.les&&!lit(it)&&window.NumberLesson)return window.NumberLesson.open(it.les,function(){},{again:true});
+  if(it.les)return fact(it,null);
   if(lit(it))return picture(it,null);
   if(!G.canWake())return window.DragonHome.say('Shh, '+it.l+' is asleep. Finish level '+G.nextLevel()+' to wake it up!',4);
-  var three=lessonSeen('neither')||ALL,c=screen('<button type="button" class="x">✕ Back</button><div class="n">'+it.l+'</div><div class="q">What’s your guess?</div><div class="row"><button type="button" data-g="rational">Rational</button><button type="button" data-g="irrational">Irrational</button>'+(three?'<button type="button" data-g="neither">Neither</button>':'')+'</div>');
+  var three=lessonSeen('neither')||ALL,c=screen('<button type="button" class="x">✕ Back</button><div class="n">'+name(it.l)+'</div><div class="q">What’s your guess?</div><div class="row"><button type="button" data-g="rational">Rational</button><button type="button" data-g="irrational">Irrational</button>'+(three?'<button type="button" data-g="neither">Neither</button>':'')+'</div>');
   c.querySelector('.x').onclick=shut;
   [].forEach.call(c.querySelectorAll('[data-g]'),function(b){b.onclick=function(){picture(it,b.dataset.g);};});
 }
 function picture(it,guess){shut();window.__rd3.open(numOf(it),'learn',function(){fact(it,guess);});}
-function strip(it){var d=digitsOf(it),s='',n=d.more?15:d.head.length;for(var i=0;i<n;i++){var ch=charAt(d,i);s+=/\d/.test(ch)?'<i style="background:'+DC[+ch]+'">'+ch+'</i>':'<u>'+ch+'</u>';}return'<div class="s">'+s+(d.more?'<u>…</u>':'')+'</div>';}
-function fact(it,guess){
-  var kind=it.a.slice(0,3)==='irr'?'irrational':'rational',fresh=!lit(it),g=guess?(guess===kind?'<div class="g" style="color:#35e39d">You called it: '+kind+'!</div>':'<div class="g" style="color:#ff9fb4">You said '+guess+'. It’s '+kind+'.</div>'):'';
+function shuffled(a){return a.map(function(x){return[Math.random(),x];}).sort(function(p,q){return p[0]-q[0];}).map(function(x){return x[1];});}
+function fact(it,guess){ // how to see it: one line at a time. The first time, one line waits for an answer.
+  var irr=it.a.slice(0,3)==='irr',kind=irr?'irrational':'rational',fresh=!lit(it),h=HOW[it.l];DS.stop();
   if(fresh){awake[it.l]=1;window.GalleryProgress.save(awake);G.woke();hatch();}
-  var c=screen(g+'<div class="n" style="font-size:min(15vh,10vw);color:'+COL[it.a]+'">'+it.l+'</div>'+strip(it)+'<div class="f">'+M(it.f)+'</div><div class="row"><button type="button" class="y">'+(fresh?'Hang it up ▶':'Back ▶')+'</button></div>');
-  // its song, bead by bead
-  var bs=[].slice.call(c.querySelectorAll('.s i'));if(/^[−]?0\./.test(c.querySelector('.s').textContent))bs.shift();
-  var song=DS.songOf(numOf(it)),L=song.rep.length,pre=song.pre.length,full=L?Math.max(1,Math.floor((bs.length-pre)/L))*L:0;
-  DS.play(song,{onNote:function(ch,k){if(card!==c)return;if(L&&k>=pre)k=pre+(k-pre)%full;var b=bs[k];if(!b)return;b.classList.add('hit');setTimeout(function(){b.classList.remove('hit');},150);}});
-  c.querySelector('.y').onclick=function(){
-    var was=ropes.filter(function(r){return r.it===it;})[0];DS.stop();shut();
+  var g=guess?(guess===kind?'<span style="color:#35e39d">You called it!</span>':'<span style="color:#ff9fb4">You said '+guess+'.</span>'):'';
+  var c=screen('<div class="hh"><span>How to see it</span>'+g+'</div><div class="hr"></div><div class="hz"><div class="he"></div><div class="hq"></div></div><div class="row hb">'+(it.les?'<button type="button" class="ls">📖 Watch the lesson</button>':'')+'<button type="button" class="y">'+(fresh?'Hang it up ▶':'Back ▶')+'</button></div>');
+  var box=c.querySelector('.hr'),ask=c.querySelector('.hq'),n=0,wait=fresh?1100:650,y=c.querySelector('.y');y.style.visibility=fresh?'hidden':'';
+  function note(r){return!r.n?'':typeof r.n==='string'?'<span>'+M(r.n)+'</span>':r.n.map(function(x){return'<span class="'+(/ not /.test(x)?'no':'ok')+'">◀ '+M(x)+'</span>';}).join('');}
+  function more(){
+    if(card!==c)return;if(n===h.r.length)return end();
+    var r=h.r[n],d=box.children[n++],q=fresh&&r.q,t=d.querySelector('.t');if(q){d.querySelector('.m').innerHTML=X(r.m0||r.m);t.style.visibility='hidden';}d.className='hl';
+    if(!q)return setTimeout(more,wait);
+    ask.innerHTML='<div>'+M(r.q)+'</div><div class="row"></div><div class="w"></div>';
+    shuffled(r.o.map(function(x,i){return i;})).forEach(function(i){var b=document.createElement('button');b.type='button';b.innerHTML=M(r.o[i]);b.dataset.i=i;ask.querySelector('.row').appendChild(b);b.onclick=function(){
+      if(i){b.disabled=true;ask.querySelector('.w').innerHTML=M(r.w[i]);return;}
+      ask.innerHTML='';d.querySelector('.m').innerHTML=X(r.m);t.style.visibility='';d.classList.add('hit');setTimeout(more,wait);};});
+  }
+  function end(){c.querySelector('.he').className='he';y.style.visibility='';}
+  // everything has its place from the start, so nothing jumps when the next line shows
+  var tall=h.r.filter(function(r){return/\[/.test(r.m);}).length+(h.tip?0.8:0);c.style.setProperty('--z',tall>2?0.7:h.r.length>2&&tall?0.9:1);
+  h.r.forEach(function(r){var d=document.createElement('div');d.className='hl off';d.innerHTML='<div class="m">'+X(r.m)+'</div><div class="t">'+note(r)+'</div>';box.appendChild(d);});
+  var he=c.querySelector('.he');he.className='he off';he.innerHTML='<b style="color:'+(h.k?'#dfe4ff':irr?'#ff9f43':'#35e39d')+'">'+(h.k||kind)+'</b><div>'+M(h.e)+'</div>'+(h.tip?'<small>'+X(h.tip)+'</small>':'');
+  setTimeout(more,250);
+  if(it.les)c.querySelector('.ls').onclick=function(){shut();window.NumberLesson.open(it.les,function(){},{again:true});};
+  y.onclick=function(){
+    var was=ropes.filter(function(r){return r.it===it;})[0];shut();
     if(was&&fresh){was.lit=true;words();if(!DS.on)sBtn.classList.add('ask');last=performance.now();setTimeout(function(){waves.push({x:was.x0,y:was.tagY+60,t:0,s:0.35});playTune(was);},80);
-      if(!locked())hint.textContent='🔓 Unlocked! Click to play';window.DragonHome.cheer();setTimeout(window.DragonHome.hatchNext,1200);}
+      window.DragonHome.cheer();setTimeout(window.DragonHome.hatchNext,1200);}
   };
 }
 window.addEventListener('keydown',function(e){
   if(!card||document.getElementById('rd3x'))return;
   if(e.key==='Escape'){var x=card.querySelector('.x');if(x)x.click();}
-  if((e.key===' '||e.key==='Enter')&&!e.repeat&&!card.contains(document.activeElement)){var y=card.querySelector('.y');if(y){e.preventDefault();y.click();}}
+  if((e.key===' '||e.key==='Enter')&&!e.repeat&&!card.contains(document.activeElement)){var y=card.querySelector('.y');if(y&&y.style.visibility!=='hidden'){e.preventDefault();y.click();}}
 });
 
 // ── EGGS ── what the home screen can see for itself. The castle gem calls DragonPals.hatch('gold').
@@ -302,13 +361,13 @@ function hatch(){
 var oMenu=window.toggleTitleMenu;
 window.toggleTitleMenu=function(e){
   if(!locked())return oMenu.apply(this,arguments);
-  if(e)e.stopPropagation();G.nudge();box.classList.remove('ng-no');bill.classList.remove('ng-bump');void bill.offsetWidth;bill.classList.add('ng-bump');void box.offsetWidth;box.classList.add('ng-no');
+  if(e)e.stopPropagation();G.nudge();box.classList.remove('ng-no');hint.classList.remove('ng-bump');void hint.offsetWidth;hint.classList.add('ng-bump');void box.offsetWidth;box.classList.add('ng-no');
   ropes.forEach(function(r){if(glow.indexOf(r.it)>=0)waves.push({x:r.x0-60,y:r.tagY+160,t:0,s:0.3});});
 };
 var oHome=window.goToSplash;window.goToSplash=function(){var v=oHome.apply(this,arguments);refresh();return v;};
 function refresh(){awake=window.GalleryProgress.load();hatch();size();}
 window.NumberGallery={refresh:refresh,first:first,asleep:function(){return sleepers().length;},woken:function(){return Object.keys(awake).length;},all:function(){return ITEMS.filter(function(i){return here(i)&&lit(i);}).length/ITEMS.length;}};
-window.__gallery={items:ITEMS,digitsOf:digitsOf,numOf:numOf,tell:tell,gust:function(x,y){waves.push({x:x,y:y,t:0});},get ropes(){return ropes;},get hits(){return hits;},locked:locked,note:note,setSound:setSound,
+window.__gallery={items:ITEMS,digitsOf:digitsOf,numOf:numOf,tell:tell,fact:fact,gust:function(x,y){waves.push({x:x,y:y,t:0});},get ropes(){return ropes;},get hits(){return hits;},locked:locked,note:note,setSound:setSound,
   advance:function(s){manual=true;for(var i=0;i<s*120;i++)step(1/120);draw();},auto:function(){manual=false;},playTune:playTune,get B(){return B;}};
 hatch();size();requestAnimationFrame(loop);
 })();
