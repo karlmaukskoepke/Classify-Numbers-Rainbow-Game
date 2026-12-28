@@ -353,7 +353,7 @@ window.addEventListener('keydown',function(e){
 function first(){return ALL?1:Math.min(1,Object.keys(awake).length/12);}
 function hatch(){
   if(ALL)return;var D=window.DragonPals;if(first()===1)D.hatch('crystal');if(G.levels()>=12)D.hatch('midnight');
-  if(window.NumberLesson&&window.NumberLesson.list().every(function(l){return lessonSeen(l.id);}))D.hatch('ember');
+  if(window.NumberLesson&&window.NumberLesson.list().every(function(l){return l.top||lessonSeen(l.id);}))D.hatch('ember');
   if(ITEMS.every(function(i){return here(i)&&lit(i);}))D.hatch('rainbow');
 }
 

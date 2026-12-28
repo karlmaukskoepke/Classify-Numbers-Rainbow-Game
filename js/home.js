@@ -131,6 +131,7 @@ var css=document.createElement('style');css.textContent=[
 '.dhx .sm{font-size:min(4vh,2.6vw);}.dhx .x{position:absolute;top:2vh;right:1.6vw;font-size:min(3.4vh,2.3vw);padding:0.3em 0.8em;border-color:#4a4a6c;background:none;color:#c9c9e2;}',
 '.dhx .book{display:flex;background:#5b3318;border-radius:18px;padding:1.4vh 1vw;box-shadow:0 2vh 6vh rgba(0,0,0,0.7);animation:dhBook 0.45s ease-out;}@keyframes dhBook{from{transform:perspective(120vw) rotateX(50deg) scale(0.4);opacity:0;}}',
 '.dhx .pg{width:min(40vw,84vh);min-height:58vh;background:linear-gradient(90deg,#f7ebc8,#fff8e2 60%,#e7d5a4);border-radius:10px 4px 4px 10px;padding:3vh 2vw;display:flex;flex-direction:column;justify-content:space-evenly;gap:2vh;}.dhx .pg+.pg{background:linear-gradient(270deg,#f7ebc8,#fff8e2 60%,#e7d5a4);border-radius:4px 10px 10px 4px;border-left:3px solid #b99a5e;}',
+'.dhx .many .pg{padding:1.6vh 2vw;gap:0.6vh;min-height:66vh;}.dhx .many .pg button{font-size:min(4.4vh,2.7vw)!important;}',
 '.dhx .pg button{background:none;border:0;border-bottom:3px solid #c9ab6d;border-radius:0;color:#3a2140;font-size:min(5.4vh,3.2vw);padding:0.3em 0.2em;}.dhx .pg button:not(:disabled):hover,.dhx .pg button:focus-visible{background:rgba(255,196,60,0.35);}.dhx .pg button:disabled{opacity:1;color:#8c7c86;}.dhx .pg small{display:block;font-size:0.6em;color:#8a5a2b;margin:0.15em 0;}'
 ].join('\n');document.head.appendChild(css);
 // numbers in a sentence get the number font
@@ -160,12 +161,12 @@ function openFix(k,done){
 }
 function goFix(){var k=st.fix;if(!k)return;openFix(k,function(){st.fix=null;st.miss[k]=0;save();st.owe=Math.max(0,st.owe);if(window.NumberGallery)window.NumberGallery.refresh();cheer();});}
 window.HomeGate.openFix=goFix;
-var WHEN={twofive:2,rootfrac:4,cuberoot:6,neither:14}; // the level to finish first
+var WHEN={twofive:2,rootfrac:4,cuberoot:6,neither:14,negpow:18,rootmult:20,rootadd:22}; // the level to finish first
 function shelf(){ // the open book: every lesson is a chapter
   if(window.HomeGate.fix)return goFix();
-  var NL=window.NumberLesson,ls=NL.list(),half=Math.ceil(ls.length/2);
+  var NL=window.NumberLesson,ls=NL.list(),half=Math.ceil(ls.length/2),many=ls.length>4;
   function page(a,n0){return'<div class="pg">'+a.map(function(l,i){var s=free||NL.seen(l.id);return'<button type="button" data-l="'+l.id+'"'+(s?'':' disabled')+'><small>Chapter '+(n0+i)+'</small>'+l.title+'<small>'+(s?'▶ Watch it again':'🔒 Complete level '+WHEN[l.id]+' to unlock')+'</small></button>';}).join('')+'</div>';}
-  var c=screen('<button type="button" class="x">✕ Back</button><div class="q" style="font-size:min(7vh,4.6vw)">Book of lessons</div><div class="book">'+page(ls.slice(0,half),1)+page(ls.slice(half),half+1)+'</div>');
+  var c=screen('<button type="button" class="x">✕ Back</button><div class="q" style="font-size:min(7vh,4.6vw)">Book of lessons</div><div class="book'+(many?' many':'')+'">'+page(ls.slice(0,half),1)+page(ls.slice(half),half+1)+'</div>');
   c.querySelector('.x').onclick=shut;
   [].forEach.call(c.querySelectorAll('[data-l]'),function(b){b.onclick=function(){shut();NL.open(b.dataset.l,shelf,{again:true});};});
 }
@@ -330,9 +331,9 @@ function drawNest(){
 }
 function eggPart(id){ // how close an egg is, 0 to 1
   var G=window.NumberGallery;if(!G)return 0;if(id==='crystal')return G.first();if(id==='gold')return Object.keys(DP.state.gems||{}).length/3;if(id==='rainbow')return G.all();
-  if(id==='midnight')return Math.min(1,levels()/12);var l=window.NumberLesson?window.NumberLesson.list():[];return l.filter(function(q){return window.NumberLesson.seen(q.id);}).length/(l.length||1);
+  if(id==='midnight')return Math.min(1,levels()/12);var l=window.NumberLesson?window.NumberLesson.list().filter(function(q){return!q.top;}):[];return l.filter(function(q){return window.NumberLesson.seen(q.id);}).length/(l.length||1);
 }
-function eggSays(id){var d=DP.list.filter(function(q){return q.id===id;})[0],p=eggPart(id),n={crystal:12,gold:3,midnight:12}[id]||(id==='ember'&&window.NumberLesson?window.NumberLesson.list().length:0);return d.how+(n?' ('+Math.round(p*n)+' of '+n+(id==='midnight'?' levels':'')+')':'')+' to hatch this egg.';}
+function eggSays(id){var d=DP.list.filter(function(q){return q.id===id;})[0],p=eggPart(id),n={crystal:12,gold:3,midnight:12}[id]||(id==='ember'&&window.NumberLesson?window.NumberLesson.list().filter(function(q){return!q.top;}).length:0);return d.how+(n?' ('+Math.round(p*n)+' of '+n+(id==='midnight'?' levels':'')+')':'')+' to hatch this egg.';}
 function drawBook(){ // an open book over the pedestal. It glows when there is a quick fix inside.
   var x=BOOK.x*W,s=H/768,y=BOOK.y*H-116*s,lit=!!window.HomeGate.fix,g,bl=Math.min(1,boost),r=(lit?95+14*Math.sin(T*4)+60*bl:46)*s;
   g=fx.createRadialGradient(x,y-8*s,4,x,y-8*s,r);g.addColorStop(0,lit?'rgba(255,215,60,'+(0.75+0.25*bl)+')':'rgba(255,220,140,0.28)');g.addColorStop(1,'rgba(255,190,60,0)');fx.fillStyle=g;fx.beginPath();fx.arc(x,y-8*s,r,0,7);fx.fill();
