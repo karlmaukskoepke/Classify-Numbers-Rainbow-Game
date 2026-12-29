@@ -40,7 +40,7 @@ function stamp(kind,k,y){
   if(k<=0)return;cx.save();cx.globalAlpha=clamp(k*2);cx.translate(800,y);var z=1+(1-ease(k))*0.8;cx.scale(z,z);cx.rotate(-0.028);
   cx.lineWidth=9;rr(-520,-58,1040,116,18);cx.fillStyle='rgba(6,5,16,0.75)';cx.fill();cx.strokeStyle=kind==='irr'?'#f72585':GREEN;cx.stroke();
   cx.font='900 88px '+HEAD;cx.textBaseline='middle';
-  if(kind==='stops'||kind==='repeats'){cx.textAlign='center';cx.fillStyle=GREEN;cx.fillText(kind==='stops'?'IT STOPS':'IT REPEATS',0,5);}
+  if(kind==='stops'||kind==='repeats'){cx.textAlign='center';cx.fillStyle=GREEN;cx.font='900 60px '+HEAD;cx.fillText(kind==='stops'?'THE DECIMAL STOPS':'THE DECIMAL REPEATS',0,5);}
   else if(kind==='rat'){cx.textAlign='center';cx.fillStyle=GREEN;cx.fillText('RATIONAL',0,5);}
   else{var w='IRRATIONAL',tw=0,i;cx.textAlign='left';for(i=0;i<10;i++)tw+=cx.measureText(w[i]).width+6;var X=-tw/2;for(i=0;i<10;i++){cx.fillStyle=RAINBOW[i%9];cx.fillText(w[i],X,5);X+=cx.measureText(w[i]).width+6;}}
   cx.restore();
@@ -106,28 +106,150 @@ function rootFrac2(t){ // √(2/9): two ninths, cut corner to corner, make a til
 // Why some fractions stop: a decimal is made of 10s, and every 10 is a 2 and a 5.
 function chip(s,x,y,col,a){if(a<=0)return;cx.save();cx.globalAlpha*=a;rr(x-46,y-46,92,92,18);cx.fillStyle=col;cx.fill();text(s,x,y+3,62,'#14141f',{f:MONO});cx.restore();}
 function ten(x,y,k){if(k<=0)return;cx.save();cx.globalAlpha=k;cx.strokeStyle=GREEN;cx.lineWidth=6;rr(x-60,y-62,120,234,24);cx.stroke();text('10',x,y+222,58,GREEN,{f:MONO});cx.restore();}
-function two5a(t){ // 3/8
-  fracAt('3','8',800,92,62,BLUE,RED);
-  slam('Decimals count in 10s, 100s, 1000s.',800,235,50,INK,prog(t,0.4,0.35),{max:1400});
-  slam('Every 10 is a 2 and a 5.',800,305,50,GOLD,prog(t,1.4,0.35),{max:1400});
-  var a=prog(t,2.6,0.3),Y0=430;text('8 =',150,Y0+3,62,INK,{f:MONO,a:a});
-  [0,1,2].forEach(function(i){var x=300+i*160,f=prog(t,4+i*0.35,0.6);if(i)text('×',x-80,Y0+3,50,INK,{f:MONO,a:a});chip('2',x,Y0,BLUE,a);chip('5',x+(1-f)*60,Y0+110+(1-f)*230,GOLD,f);ten(x,Y0,prog(t,5.4+i*0.25,0.3));});
-  slam('8 is three 2s.',1160,410,48,BLUE,prog(t,3,0.35));
-  slam('Give each 2 a 5: that’s × 125',1135,480,46,GOLD,prog(t,4.6,0.35),{max:800});
-  var e=prog(t,6.8,0.4);if(e>0){cx.save();cx.globalAlpha=e;fracAt('3 × 125','8 × 125',950,610,46,INK,INK);cx.fillRect(850,607.5,200,5);cx.fillRect(845,607.5,210,5);text('=',1115,610,54,INK,{f:MONO});fracAt('375','1000',1215,610,50,BLUE,RED);cx.fillRect(1150,607.5,130,5);cx.restore();}
-  slam('= 0.375',1420,612,54,GREEN,prog(t,8,0.35),{f:MONO});
-  stamp('stops',prog(t,9,0.35),805);
+function big(s,x,y,w,col,a){if(a<=0)return;cx.save();cx.globalAlpha*=clamp(a);rr(x-w/2,y-46,w,92,18);cx.fillStyle=col;cx.fill();text(s,x,y+3,56,'#14141f',{f:MONO});cx.restore();}
+function mini(kind,k,x,y,z){if(k<=0)return;cx.save();cx.translate(x-800*z,y);cx.scale(z,z);stamp(kind,k,0);cx.restore();}
+function dec1(t){ // decimals are fractions: the last place is the bottom number
+  slam('A decimal that stops is a fraction over 10, 100, 1000…',800,75,52,INK,prog(t,0.2,0.35),{max:1300});
+  var C=[330,440,560,785,1010],h=prog(t,0.7,0.35);
+  if(h>0){[['tenths','10',560,RAINBOW[1]],['hundredths','100',785,GREEN],['thousandths','1000',1010,BLUE]].forEach(function(q){cx.save();cx.globalAlpha=h;rr(q[2]-106,140,212,500,16);cx.fillStyle='rgba(255,255,255,0.05)';cx.fill();text(q[0],q[2],172,30,q[3],{max:196});text(q[1],q[2],215,38,q[3],{f:MONO});cx.restore();});}
+  [['3',1.4,2.2,'3','10',RAINBOW[1]],['42',3.4,4.6,'42','100',GREEN],['625',5.6,6.8,'625','1000',BLUE]].forEach(function(q,i){var y=310+i*125,k=prog(t,q[1],0.35),f=prog(t,q[2],0.35),n=q[0].length;if(k<=0)return;
+    text('0',C[0]+60,y,80,INK,{f:MONO,a:k});text('.',C[1]+20,y,80,INK,{f:MONO,a:k});
+    if(f>0){cx.save();cx.globalAlpha=f;cx.strokeStyle=q[5];cx.lineWidth=6;rr(C[1+n]-46,y-54,92,104,18);cx.stroke();cx.restore();}
+    q[0].split('').forEach(function(d,j){text(d,C[2+j],y,80,j===n-1&&f>0?q[5]:INK,{f:MONO,a:k});});
+    if(f>0){math('= '+q[3]+'|'+q[4],1290,y,44,q[5],f);}});
+  slam('The last place tells you the bottom number.',800,700,48,GOLD,prog(t,7.6,0.35),{max:1300});
 }
-function two5b(t){ // 5/6
-  fracAt('5','6',800,92,62,BLUE,RED);
-  var a=prog(t,0.5,0.3),f=prog(t,1.6,0.6),Y0=300;text('6 =',150,Y0+3,62,INK,{f:MONO,a:a});chip('2',300,Y0,BLUE,a);text('×',380,Y0+3,50,INK,{f:MONO,a:a});chip('3',460+(t>2.6&&t<3.4?Math.sin(t*40)*6:0),Y0,PINK,a);
-  chip('5',300+(1-f)*60,Y0+110+(1-f)*230,GOLD,f);ten(300,Y0,prog(t,2.2,0.3));text('?',460,Y0+114,92,PINK,{f:MONO,a:prog(t,2.6,0.3)});
-  slam('The 2 found its 5.',1110,215,48,INK,prog(t,1.9,0.35));slam('Can the 3 make a 10?',1110,290,50,PINK,prog(t,3,0.35));
-  [['3 × 3 = 9','10'],['3 × 33 = 99','100'],['3 × 333 = 999','1000']].forEach(function(r,i){var k=prog(t,4+i*1.1,0.35);if(k<=0)return;var y=385+i*76;text(r[0],1060,y,50,INK,{f:MONO,al:'right',a:k});text('1 short of '+r[1],1100,y,42,GOLD,{al:'left',a:k});});
-  slam('Always 1 left over, so it goes around again.',900,618,46,GOLD,prog(t,7.5,0.35),{max:1300});
-  var d=prog(t,8.5,0.3);if(d>0)text('5/6 =',330,692,52,INK,{f:MONO,al:'left',a:d});digitsRun('0.8333333333333333333333333333333333',520,692,52,t-8.7,true);
-  stamp('repeats',prog(t,10,0.35),808);
+function two5a(t){ // 3/8: give every 2 a 5, do the same on top, then everything collapses into 375 over 1000
+  slam('To stop, a decimal needs 10, 100 or 1000 on the bottom.',800,62,44,GOLD,prog(t,0.9,0.35),{max:1450});
+  math('3|8',150,320,72,INK,prog(t,0.2,0.3));
+  var a=prog(t,2.2,0.4),m5=prog(t,9.2,0.6),T=220,B=430,e=prog(t,11.4,0.6),bx=[420,760,1100],i;
+  if(a>0&&e<1){cx.save();cx.globalAlpha=a;text('=',270,320,70,INK,{f:MONO});cx.fillStyle=INK;cx.fillRect(340,317,1020-300*m5,6);cx.restore();
+    cx.save();cx.globalAlpha=1-e;
+    big('3',420,T,92,BLUE,a);
+    // bottom: 2s, then a 5 for each
+    for(i=0;i<3;i++){var f=prog(t,4+i*0.35,0.6),g=prog(t,8.6+i*0.25,0.5),x=bx[i]-(i*130)*m5;
+      if(i)text('×',x-170+62*prog(t,4.1,0.6)+20*m5,B+3,46,INK,{f:MONO,a:a});
+      if(g<1){big('2',x,B,92,BLUE,a*(1-g));if(f>0){text('×',x+72,B+3,40,INK,{f:MONO,a:f*(1-g)});big('5',x+144-(g*144),B+(1-f)*230,92,GOLD,f*(1-g));}var tn=prog(t,8.1+i*0.15,0.3)*(1-g);if(tn>0){cx.save();cx.globalAlpha*=tn;cx.strokeStyle=GREEN;cx.lineWidth=6;rr(x-60,B-62,264,124,24);cx.stroke();cx.restore();}}
+      if(g>0)big('10',x+72*(1-g),B,120,GREEN,g);}
+    // top: the same three 5s slide into 25, then 125
+    var c1=prog(t,6.6,0.6),c2=prog(t,7.4,0.6),F=[0,1,2].map(function(i){return prog(t,5.7+i*0.25,0.5);}),y5=function(i){return T-(1-F[i])*150;};
+    text('×',500,T+3,46,INK,{f:MONO,a:F[0]});
+    if(c1<1){big('5',590,y5(0),92,GOLD,F[0]);text('×',665,T+3,40,INK,{f:MONO,a:F[1]*(1-c1)});big('5',740-150*c1,y5(1),92,GOLD,F[1]);}
+    if(c2<1){text('×',815-75*c1,T+3,40,INK,{f:MONO,a:F[2]*(1-c2)});big('5',890-c1*70-c2*230,y5(2),92,GOLD,F[2]);if(c1>0)big('25',590,T,120,GOLD,c1);}
+    if(c2>0)big('125',600,T,150,GOLD,c2);
+    cx.restore();}
+  slam('8 is three 2s.',1160,565,46,BLUE,prog(t,2.9,0.3)*(1-prog(t,5.4,0.3)));
+  slam('5 × 5 × 5 = 125',1130,T,44,GOLD,prog(t,7.9,0.35)*(1-e),{f:MONO});
+  slam('2 × 5 = 10, three times',800,570,46,GREEN,prog(t,9,0.35)*(1-e));
+  if(e>0){cx.save();cx.globalAlpha=e;text('=',270,320,70,INK,{f:MONO});big('375',480,T+20,190,BLUE,1);cx.fillStyle=INK;cx.fillRect(360,317,240,6);big('1000',480,B-20,210,GREEN,1);text('3 × 125',620,T+20,38,BLUE,{f:MONO,al:'left'});text('10 × 10 × 10',620,B-20,38,GREEN,{f:MONO,al:'left'});cx.restore();}
+  math('= 0.375',1240,320,76,INK,prog(t,12.4,0.35));slam('375 thousandths',1240,410,42,DIM,prog(t,12.8,0.35));
+  slam('Three 2s need three 5s. That makes 3 decimal places.',800,620,44,GOLD,prog(t,13.4,0.35),{max:1350});
+  stamp('stops',prog(t,14.2,0.35),765);
 }
+// ── LONG DIVISION ── worked out loud, one trade at a time. The remainders carry the story: 0 left over = the decimal stops, the same one again = it repeats.
+var PLACE=['tenths','hundredths','thousandths'];
+function division(a,b,n,o){ // a ÷ b with n decimal digits. o: x, y, px of the working, capY = where the sentences go, t0 = when it starts
+  o=Object.assign({x:1015,y:95,px:54,capY:470,t0:2.8},o||{});
+  var A=String(a).split(''),u=A.length-1,r=a,st=[],t=o.t0,k,seen=[],Q='',D={stops:[]};
+  if(a>=b){var q=Math.floor(a/b);r=a-q*b;st.push({int:1,cur:a,q:q,p:q*b,r:r,col:u,t:t,d:2.6});t+=2.6;Q=q+'.';}else Q='0.';
+  seen=[r];
+  for(k=0;k<n;k++){var cur=r*10,q1=Math.floor(cur/b),s={k:k,from:r,cur:cur,q:q1,p:q1*b,r:cur-q1*b,col:u+1+k,t:t,d:k===0?3.6:k===1?3:1.7};r=s.r;s.again=seen.indexOf(r)>=0&&r>0;seen.push(r);st.push(s);t+=s.d;Q+=q1;}
+  D.end=t;D.steps=st;D.Q=Q;var f=st[a>=b?1:0],rep=st.filter(function(s){return s.again;})[0],z=st[st.length-1],lo=Math.max(0,f.q-(b%3));
+  D.stops.push({left:1,t:f.t+1.5,q:'How many '+b+'s fit in '+f.cur+'?',o:[lo,lo+1,lo+2].map(String),r:f.q-lo,w:[lo,lo+1,lo+2].map(function(v){return v===f.q?'':v<f.q?b+' × '+v+' = '+b*v+'. There’s room for more.':b+' × '+v+' = '+b*v+'. Too big.';})});
+  D.stops.push(rep?{left:1,t:rep.t+rep.d*0.93,q:rep.r+' left over again! What will the decimal do?',o:['Stop','Repeat forever'],r:1,w:['To stop, you need 0 left over.','']}:{left:1,t:z.t+z.d*0.93,q:'0 left over. What will the decimal do?',o:['Stop','Keep going'],r:0,w:['','There’s nothing left to divide.']});
+  var c=o.px*0.74,rh=o.rh||Math.min(o.px*1.12,(855-o.y)/(2*st.length+1.2)),X=function(i){return o.x+i*c+(i>u?c*0.5:0);},Y=function(j){return o.y+j*rh;};
+  function num(v,col,y,color,k){String(v).split('').reverse().forEach(function(ch,i){text(ch,X(col-i),y,o.px,color,{f:MONO,a:k});});}
+  D.draw=function(t){
+    var h=prog(t,o.t0-0.6,0.4);if(h<=0)return;
+    cx.save();cx.globalAlpha=h;text(String(b),X(0)-c*1.02,Y(1),o.px,INK,{f:MONO,al:'right'});cx.strokeStyle=INK;cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(X(0)-c*0.86,Y(1)+rh*0.5);cx.quadraticCurveTo(X(0)-c*0.5,Y(1),X(0)-c*0.86,Y(0.5));cx.lineTo(X(u+n)+c*0.7,Y(0.5));cx.stroke();num(a,u,Y(1),INK,1);cx.restore();
+    var dot=prog(t,f.t+0.2,0.3);if(dot>0){text('.',X(u)+c*0.74,Y(1),o.px,INK,{f:MONO,a:dot});text('.',X(u)+c*0.74,Y(0),o.px,GOLD,{f:MONO,a:dot});if(a<b)num(0,u,Y(0),GOLD,dot);}
+    var row=2,now=null;
+    st.forEach(function(s,i){if(t<s.t)return;now=s;var z=prog(t,s.t+0.3,0.3),dn=prog(t,s.t+0.6,0.5),same=s.r===(a<b?a:f.from)||s.again;
+      if(!s.int){text('0',X(s.col),Y(1),o.px,INK,{f:MONO,a:z});if(i>0||a>=b){text('0',X(s.col),Y(1)+(Y(row-1)-Y(1))*dn,o.px,INK,{f:MONO,a:dn});if(dn>0&&dn<1){cx.save();cx.globalAlpha=0.5;cx.strokeStyle=GREEN;cx.lineWidth=4;cx.beginPath();cx.moveTo(X(s.col),Y(1.5));cx.lineTo(X(s.col),Y(1)+(Y(row-1)-Y(1))*dn-rh*0.5);cx.stroke();cx.restore();}}}
+      num(s.q,s.col,Y(0),GOLD,prog(t,s.t+s.d*0.46,0.3));
+      var p=prog(t,s.t+s.d*0.58,0.3),L=String(s.p).length;if(p>0){num(s.p,s.col,Y(row),RED,p);text('−',X(s.col-L)-c*0.1,Y(row),o.px,RED,{f:MONO,a:p});cx.save();cx.globalAlpha=p;cx.fillStyle=INK;cx.fillRect(X(s.col-L)-c*0.3,Y(row+0.5)-2,X(s.col)-X(s.col-L)+c*0.9,4);cx.restore();}
+      var m=prog(t,s.t+s.d*0.72,0.3);if(m>0){var co=s.r===0?GREEN:same?'#ff9f43':DIM;num(s.r,s.col,Y(row+1),co,m);
+        cx.save();cx.globalAlpha=m;cx.strokeStyle=co;cx.lineWidth=4;cx.beginPath();cx.arc(X(s.col),Y(row+1),Math.min(rh*0.5,c*0.62),0,7);if(same||s.r===0)cx.stroke();cx.restore();
+        text(s.r+' left over'+(s.again?' again':''),X(u+n)+c*1.5,Y(row+1),Math.min(34,rh*0.72),co,{al:'left',a:m*(same||s.r===0?1:0.75)});}
+      row+=2;});
+    if(now&&t<D.end+0.6){var fade=1-prog(t,D.end+0.1,0.4);
+      slam(now.int?'How many '+b+'s fit in '+now.cur+'? '+now.q+'.':now===f?(a<b?b+' doesn’t fit in '+a+'. ':'')+'Trade the '+now.from+' for '+now.cur+' tenths.':now.k<3?'Trade the '+now.from+' for '+now.cur+' '+PLACE[now.k]+'.':'Trade again: '+now.from+' becomes '+now.cur+'.',430,o.capY,40,INK,prog(t,now.t+0.1,0.3)*fade,{max:780});
+      slam(b+' × '+now.q+' = '+now.p+', so '+now.r+' is left over.',430,o.capY+62,40,now.r===0?GREEN:'#ff9f43',prog(t,now.t+now.d*0.7,0.3)*fade,{max:780});}
+  };
+  return D;
+}
+function barred(s,n,x,y,px,col,k){ // a decimal with a bar over its last n digits. Left end at x
+  if(k<=0)return;var w=text(s,x,y,px,col,{f:MONO,al:'left',a:k}),c=w/s.length;if(!n)return;cx.save();cx.globalAlpha*=k;cx.fillStyle=col;cx.fillRect(x+w-n*c+c*0.08,y-px*0.56,n*c-c*0.16,px*0.08);cx.restore();}
+function howDivide(a,b,n,out,bar,o){ // a whole page: what the fraction means, then long division, then the decimal
+  o=o||{};var D=division(a,b,n,o);
+  return{n:a+'/'+b,stops:D.stops,dur:D.end+3,draw:function(t){
+    math(a+'|'+b,430,95,60,INK,1);var k=prog(t,0.4,0.4);
+    if(a<b){var w=640/b;for(var i=0;i<b;i++){box(110+i*w,185,w,84,i<a?BLUE:'rgba(108,178,255,0.12)',i<a?prog(t,0.9+i*0.1,0.3)||k*0.01:k);if(i>=a||t<0.9)box(110+i*w,185,w,84,'rgba(108,178,255,0.12)',k);}
+      slam(a===1?'1 whole, split into '+b+' equal parts':a+' of '+b+' equal parts',430,312,38,DIM,prog(t,0.9,0.35),{max:760});}
+    slam(a+'/'+b+' also means '+a+' ÷ '+b+'. Let’s divide.',430,a<b?385:235,42,GOLD,prog(t,1.7,0.35),{max:780});
+    D.draw(t);var e=prog(t,D.end+0.5,0.35);
+    if(e>0){math(a+'|'+b+' =',250,o.capY||500,54,INK,e);barred(out,bar,365,o.capY||500,60,GOLD,e);if(o.long)text('= '+o.long,out.length>3?545:505,o.capY||500,48,INK,{f:MONO,al:'left',a:e});
+      slam(o.say||(bar?'The same leftovers, so the same digits, forever.':'Nothing left over, so it stops.'),430,(o.capY||500)+98,38,INK,prog(t,D.end+1.1,0.35),{max:780});
+      slam(o.say2||'It’s a fraction, so it’s rational.',430,(o.capY||500)+160,38,GREEN,prog(t,D.end+1.7,0.35),{max:780});
+      mini('rat',prog(t,D.end+2.3,0.35),430,(o.capY||500)+265,0.64);}
+  }};
+}
+var DIV56=division(5,6,3,{t0:5.6,capY:512,px:58});
+function two5b(t){ // 5/6: the 3 can never be part of a 10, and long division shows what happens instead
+  fracAt('5','6',430,95,56,BLUE,RED);
+  var a=prog(t,0.5,0.3),f=prog(t,1.6,0.6),Y0=225,x=330;text('6 =',160,Y0+3,58,INK,{f:MONO,a:a});chip('2',x,Y0,BLUE,a);text('×',x+80,Y0+3,46,INK,{f:MONO,a:a});chip('3',x+160+(t>2.6&&t<3.4?Math.sin(t*40)*6:0),Y0,PINK,a);
+  chip('5',x+(1-f)*60,Y0+108+(1-f)*230,GOLD,f);ten(x,Y0,prog(t,2.2,0.3));text('?',x+160,Y0+110,88,PINK,{f:MONO,a:prog(t,2.6,0.3)});
+  var i=1-prog(t,5.2,0.3);slam('The 2 pairs with a 5.',1150,235,48,INK,prog(t,1.9,0.35)*i);slam('Can the 3 make a 10?',1150,320,50,PINK,prog(t,3,0.35)*i);
+  slam('No 10, 100 or 1000 works.',640,Y0+300,40,PINK,prog(t,4.2,0.35)*i,{max:1000});
+  slam('So let’s divide 5 by 6.',1150,420,48,GOLD,prog(t,4.7,0.35)*i);
+  DIV56.draw(t);var e=prog(t,DIV56.end+0.5,0.35);
+  if(e>0){math('5|6 =',240,570,52,INK,e);barred('0.83',1,345,570,58,GOLD,e);text('= 0.8333…',520,570,50,INK,{f:MONO,al:'left',a:e});slam('2 left over every time, so another 3 every time.',430,665,38,INK,prog(t,DIV56.end+1.1,0.35),{max:780});mini('repeats',prog(t,DIV56.end+1.8,0.35),430,785,0.64);}
+}
+// ── THE SQUARE IN THE MIDDLE ── √2 is the side of a square with area 2. It sits between two squares we know.
+function howSquare(n,digits){
+  var lo=Math.floor(Math.sqrt(n)),hi=lo+1,u=270/hi,r=Math.sqrt(n),B=440,d1=Math.floor(r*10)/10,d2=Math.round(d1*10+1)/10,f=function(v){return String(Math.round(v*v*100)/100);},half=n/2,R='√'+n;
+  var S1=n===2?['1','Between 1 and 2','2']:[String(half),'Between '+lo+' and '+hi,String(hi)];
+  return{n:R,dur:12.4,stops:[
+    {t:4.1,q:'Its area is '+n+'. How long is its side?',o:S1,r:1,w:[n===2?'1 × 1 = 1. Too small.':'That’s half. '+half+' × '+half+' = '+half*half+'.','',hi+' × '+hi+' = '+hi*hi+'. Too big.']},
+    {t:8.6,q:'Will more decimal places ever make exactly '+n+'?',o:['Yes, keep trying','No, never'],r:1,w:['Every new digit gets closer, but it always misses.','']}],draw:function(t){
+    slam('A square root is the side of a square.',800,72,50,INK,prog(t,0.2,0.35),{max:1300});
+    function sq(x,s,k,col,lines,area,lab,lk){if(k<=0)return;var w=s*u,X0=x-w/2;cx.save();cx.globalAlpha=k;cx.fillStyle=col;cx.fillRect(X0,B-w,w,w);cx.strokeStyle='#fff';cx.lineWidth=4;cx.strokeRect(X0,B-w,w,w);
+      if(lines){cx.globalAlpha=k*0.45;cx.lineWidth=2.5;cx.beginPath();for(var i=1;i<s;i++){cx.moveTo(X0+i*u,B-w);cx.lineTo(X0+i*u,B);cx.moveTo(X0,B-i*u);cx.lineTo(X0+w,B-i*u);}cx.stroke();cx.globalAlpha=k;}
+      if(s>1){rr(x-74,B-w/2-27,148,54,12);cx.fillStyle=col;cx.fill();}text('area '+area,x,B-w/2+2,Math.min(38,w*0.24),'#14141f');cx.restore();
+      if(lk>0){math(lab,x,B+34,42,GOLD,lk);math(lab,X0-(lab.length>1?52:32),B-w/2,42,GOLD,lk);}}
+    sq(270,lo,prog(t,0.7,0.4),BLUE,1,lo*lo,String(lo),prog(t,1.1,0.3));math(lo+' × '+lo+' = '+lo*lo,270,B+102,46,INK,prog(t,1.4,0.3));
+    sq(1330,hi,prog(t,1.9,0.4),BLUE,1,hi*hi,String(hi),prog(t,2.3,0.3));math(hi+' × '+hi+' = '+hi*hi,1330,B+102,46,INK,prog(t,2.6,0.3));
+    sq(800,r,prog(t,3.2,0.6),GOLD,0,n,R,prog(t,4.4,0.3));if(t>3.4&&t<4.4)text('?',800,B+36,54,PINK,{f:MONO});math(R+' × '+R+' = '+n,800,B+102,50,GOLD,prog(t,4.8,0.35));
+    slam('So what number is '+R+'?',800,598,42,INK,prog(t,5.7,0.35)*(1-prog(t,8.9,0.3)));
+    var y=655-33*prog(t,8.9,0.4);
+    [[d1,330,6.4,'too small'],[d2,1010,7.4,'too big']].forEach(function(q){var k=prog(t,q[2],0.35);math(q[0]+' × '+q[0]+' = '+f(q[0]),q[1],y,44,INK,k);text(q[3],q[1]+(n>9?232:210),y,36,PINK,{al:'left',a:prog(t,q[2]+0.4,0.3)});});
+    var d=prog(t,9.2,0.3);if(d>0)math(R+' =',330,712,54,INK,d);digitsRun(digits,430,712,54,t-9.4);
+    stamp('irr',prog(t,11.4,0.35),815);
+  }};
+}
+function howPerfect(n){var s=Math.sqrt(n),u=Math.floor(400/s);return{n:'√'+n,dur:7,stops:[{t:2.9,q:'How long is one side?',o:[String(s),String(n/2),String(n)],r:0,w:['','That’s half. A root is the side of the square.','That’s the area.']}],draw:function(t){
+  slam('A square root is the side of a square.',800,72,50,INK,prog(t,0.2,0.35),{max:1300});var X=260,Y=180,m=Math.min(n,Math.max(0,Math.floor((t-0.6)*n/1.4)));
+  for(var i=0;i<m;i++)box(X+(i%s)*u,Y+(s-1-Math.floor(i/s))*u,u,u,BLUE,1);if(t>0.6)text(m+' squares',1130,230,54,INK);
+  slam('They make one big square.',1130,310,44,DIM,prog(t,2.1,0.35));var k=prog(t,3.1,0.3);math(String(s),X+s*u/2,Y+s*u+40,52,GOLD,k);math(String(s),X-40,Y+s*u/2,52,GOLD,k);
+  math(s+' × '+s+' = '+n,1130,420,60,GREEN,prog(t,3.7,0.35));math('√'+n+' = '+s+' = '+s+'|1',1130,540,56,INK,prog(t,4.7,0.35));stamp('rat',prog(t,5.8,0.35),790);}};}
+function howCube(t){ // ∛16 sits between two cubes we know
+  var u=54,B=440;slam('A cube root is the edge of a cube.',800,62,50,INK,prog(t,0.2,0.35),{max:1300});
+  function lab(x,v,e,eq,a,b){text('volume '+v,x,B+42,38,DIM,{a:a});text(eq,x,B+102,e,INK,{f:MONO,a:b});}
+  stack(2,270,B,u,function(i){var k=prog(t,0.6+i*0.05,0.25);return[k,(1-k)*50];});lab(270,8,42,'2 × 2 × 2 = 8',prog(t,1.1,0.3),prog(t,1.4,0.3));
+  stack(3,1330,B,u,function(i){var k=prog(t,1.8+i*0.02,0.25);return[k,(1-k)*50];});lab(1330,27,42,'3 × 3 × 3 = 27',prog(t,2.4,0.3),prog(t,2.6,0.3));
+  var c=prog(t,3.2,0.5);cube(800,B,u*Math.cbrt(16),c,(1-c)*60);text('volume 16',800,B+42,38,DIM,{a:c});if(t>3.4&&t<4.4)text('edge = ?',800,B+102,42,PINK,{f:MONO});text('edge = ∛16',800,B+102,46,GOLD,{f:MONO,a:prog(t,4.5,0.35)});
+  var y=640-18*prog(t,8.3,0.4);[['2.5 × 2.5 × 2.5 = 15.625',400,5.6,'too small'],['2.6 × 2.6 × 2.6 = 17.576',1140,6.7,'too big']].forEach(function(q){text(q[0],q[1]-60,y,38,INK,{f:MONO,a:prog(t,q[2],0.35)});text(q[3],q[1]+225,y,32,PINK,{al:'left',a:prog(t,q[2]+0.4,0.3)});});
+  var d=prog(t,8.6,0.3);if(d>0)text('∛16 =',330,712,54,INK,{f:MONO,a:d});digitsRun('2.5198420997897463295344212145564867',430,712,54,t-8.8);stamp('irr',prog(t,10.8,0.35),815);
+}
+var HOWTO={
+  '√2':function(){return howSquare(2,'1.41421356237309504880168872420969807');},'√7':function(){return howSquare(7,'2.64575131106459059050161575363926042');},'√11':function(){return howSquare(11,'3.31662479035539984911493273667068668');},
+  '√49':function(){return howPerfect(49);},
+  '1/3':function(){return howDivide(1,3,3,'0.3',1,{long:'0.333…'});},'1/7':function(){return howDivide(1,7,6,'0.142857',6,{px:46,y:75,say:'The 1 came back, so all 6 digits start over.'});},'5/11':function(){return howDivide(5,11,4,'0.45',2,{px:52,long:'0.4545…'});},
+  '3/4':function(){return howDivide(3,4,2,'0.75',0);},'1/8':function(){return howDivide(1,8,3,'0.125',0);},
+  '22/7':function(){return howDivide(22,7,6,'3.142857',6,{px:42,y:70,say:'π = 3.14159… Close, but not the same.',say2:'22/7 is a fraction. π is not.'});},
+  '3/8':function(){return{n:'3/8',dur:15,stops:[],draw:two5a};},
+  '∛16':function(){return{n:'∛16',dur:11.8,draw:howCube,stops:[{t:4.2,q:'Its volume is 16. How long is its edge?',o:['4','Between 2 and 3','8'],r:1,w:['4 × 4 = 16, but 4 × 4 × 4 = 64.','','That’s half. 8 × 8 × 8 = 512.']},{t:8,q:'Will more decimal places ever make exactly 16?',o:['Yes, keep trying','No, never'],r:1,w:['Every new digit gets closer, but it always misses.','']}]};}
+};
 // Cubes: drawn back to front. c = side of one cube, corner at bottom front.
 function cube(px,py,s,a,dy){var ux=s*0.866,uy=s*0.5;py-=dy||0;cx.save();cx.globalAlpha*=a;cx.lineWidth=2.5;cx.strokeStyle='#ffd3d4';cx.lineJoin='round';
   function f(p,col){cx.beginPath();p.forEach(function(q,i){i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);});cx.closePath();cx.fillStyle=col;cx.fill();cx.stroke();}
@@ -259,10 +381,11 @@ function add2(t){ // √2 + √18: the same length, 4 times
 
 // ── THE LESSONS ── no:[...] says why a wrong guess fails
 var L={
-  twofive:{title:'Why some fractions stop',steps:[
-    {n:'3/8',ask:'What will the decimal for 3/8 do?',opts:['Stop','Repeat','Never settle'],right:0,why:{1:'It stops at 3 digits: 0.375. Here is why.',2:'A fraction never does that. It stops or it repeats.'},stops:[{t:3.6,pic:1,q:'How many 5s turn these 2s into 10s?',o:['1','3','5'],r:1,w:['Each 2 needs its own 5.','','One 5 for each 2.']},{t:6.6,q:'10 × 10 × 10 = ?',o:['30','100','1000'],r:2,w:['That’s 10 + 10 + 10.','That’s only two 10s.','']}],draw:two5a,dur:9.7},
-    {n:'5/6',ask:'Now 5/6. Remember, 6 = 2 × 3.',opts:['Stops: 6 is even','Repeats: the 3','Stops: 5 is on top'],right:1,brief:1,why:{0:'6 is even, but it also has a 3.',2:'The bottom decides, not the top.'},stops:[{t:3.8,q:'3 times which whole number is 10?',o:['3','4','None'],r:2,w:['3 × 3 = 9. One short.','3 × 4 = 12. Too big.','']},{t:7.3,q:'Will 3 ever hit a 10, 100, 1000…?',o:['Yes, later','No, always 1 short'],r:1,w:['3 × 3333 = 9999. Still 1 short.','']}],draw:two5b,dur:10.8}],
-    rule:['Only <code>2</code>s and <code>5</code>s on the bottom? It stops.<br>Anything else down there? It repeats.','Simplify first! <code>3/12 = 1/4</code>, so it stops.']},
+  twofive:{title:'Why some decimals stop',steps:[
+    {n:'0.3',ask:'Which fraction is the same number as 0.3?',opts:['1/3','3/10','3/100'],right:1,why:{0:'1/3 is 0.333…, a little more.',2:'That’s 0.03.'},stops:[{t:4.3,q:'0.42 ends in the hundredths place. It’s 42 over…',o:['10','100','1000'],r:1,w:['The 2 is one place past the tenths.','','That’s one place too far.']},{t:6.5,q:'And 0.625? It’s 625 over…',o:['10','100','1000'],r:2,w:['Look at its last digit. Which place is it in?','Look at its last digit. Which place is it in?','']}],draw:dec1,dur:8.4},
+    {n:'3/8',sm:1,ask:'Do you think the decimal for 3/8 will stop, or repeat forever?',opts:['The decimal stops','The decimal repeats'],right:0,why:{1:'It stops after 3 digits: 0.375.'},stops:[{t:3.6,pic:1,q:'How many 5s turn these 2s into 10s?',o:['1','3','5'],r:1,w:['Each 2 needs its own 5.','','One 5 for each 2.']},{t:5.4,q:'The bottom got three 5s. What about the top?',o:['Leave it alone','Three 5s too'],r:1,w:['Then it wouldn’t equal 3/8 anymore.','']},{t:10.6,q:'10 × 10 × 10 = ?',o:['30','100','1000'],r:2,w:['That’s 10 + 10 + 10.','That’s only two 10s.','']}],draw:two5a,dur:15},
+    {n:'5/6',sm:1,ask:'Do you think the decimal for 5/6 will stop, or repeat? (6 = 2 × 3)',opts:['The decimal stops, because 6 is even','The decimal repeats, because of the 3','The decimal stops, because 5 is on top'],right:1,brief:1,why:{0:'6 is even, but it also has a 3.',2:'The bottom decides, not the top.'},stops:[{t:3.8,q:'3 times which whole number is 10?',o:['3','4','None'],r:2,w:['3 × 3 = 9. One short.','3 × 4 = 12. Too big.','']}].concat(DIV56.stops.slice(1)),draw:two5b,dur:DIV56.end+2.4}],
+    rule:['Only <code>2</code>s and <code>5</code>s on the bottom? The decimal stops.<br>Anything else down there? The decimal repeats.','Simplify first! <code>3/12 = 1/4</code>, so its decimal stops.']},
   rootfrac:{title:'Roots of fractions',steps:[
     {n:'√(4/9)',ask:'What number times itself makes 4/9?',opts:['2/3','2/9','It’s irrational'],right:0,why:{1:'2/9 × 2/9 = 4/81, not 4/9.',2:'It looks irrational, but 2/3 × 2/3 is exactly 4/9.'},stops:[{side:1,t:4.8,q:'How many thirds long is one side?',o:['2','3','4'],r:0,w:['','The whole side is 3 thirds. Look at the red.','4 is how many pieces there are.']},{side:1,t:6.9,q:'So what is √4 over √9?',o:['4/9','2/3','2/9'],r:1,w:['Take the root of each: √4 = 2 and √9 = 3.','','Both parts get a root: √9 = 3.']}],draw:rootFrac1,dur:9.3},
     {n:'√(2/9)',ask:'Now the top is 2. What is it?',opts:['1/9','1/3','It’s irrational'],right:2,why:{0:'1/9 × 1/9 = 1/81, not 2/9.',1:'1/3 × 1/3 = 1/9, not 2/9.'},stops:[{side:1,t:4.6,q:'This red square’s area is…',o:['1/9','2/9','4/9'],r:1,w:['It’s made of 2 pieces.','','It’s made of 2 pieces, cut up.']},{side:1,t:7.5,q:'Where does its side stop?',o:['At 1/3','Between them','At 2/3'],r:1,w:['Look at the gold arrow. It’s past 1/3.','','Look at the gold arrow. It’s not that far.']}],draw:rootFrac2,dur:12.3}],
@@ -311,7 +434,7 @@ var css=document.createElement('style');css.textContent=[
 '.nl-foot button{font-size:1em;padding:0.18em 0.7em;border-radius:12px;min-width:0;white-space:nowrap;}.nl .nx{background:#ffd700;border-color:#ffd700;color:#14141f;}.nl .nx:hover{background:#ffe96b;}',
 '.nl-v{display:inline-flex;align-items:stretch;vertical-align:middle;font-family:"Space Mono",monospace;font-weight:700;line-height:1.05;margin:0 0.12em;}.nl-v>span{display:inline-flex;flex-direction:column;}.nl-v b{padding:0 0.18em;font-weight:700;font-size:0.8em;}.nl-v b+b{border-top:0.07em solid currentColor;}.nl-v.rt>span{border-top:0.08em solid currentColor;padding:0.04em 0.06em 0;}.nl-v i{display:block;width:0.62em;font-size:1em;color:transparent;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M2 62 L12 54 L24 97 L39 3%27 fill=%27none%27 stroke=%27%23f4f4fb%27 stroke-width=%275%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;}',
 '.nl-r.b .nl-v i{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 100%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M2 62 L12 54 L24 97 L39 3%27 fill=%27none%27 stroke=%27%23ffd700%27 stroke-width=%275%27/%3E%3C/svg%3E");}',
-'.nl-stop{position:absolute;left:50%;bottom:1.5vh;transform:translateX(-50%);width:max-content;max-width:94vw;background:#17123a;border:3px solid #ffd700;border-radius:22px;padding:1.4vh 2.4vw;text-align:center;font-size:min(4.8vh,3vw);line-height:1.2;box-shadow:0 0 5vh rgba(0,0,0,0.8);}.nl-stop.side{left:71%;max-width:56vw;bottom:5vh;}.nl-stop .nl-o{margin:1.2vh 0 0.6vh;gap:1.4vw;}.nl-stop button{font-size:min(4.6vh,2.9vw);padding:0.25em 0.8em;min-width:3.2em;}.nl-stop .h{min-height:1.25em;font-size:0.82em;color:#ff9fb4;}.nl-stop button.bad{background:#5a2036;border-color:#ff8fae;opacity:0.6;}.nl-stop button.ok{background:#167a52;border-color:#35e39d;}',
+'.nl-stop{position:absolute;left:50%;bottom:1.5vh;transform:translateX(-50%);width:max-content;max-width:94vw;background:#17123a;border:3px solid #ffd700;border-radius:22px;padding:1.4vh 2.4vw;text-align:center;font-size:min(4.8vh,3vw);line-height:1.2;box-shadow:0 0 5vh rgba(0,0,0,0.8);}.nl-stop.left{left:27.5%;max-width:53vw;bottom:7vh;font-size:min(4vh,2.4vw);}.nl-stop.left button{font-size:min(4.2vh,2.6vw);}.nl-o.sm button{font-size:min(4.8vh,3vw)!important;}.nl-o.sm{gap:1.4vh 1.6vw;}.nl-stop.side{left:71%;max-width:56vw;bottom:5vh;}.nl-stop .nl-o{margin:1.2vh 0 0.6vh;gap:1.4vw;}.nl-stop button{font-size:min(4.6vh,2.9vw);padding:0.25em 0.8em;min-width:3.2em;}.nl-stop .h{min-height:1.25em;font-size:0.82em;color:#ff9fb4;}.nl-stop button.bad{background:#5a2036;border-color:#ff8fae;opacity:0.6;}.nl-stop button.ok{background:#167a52;border-color:#35e39d;}',
 '.nl-stop.pic{padding-right:calc(2.4vw + 27vh);}.nl-pair{position:absolute;right:2.4vw;top:50%;margin-top:-10vh;width:24vh;height:20vh;border-left:3px solid #4a4a6c;font-family:"Space Mono",monospace;font-size:7vh;}.nl-pair i,.nl-pair u{position:absolute;font-style:normal;text-decoration:none;}.nl-pair i{left:2.6vh;width:8.6vh;height:7.8vh;line-height:7.8vh;border-radius:1.8vh;color:#14141f;}.nl-pair .a{top:1vh;background:#6cb2ff;}.nl-pair .b{top:11.2vh;background:#ffd700;animation:nlB 3.4s infinite;}.nl-pair em{position:absolute;left:1.4vh;top:0;width:11vh;height:20vh;box-sizing:border-box;border:0.6vh solid #35e39d;border-radius:2.4vh;animation:nlE 3.4s infinite;}.nl-pair s{position:absolute;left:5.2vh;top:8.3vh;width:3.4vh;height:3.4vh;line-height:3.1vh;border-radius:50%;background:#14141f;color:#fff;font-size:3.4vh;text-decoration:none;animation:nlE 3.4s infinite;}.nl-pair u{left:13.2vh;top:6vh;color:#35e39d;font-size:5.4vh;white-space:nowrap;letter-spacing:-0.08em;animation:nlE 3.4s infinite;}@keyframes nlB{0%,15%{transform:translate(9vh,2vh);opacity:0.25;}38%,100%{transform:none;opacity:1;}}@keyframes nlE{0%,42%{opacity:0;transform:scale(0.8);}52%,96%{opacity:1;transform:none;}100%{opacity:0;}}',
 '.nl-p{font-size:0.6em;line-height:0;vertical-align:0.62em;font-family:"Space Mono",monospace;letter-spacing:-0.04em;}.nl-n{white-space:nowrap;}',
 '.nl-ch{font-family:"Space Mono",monospace;}.nl-ch b{display:inline-block;background:#6cb2ff;color:#14141f;border-radius:0.25em;padding:0 0.35em;margin:0 0.12em;}',
@@ -335,9 +458,14 @@ function open(id,done,o){
   if(window.LessonProgress.load()[id]&&!(o&&o.again))return done();
   S={id:id,L:l,i:0,done:done,guess:[],root:el('div','nl')};S.root.id='number-lesson';document.body.appendChild(S.root);ask();
 }
+// the page after a number's picture: one scene, no guess screen, no song. o: {quiz: ask its questions, note: html, label: the yellow button, lesson: id}
+function how(l,o,done){
+  if(S||!HOWTO[l])return false;var q=HOWTO[l]();if(!o.quiz)q.stops=[];
+  S={id:null,one:o,L:{title:'',steps:[q]},i:0,done:done,guess:[],root:el('div','nl')};S.root.id='number-lesson';document.body.appendChild(S.root);play();return true;
+}
 function ask(){
   var q=S.L.steps[S.i];stop();
-  S.root.innerHTML='<div class="nl-in"><div class="nl-k">'+S.L.title+' · '+(S.i+1)+' of '+S.L.steps.length+'</div><div class="nl-n">'+V(q.n)+'</div><div class="nl-q">'+M(q.ask)+'</div><div class="nl-o"></div><div class="nl-free">Make your best guess. It costs nothing.</div></div>';
+  S.root.innerHTML='<div class="nl-in"><div class="nl-k">'+S.L.title+' · '+(S.i+1)+' of '+S.L.steps.length+'</div><div class="nl-n">'+V(q.n)+'</div><div class="nl-q">'+M(q.ask)+'</div><div class="nl-o'+(q.sm?' sm':'')+'"></div><div class="nl-free">Make your best guess. It costs nothing.</div></div>';
   var box=S.root.querySelector('.nl-o');q.opts.forEach(function(x,i){var b=el('button','',M(x));b.type='button';b.onclick=function(){pick(i);};box.appendChild(b);});
 }
 function line(){var q=S.L.steps[S.i],g=S.guess[S.i];return g===q.right?'<span class="g">You called it!</span>':q.brief?'<span class="w">'+M(q.why[g])+'</span>':'<span class="w">You said '+(/^It’s /.test(q.opts[g])?'irrational':/^[A-Z]/.test(q.opts[g])?q.opts[g].charAt(0).toLowerCase()+q.opts[g].slice(1):M(q.opts[g]))+'. '+M(q.why[g])+'</span>';}
@@ -369,7 +497,7 @@ function loop(now){
 }
 var PAIR='<div class="nl-pair"><span><i class="a">2</i><i class="b">5</i><em></em><s>×</s></span><u>= 10</u></div>'; // a small picture that keeps showing: a 2 and a 5 make a 10
 function halt(p){ // the picture holds still until the question has a right answer
-  S.wait=p;S.n++;S.foot.innerHTML='';var d=el('div','nl-stop'+(p.side?' side':'')+(p.pic?' pic':''),(p.pic?PAIR:'')+'<div>'+M(p.q)+'</div><div class="nl-o"></div><div class="h"></div>'),o=d.querySelector('.nl-o');
+  S.wait=p;S.n++;S.foot.innerHTML='';var d=el('div','nl-stop'+(p.side?' side':p.left?' left':'')+(p.pic?' pic':''),(p.pic?PAIR:'')+'<div>'+M(p.q)+'</div><div class="nl-o"></div><div class="h"></div>'),o=d.querySelector('.nl-o');
   p.o.forEach(function(x,i){var b=el('button','',M(x));b.type='button';b.onclick=function(){
     if(i!==p.r){b.disabled=true;b.className='bad';d.querySelector('.h').innerHTML=M(p.w[i]);return;}
     b.className='ok';d.querySelector('.h').innerHTML='<span style="color:#35e39d">Yes!</span>';[].forEach.call(o.children,function(z){z.onclick=null;});var me=S;setTimeout(function(){if(S!==me||S.wait!==p)return;d.remove();S.wait=null;S.last=performance.now();S.foot.innerHTML='<span style="color:#9a9abf">click to skip ahead</span>';},650);
@@ -380,11 +508,14 @@ function paint(){
   var z=Math.min(w/1600,h/960);cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.setTransform(z,0,0,z,(w-1600*z)/2,(h-960*z)/2);S.L.steps[S.i].draw(S.t);
 }
 function finishScene(){
-  S.end=true;if(window.DigitSong&&!S.manual)window.DigitSong.play(S.L.steps[S.i].song||S.L.steps[S.i].n); // the number sings its answer
+  S.end=true;if(S.one){S.foot.innerHTML=(S.one.note||'')+'<button type="button" class="rp">↻ Again</button>'+(S.one.lesson?'<button type="button" class="ls">📖 Watch the lesson</button>':'')+'<button type="button" class="nx">'+S.one.label+'</button>';S.foot.querySelector('.rp').onclick=play;S.foot.querySelector('.nx').onclick=next;if(S.one.lesson)S.foot.querySelector('.ls').onclick=function(){var id=S.one.lesson;leave();open(id,function(){},{again:true});};return;}
+  if(window.DigitSong&&!S.manual)window.DigitSong.play(S.L.steps[S.i].song||S.L.steps[S.i].n); // the number sings its answer
   S.foot.innerHTML=line()+'<button type="button" class="rp">↻ Again</button><button type="button" class="nx">Next ▶</button>';
   S.foot.querySelector('.rp').onclick=play;S.foot.querySelector('.nx').onclick=next;
 }
+function leave(){var s=S;stop();s.root.remove();S=null;return s;}
 function next(){
+  if(S.one)return leave().done();
   if(window.DigitSong)window.DigitSong.stop();
   S.i++;if(S.i<S.L.steps.length)return ask();
   stop();S.root.innerHTML='<div class="nl-in"><div class="nl-k">Remember</div><div class="nl-r">'+V(S.L.rule[0])+'</div><div class="nl-r b">'+V(S.L.rule[1])+'</div><div class="nl-o"><button type="button" class="nx">Got it ▶</button></div></div>';
@@ -405,7 +536,8 @@ window.addEventListener('keydown',function(e){ // Space or Enter = the yellow bu
   if(S.wait)return;var b=S.root.querySelector('.nx');if(b)b.click();else if(cv&&cv.isConnected&&!S.end)cv.click();
 },true);
 
-window.NumberLesson={open:open,has:function(id){return!!L[id];},list:function(){return Object.keys(L).map(function(id){return{id:id,title:L[id].title,top:!!L[id].top};});},seen:function(id){return!!window.LessonProgress.load()[id];},get running(){return S?S.id:null;}};
-window.__lessons={L:L,pick:function(i){pick(i);},next:function(){next();},get S(){return S;},frame:function(t){S.manual=true;S.t=t;paint();if(t>=S.L.steps[S.i].dur&&!S.end)finishScene();}};
+window.NumberLesson={open:open,how:how,hasHow:function(l){return!!HOWTO[l];},has:function(id){return!!L[id];},list:function(){return Object.keys(L).map(function(id){return{id:id,title:L[id].title,top:!!L[id].top};});},seen:function(id){return!!window.LessonProgress.load()[id];},get running(){return S?S.id||'how':null;}};
+window.__lessons={L:L,pick:function(i){pick(i);},next:function(){next();},get S(){return S;},how:how,HOWTO:HOWTO,frame:function(t){S.manual=true;S.t=t;paint();if(t>=S.L.steps[S.i].dur&&!S.end)finishScene();}};
 var q=P.get('lesson');if(q)setTimeout(function(){open(q,function(){},{again:true});},400); // test link: &lesson=rootfrac
+var qh=P.get('how');if(qh)setTimeout(function(){how(qh.replace('root','√').replace('cube','∛'),{quiz:true,note:'',label:'Back ▶'},function(){});},400); // test link: &how=root2, &how=1/3, &how=cube16
 })();

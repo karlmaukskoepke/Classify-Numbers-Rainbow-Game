@@ -40,29 +40,17 @@ var ITEMS=[
 ];
 // ── HOW TO SEE IT ── the page after each picture: the math, line by line. [a|b] = a fraction, √{…} = a root.
 // m = the line, m0 = the line before its question is answered, n = the note beside it (two notes point at the top and the bottom), q = the question, right choice first, w = why the others miss
-function perfect(a,b,c){return{m0:'? × ? = '+a,m:b+' × '+b+' = '+a,n:a+' is a perfect square.',q:'What number times itself makes '+a+'?',o:c[0],w:c[1]};}
-function between(n,k,d){return{r:[{m:k+' × '+k+' = '+k*k,n:'Too small'},{m:(k+1)+' × '+(k+1)+' = '+(k+1)*(k+1),n:'Too big'},{m0:'√{'+n+'} = ?',m:'√{'+n+'} = '+d+'…',n:n+' is not a perfect square.',q:'Is '+n+' a perfect square?',o:['No','Yes'],w:['','No whole number times itself makes '+n+'.']}],e:'Not a perfect square, so no fraction makes it.'};}
-var AGAIN=['Start over','Stop'],ZERO=['','To stop, you need 0 left over.'],LOW={n:'Already in lowest terms'};
+var LOW={n:'Already in lowest terms'};
 var HOW={
   '7':{r:[{m0:'7 = [7|?]',m:'7 = [7|1]',n:'Any whole number can go over 1.',q:'What goes under the 7?',o:['1','7','0'],w:['','7/7 is just 1.','You can’t divide by 0.']}],e:'It’s a fraction.'},
-  '√49':{r:[perfect(49,7,[['7','6','8'],['','6 × 6 = 36','8 × 8 = 64']]),{m:'√{49} = 7 = [7|1]'}],e:'It’s a fraction.'},
-  '3/4':{r:[{m0:'4 × ? = 100',m:'4 × 25 = 100',n:'Turn the bottom into 100.',q:'4 times what makes 100?',o:['25','20','50'],w:['','4 × 20 = 80','4 × 50 = 200']},{m:'[3 × 25|4 × 25] = [75|100] = 0.75',n:'It stops.'}],e:'It’s a fraction.'},
-  '1/8':{r:[{m0:'8 × ? = 1000',m:'8 × 125 = 1000',n:'10 and 100 don’t work, but 1000 does.',q:'8 times what makes 1000?',o:['125','100','250'],w:['','8 × 100 = 800','8 × 250 = 2000']},{m:'[1 × 125|8 × 125] = [125|1000] = 0.125',n:'It stops.'}],e:'It’s a fraction.'},
-  '3/8':{r:[{m:'8 = 2 × 2 × 2',n:'Only 2s, so it stops.'},{m:'[3 × 125|8 × 125] = [375|1000] = 0.375'}],e:'It’s a fraction.'},
-  '1/3':{r:[{m:'10 ÷ 3 = 3 r 1',n:'1 left over'},{m:'10 ÷ 3 = 3 r 1',n:'1 left over again'},{m0:'[1|3] = 0.33?',m:'[1|3] = 0.333…',n:'It repeats.',q:'It’s 1 again. What will the digits do?',o:['Keep giving 3','Stop'],w:ZERO}],e:'It repeats, and it’s a fraction.'},
-  '1/7':{r:[{m:'1 → 3 → 2 → 6 → 4 → 5 → 1',n:'What’s left over at each step of 1 ÷ 7'},{m0:'[1|7] = 0.142857?',m:'[1|7] = 0.142857 142857…',n:'It repeats.',q:'The 1 came back. What will the digits do?',o:AGAIN,w:ZERO}],e:'It repeats, and it’s a fraction.'},
-  '5/11':{r:[{m:'50 ÷ 11 = 4 r 6',n:'6 left over'},{m:'60 ÷ 11 = 5 r 5',n:'5 left over, and we started with 5'},{m0:'[5|11] = 0.45?',m:'[5|11] = 0.454545…',n:'It repeats.',q:'The 5 came back. What will the digits do?',o:AGAIN,w:ZERO}],e:'It repeats, and it’s a fraction.'},
-  '√7':between(7,2,'2.6'),'√2':between(2,1,'1.4'),'√11':between(11,3,'3.3'),
   '0.1010010001…':{r:[{m:'0.1 01 001 0001…',n:'Cut it after every 1.'},{m0:'1, 01, 001, 0001…',m:'1, 01, 001, 0001…',n:'One more 0 each time',q:'Is it the same block every time?',o:['No','Yes'],w:['','Count the 0s in each block.']}],e:'It never stops, and no block repeats.'},
   'π':{r:[{m:'3.14 = [314|100]',n:'Close to π, but not π'},{m:'[22|7] = 3.1428…',n:'Close to π, but not π'},{m0:'π = 3.1415…',m:'π = 3.1415…',n:'No fraction lands on it.',q:'Does any fraction land on π exactly?',o:['No','Yes'],w:['','Mathematicians proved that none of them do.']}],e:'It never stops, and no block repeats.'},
   '√(4/9)':{r:[Object.assign({m:'[4|9]'},LOW),{m:'√{[4|9]} = [√{4}|√{9}]',n:['4 is a perfect square','9 is a perfect square']},{m:'[√{4}|√{9}] = [2|3]'}],e:'Both are perfect squares, so it’s a fraction.'},
   '√(1/4)':{r:[Object.assign({m:'[1|4]'},LOW),{m:'√{[1|4]} = [√{1}|√{4}]',n:['1 is a perfect square','4 is a perfect square'],q:'Which ones are perfect squares?',o:['Both','Only 1','Only 4'],w:['','2 × 2 = 4, so 4 is one too.','1 × 1 = 1, so 1 is one too.']},{m:'[√{1}|√{4}] = [1|2]'}],e:'Both are perfect squares, so it’s a fraction.'},
   '√(2/3)':{r:[Object.assign({m:'[2|3]'},LOW),{m:'√{[2|3]} = [√{2}|√{3}]',n:['2 is not a perfect square','3 is not a perfect square'],q:'Which ones are perfect squares?',o:['Neither one','Only 2','Only 3'],w:['','1 × 1 = 1 and 2 × 2 = 4. Nothing lands on 2.','1 × 1 = 1 and 2 × 2 = 4. Nothing lands on 3.']}],e:'In lowest terms, the top and the bottom both have to be perfect squares.',tip:'Why simplify first? √{[2|8]} = √{[1|4]} = [1|2]'},
-  '22/7':{r:[{m:'[22|7] = 3.142857…',n:'It repeats.'},{m0:'π = 3.141592…',m:'π = 3.141592…',n:'Close, but not equal',q:'Is 22/7 equal to π?',o:['No','Yes'],w:['','Look at the third decimal place.']}],e:'It’s a fraction. π isn’t.'},
   '3.14':{r:[{m0:'3.14 = [314|?]',m:'3.14 = [314|100]',n:'2 decimal places, so hundredths',q:'What goes on the bottom?',o:['100','10','1000'],w:['','314/10 = 31.4','314/1000 = 0.314']}],e:'It stops, so it’s a fraction.'},
   '∛27':{r:[{m:'3 × 3 × 3 = 27',n:'27 is a perfect cube.'},{m:'∛{27} = 3 = [3|1]'}],e:'It’s a fraction.'},
   '∛−8':{r:[{m0:'−2 × −2 × −2 = ?',m:'−2 × −2 × −2 = −8',n:'Three negatives make a negative.',q:'What does it make?',o:['−8','8','−6'],w:['','−2 × −2 = 4. Then 4 × −2 is negative.','That’s adding. This is multiplying.']},{m:'∛{−8} = −2 = [−2|1]'}],e:'It’s a fraction.'},
-  '∛16':{r:[{m:'2 × 2 × 2 = 8',n:'Too small'},{m:'3 × 3 × 3 = 27',n:'Too big'},{m0:'∛{16} = ?',m:'∛{16} = 2.5…',n:'16 is not a perfect cube.',q:'Is 16 a perfect cube?',o:['No','Yes'],w:['','It’s a perfect square: 4 × 4. But 4 × 4 × 4 = 64.']}],e:'Not a perfect cube, so no fraction makes it.'},
   '√−4':{r:[{m:'2 × 2 = 4',n:'Not −4'},{m:'−2 × −2 = 4',n:'Not −4'},{m:'? × ? = −4',n:'Nothing works.'}],e:'Not rational. Not irrational. Not a real number.',k:'not real'},
   '−√4':{r:[{m0:'√{4} = ?',m:'√{4} = 2',n:'Find the root first.',q:'What is √4?',o:['2','−2','16'],w:['','The √ sign asks for the positive root.','4 × 4 = 16. Go the other way: ? × ? = 4.']},{m:'−√{4} = −2 = [−2|1]',n:'Then make it negative.'}],e:'It’s a fraction.'},
   '5/0':{r:[{m:'[10|5] = 2',n:'because 5 × 2 = 10'},{m:'[5|0] = ?',n:'0 × ? = 5. Nothing works.'}],e:'Not rational. Not irrational. Not a real number.',k:'undefined'},
@@ -318,6 +306,12 @@ function fact(it,guess){ // how to see it: one line at a time. The first time, o
   var irr=it.a.slice(0,3)==='irr',kind=irr?'irrational':'rational',fresh=!lit(it),h=HOW[it.l];DS.stop();
   if(fresh){awake[it.l]=1;window.GalleryProgress.save(awake);G.woke();hatch();}
   var g=guess?(guess===kind?'<span style="color:#35e39d">You called it!</span>':'<span style="color:#ff9fb4">You said '+guess+'.</span>'):'';
+  function finish(){
+    var was=ropes.filter(function(r){return r.it===it;})[0];shut();
+    if(was&&fresh){was.lit=true;words();if(!DS.on)sBtn.classList.add('ask');last=performance.now();setTimeout(function(){waves.push({x:was.x0,y:was.tagY+60,t:0,s:0.35});playTune(was);},80);
+      window.DragonHome.cheer();setTimeout(window.DragonHome.hatchNext,1200);}
+  }
+  shut();if(window.NumberLesson&&window.NumberLesson.how(it.l,{quiz:fresh,note:g,label:fresh?'Hang it up ▶':'Back ▶',lesson:it.les},finish))return; // the moving pages live in js/lessons.js
   var c=screen('<div class="hh"><span>How to see it</span>'+g+'</div><div class="hr"></div><div class="hz"><div class="he"></div><div class="hq"></div></div><div class="row hb">'+(it.les?'<button type="button" class="ls">📖 Watch the lesson</button>':'')+'<button type="button" class="y">'+(fresh?'Hang it up ▶':'Back ▶')+'</button></div>');
   var box=c.querySelector('.hr'),ask=c.querySelector('.hq'),n=0,wait=fresh?1100:650,y=c.querySelector('.y');y.style.visibility=fresh?'hidden':'';
   function note(r){return!r.n?'':typeof r.n==='string'?'<span>'+M(r.n)+'</span>':r.n.map(function(x){return'<span class="'+(/ not /.test(x)?'no':'ok')+'">◀ '+M(x)+'</span>';}).join('');}
@@ -337,11 +331,7 @@ function fact(it,guess){ // how to see it: one line at a time. The first time, o
   var he=c.querySelector('.he');he.className='he off';he.innerHTML='<b style="color:'+(h.k?'#dfe4ff':irr?'#ff9f43':'#35e39d')+'">'+(h.k||kind)+'</b><div>'+M(h.e)+'</div>'+(h.tip?'<small>'+X(h.tip)+'</small>':'');
   setTimeout(more,250);
   if(it.les)c.querySelector('.ls').onclick=function(){shut();window.NumberLesson.open(it.les,function(){},{again:true});};
-  y.onclick=function(){
-    var was=ropes.filter(function(r){return r.it===it;})[0];shut();
-    if(was&&fresh){was.lit=true;words();if(!DS.on)sBtn.classList.add('ask');last=performance.now();setTimeout(function(){waves.push({x:was.x0,y:was.tagY+60,t:0,s:0.35});playTune(was);},80);
-      window.DragonHome.cheer();setTimeout(window.DragonHome.hatchNext,1200);}
-  };
+  y.onclick=finish;
 }
 window.addEventListener('keydown',function(e){
   if(!card||document.getElementById('rd3x'))return;
