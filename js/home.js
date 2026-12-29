@@ -54,12 +54,12 @@ var FIX={
     {q:'Why is √81 rational?',o:[['9 × 9 = 81','A whole number times itself makes 81.'],['81 is odd','15 is odd too, and √15 is irrational.'],['All roots are rational','√2 is a root, and it’s irrational.']]},
     {q:'√50 is between…',o:[['7 and 8','7 × 7 = 49 and 8 × 8 = 64.'],['5 and 10','Closer! 7 × 7 = 49 is just under 50.'],['24 and 26','25 is half of 50. A root is not a half.']]},
     {q:'Which root is irrational?',o:[['√40','6 × 6 = 36 and 7 × 7 = 49. Nothing lands on 40.'],['√64','8 × 8 = 64.'],['√100','10 × 10 = 100.']]}]},
-  stops:{t:'Stop or repeat?',les:'twofive',qs:[
+  stops:{t:'Will the decimal stop or repeat?',les:'twofive',qs:[
     {q:'Whose decimal stops?',o:[['3/8','8 = 2 × 2 × 2. Only 2s!'],['5/6','6 = 2 × 3. The 3 makes it repeat.'],['2/7','7 has no 2s or 5s in it.']]},
     {q:'Whose decimal repeats?',o:[['4/9','9 = 3 × 3. No 2s or 5s, so 0.444…'],['7/20','20 = 2 × 2 × 5, so it stops: 0.35.'],['9/10','10 = 2 × 5, so it stops: 0.9.']]},
-    {q:'Why does 6/15 stop?',o:[['It equals 2/5','Simplify first! 2/5 = 0.4.'],['15 ends in 5','1/15 ends in 5 too, and it repeats.'],['It doesn’t stop','6/15 = 2/5 = 0.4.']]},
-    {q:'Which bottom number makes 1/? repeat?',o:[['12','12 = 2 × 2 × 3. The 3 makes it repeat.'],['16','16 = 2 × 2 × 2 × 2. Only 2s, so it stops.'],['25','25 = 5 × 5. Only 5s, so it stops.']]},
-    {q:'What does 3/12 do?',o:[['Stops','Simplify first! 3/12 = 1/4 = 0.25.'],['Repeats','12 has a 3 in it, but it cancels: 3/12 = 1/4.'],['Never settles','A fraction always stops or repeats.']]}]},
+    {q:'Why does the decimal for 6/15 stop?',o:[['It equals 2/5','Simplify first! 2/5 = 0.4.'],['15 ends in 5','1/15 ends in 5 too, and it repeats.'],['It doesn’t stop','6/15 = 2/5 = 0.4.']]},
+    {q:'Which bottom number makes the decimal for 1/? repeat?',o:[['12','12 = 2 × 2 × 3. The 3 makes it repeat.'],['16','16 = 2 × 2 × 2 × 2. Only 2s, so it stops.'],['25','25 = 5 × 5. Only 5s, so it stops.']]},
+    {q:'What does the decimal for 3/12 do?',o:[['Stops','Simplify first! 3/12 = 1/4 = 0.25.'],['Repeats','12 has a 3 in it, but it cancels: 3/12 = 1/4.'],['Never settles','A fraction always stops or repeats.']]}]},
   loop:{t:'Repeating decimals',qs:[
     {q:'0.272727… is…',o:[['rational','It loops, so it’s a fraction: 3/11.'],['irrational','Never ending is fine. It loops, so it’s a fraction: 3/11.'],['a whole number','It’s between 0 and 1.']]},
     {q:'Which one is irrational?',o:[['√5','2 × 2 = 4 and 3 × 3 = 9. Its digits never loop.'],['0.555…','It loops: 5/9.'],['5/9','It’s already a fraction.']]},
