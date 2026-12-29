@@ -19,7 +19,7 @@ var ITEMS=[
   {l:'1/7',a:'frac-rep',long:1},
   {l:'√7',a:'irr-sqrt',long:1},
   {l:'1/3',a:'frac-rep',long:1},
-  {l:'√2',a:'irr-sqrt',long:1},
+  {l:'√5',a:'irr-sqrt',long:1},
   {l:'5/11',a:'frac-rep',long:1},
   {l:'√11',a:'irr-sqrt',long:1},
   {l:'0.1010010001…',a:'irr-dec',long:1},
@@ -62,7 +62,7 @@ function X(s){ // [a|b] and √{…} into tall fractions and roots
 }
 function name(l){return X(l.replace(/√\((\d+)\/(\d+)\)/,'√{[$1|$2]}').replace(/^(\d+)\/(\d+)$/,'[$1|$2]').replace(/([√∛])([−\d]+)$/,'$1{$2}'));}
 var COL={whole:'#4fb4f0','frac-term':'#2ecc8e','frac-rep':'#a596ff','irr-sqrt':'#ff9f43','irr-dec':'#ff7f9d',neither:'#dfe4ff'};
-var ORDER=['1/7','√7','1/3','√2','5/11','√11','0.1010010001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
+var ORDER=['1/7','√7','1/3','√5','5/11','√11','0.1010010001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
 var G=window.HomeGate;
 
 // digits of one number: head (before any loop), loop (the repeating block), more = goes on forever
@@ -90,6 +90,7 @@ window.GalleryProgress=window.GalleryProgress||{ // {'1/7':1, ...}
 if(P.get('fresh')==='1')window.GalleryProgress.save({});
 var ALL=P.get('awake')==='all',awake=window.GalleryProgress.load();
 if(awake['0.101001…']){awake['0.1010010001…']=1;delete awake['0.101001…'];window.GalleryProgress.save(awake);} // its old, shorter name
+if(awake['√2']){awake['√5']=1;delete awake['√2'];window.GalleryProgress.save(awake);} // √5 took the place of √2 on 12/29
 function lessonSeen(id){return!!(window.NumberLesson&&window.NumberLesson.seen(id));}
 function tiers(){try{return Object.keys(window.RoundProgress.load()||{}).length;}catch(e){return 0;}}
 function here(it){return ALL||!it.s||G.levels()>=(it.s==='neither'?12:6)||(it.s!=='tier1'&&lessonSeen(it.s));} // the second dozen comes with tier 1, the strange ones with tier 2
