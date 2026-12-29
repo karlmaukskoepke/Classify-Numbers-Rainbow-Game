@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Filter check</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;box-sizing:border-box;background:#14101f;color:#f4f4fb;font:700 24px/1.35 system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:clamp(40px,8vw,84px);line-height:1.1}
+ul{list-style:none;margin:0;padding:0;text-align:left;font-size:clamp(20px,3vw,30px)}li{margin:10px 0}
+small{display:block;color:#b9b9d6;font-size:18px;font-weight:500;max-width:34em}
+.ok{color:#35e39d}.no{color:#ff8fae}button{font:inherit;padding:10px 26px;border-radius:14px;border:3px solid #7a6cff;background:#2a2360;color:#fff;cursor:pointer}
+</style></head><body>
+<h1 id="big">Checking…</h1><ul id="list"></ul>
+<small id="note">This page asks Google’s database servers to answer. It sends nothing about you and saves nothing.</small>
+<button id="again">Check again</button>
+<script>
+// Each address is one the login will need. A made-up key gets a refusal from Google in Google's own format: that refusal proves the filter let us through.
+var T=[['Sign-in','https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=filter-check',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}],
+['Staying signed in','https://securetoken.googleapis.com/v1/token?key=filter-check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token=x'}],
+['Saved games','https://firestore.googleapis.com/v1/projects/filter-check/databases/(default)/documents/x/y',{}]];
+var $=function(i){return document.getElementById(i);};
+async function one(t){
+  var c=new AbortController(),k=setTimeout(function(){c.abort();},10000),t0=performance.now();
+  try{var r=await fetch(t[1],Object.assign({signal:c.signal,cache:'no-store'},t[2])),j=await r.json();if(Array.isArray(j))j=j[0];return{ok:!!(j&&j.error&&j.error.code),ms:Math.round(performance.now()-t0)};}
+  catch(e){return{ok:false,ms:Math.round(performance.now()-t0)};}finally{clearTimeout(k);}
+}
+async function run(){
+  $('big').textContent='Checking…';$('big').className='';$('list').innerHTML='';$('again').disabled=true;var all=true;
+  for(var i=0;i<T.length;i++){var r=await one(T[i]),li=document.createElement('li');all=all&&r.ok;li.className=r.ok?'ok':'no';li.textContent=(r.ok?'✓ ':'✗ ')+T[i][0]+': '+(r.ok?'answered in '+(r.ms/1000).toFixed(2)+' seconds':'no answer');$('list').appendChild(li);}
+  $('big').textContent=all?'It works here':'Something is blocked';$('big').className=all?'ok':'no';$('again').disabled=false;
+}
+$('again').onclick=run;run();
+</script></body></html>
