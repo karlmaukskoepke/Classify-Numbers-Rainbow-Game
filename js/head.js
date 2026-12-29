@@ -10,6 +10,7 @@
      gulp        0 to 1: a lump that slides down the neck. Leave it out when nothing is swallowed
      dizzy       true = spiral eyes     shut   true = eyes closed (chewing, enjoying)       look  -1 to 1: where the eyes point
      item        {z, draw(cx, x, y, u)} = something held in the mouth, drawn between the teeth. z: 0.6 deep, 1.7 at the tip
+     neck        false = the head alone
      fade        [y0, y1]: the neck melts away between these two heights    skin  an id, else the picked dragon
    });
    m = {mx, my} the tip of the mouth, {tx, ty} the throat, {dx, dy} the direction it blows.
@@ -72,7 +73,8 @@ function draw(cx,o){
   function project(v){var k=7/(7-v[2]);return[o.x+v[0]*U*k,o.y-v[1]*U*k,k];}
   function skull(v){return turn(v,yaw,pitch-lift);}
   for(i=0;i<Q.length;i++){
-    var q=Q[i],a=q.p.map(function(v,k){
+    var q=Q[i];if(o.neck===false&&q.nk)continue; // another body brings its own neck (js/flyer.js)
+    var a=q.p.map(function(v,k){
       if(q.nk&&o.gulp!=null){var e=k<2?0:1,d=(q.nk[e]/4-o.gulp*1.15)/0.17,g=1+0.42*Math.exp(-d*d),c=q.ax[e];v=[c[0]+(v[0]-c[0])*g,v[1],c[2]+(v[2]-c[2])*g];}
       var j=q.gv?q.gv[k]:q.g,w=q.w?(k<2?q.w[0]:q.w[1]):1;return turn(j?jaw(v,op):v,yaw*w,(pitch-(j?0:lift))*w);});
     var n=norm(cross(sub(a[1],a[0]),sub(a[3],a[0]))),mid=[0,1,2].map(function(k){return(a[0][k]+a[1][k]+a[2][k]+a[3][k])/4;}),f=dot(n,norm([-mid[0],-mid[1],7-mid[2]]));

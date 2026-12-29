@@ -379,13 +379,18 @@ function drawDizzy5(ex,ey){ // spiral eye and three stars circling the head
   var a=D.tf*0.16,i;
   cx.fillStyle='#fff';cx.beginPath();cx.arc(ex,ey,R*0.33,0,6.283);cx.fill();
   cx.strokeStyle='#7a1fd1';cx.lineWidth=R*0.07;cx.beginPath();for(i=0;i<=40;i++){var q=i/40,t=a+q*13;cx.lineTo(ex+Math.cos(t)*q*R*0.29,ey+Math.sin(t)*q*R*0.29);}cx.stroke();
-  for(i=0;i<3;i++){var b=a*0.9+i*2.094,sx=Math.cos(b)*R*1.25,sy=-R*1.35+Math.sin(b)*R*0.32,k;cx.fillStyle='#ffd700';cx.beginPath();for(k=0;k<10;k++){var rr=R*(k%2?0.1:0.24),c=k*0.628+a;cx.lineTo(sx+Math.cos(c)*rr,sy+Math.sin(c)*rr);}cx.closePath();cx.fill();}
+  stars5(0,0);
+}
+function stars5(X,Y){
+  var a=D.tf*0.16,i;
+  for(i=0;i<3;i++){var b=a*0.9+i*2.094,sx=X+Math.cos(b)*R*1.25,sy=Y-R*1.35+Math.sin(b)*R*0.32,k;cx.fillStyle='#ffd700';cx.beginPath();for(k=0;k<10;k++){var rr=R*(k%2?0.1:0.24),c=k*0.628+a;cx.lineTo(sx+Math.cos(c)*rr,sy+Math.sin(c)*rr);}cx.closePath();cx.fill();}
 }
 
 // ── EAT OR BURN (rd5) ── Karl, 12/29: whatever the student flies through, the dragon does what the WORD says: RATIONAL = chomp the number, IRRATIONAL = breathe fire on it.
 // It starts just before the gate and looks the same for a right and a wrong number, so it never gives the answer away.
 var jet5=null;
-function mouth5(){var a=Math.min(Math.max((D.gnd?0:D.dr.vy*0.8)/S*0.04,-0.45),0.65),l=R*1.5;return{mx:D.dr.x+Math.cos(a)*l-Math.sin(a)*R*0.12,my:D.dr.y+Math.sin(a)*l+Math.cos(a)*R*0.12,dx:Math.cos(a),dy:Math.sin(a)};}
+function fly5(){return{x:D.dr.x,y:D.dr.y-R*0.2*D.runK,r:R*1.14,ang:Math.min(Math.max((D.gnd?0:D.dr.vy*0.8)/S*0.035,-0.36),0.5),t:D.tf/60,flap:D.tf-(D.flapT==null?-99:D.flapT),run:D.runK,step:D.tf*0.3,air:!D.gnd,open:D.jaw||0,fire:D.fire5||0,dizzy:D.dizzy>0};}
+function mouth5(){if(window.DragonFlyer)return DragonFlyer.mouth(fly5());var a=Math.min(Math.max((D.gnd?0:D.dr.vy*0.8)/S*0.04,-0.45),0.65),l=R*1.5;return{mx:D.dr.x+Math.cos(a)*l-Math.sin(a)*R*0.12,my:D.dr.y+Math.sin(a)*l+Math.cos(a)*R*0.12,dx:Math.cos(a),dy:Math.sin(a)};}
 function ash5(p,digits){ // sparks, or the digits that fly off
   var y=p.cy,x=D.dr.x+R*1.5;for(var i=0;i<(digits?16:1);i++)D.particles.push(digits?{x:x+rnd(-20,50)*S,y:y+rnd(-26,26)*S,vx:rnd(-1,3.5)*S,vy:rnd(-4.5,-1)*S,life:1,decay:0.016,sz:rnd(20,34)*S,ch:String(Math.floor(Math.random()*10)),color:RAINBOW[i%RAINBOW.length],rot:rnd(-0.4,0.4),rv:rnd(-0.06,0.06)}
     :{x:p.nx+rnd(-34,34)*S,y:y+rnd(-14,14)*S,vx:rnd(-0.5,2)*S,vy:rnd(-2.6,-0.6)*S,life:1,decay:0.035,sz:rnd(2,5)*S,spark:true,color:Math.random()<0.5?'#ff9a3d':'#7d7488'});
@@ -585,15 +590,15 @@ function moveTail(dt){
   // plus a bounded sinusoidal ripple. No spring chain, so a long tail can never whip or blow up.
   var segs=D.tailSegs;if(!segs.length)return;
   var hist=D.hist;hist.push({t:D.tf,y:D.dr.y});
-  var gap=SEG_GAP0*S,fpb=gap/speed(),horizon=segs.length*fpb+10;
+  var gap=SEG_GAP0*S,fpb=gap/speed(),back=D.r5&&window.DragonFlyer?R*2.05:0,horizon=segs.length*fpb+back/speed()+10; // the digits follow the 3D dragon's own tail
   while(hist.length>2&&hist[1].t<D.tf-horizon)hist.shift();
   var j=hist.length-1;
   for(var i=0;i<segs.length;i++){
-    var tt=D.tf-i*fpb;
+    var tt=D.tf-i*fpb-back/speed();
     while(j>0&&hist[j].t>tt)j--;
     var h0=hist[j],h1=hist[Math.min(j+1,hist.length-1)],y;
     if(tt<=h0.t||h1===h0)y=h0.y;else y=h0.y+(h1.y-h0.y)*(tt-h0.t)/(h1.t-h0.t||1);
-    segs[i].x=D.dr.x-R*0.7-i*gap;
+    segs[i].x=D.dr.x-R*0.7-back-i*gap;
     segs[i].y=y+waveOff(i)+TAIL_GRAVITY*i*i*0.05*S;
   }
 }
@@ -766,6 +771,7 @@ function drawHead(x,y,vy){
   var egg=RD4?(D.eggT>0?Math.min(1,D.eggT/250):0):1; // RD4: the number shows in the egg only right after eating it
   if(D.state==='exploding')return;
   if(D.invinc>0&&Math.floor(D.invinc/50)%2===0)return;
+  if(D.r5&&window.DragonFlyer){DragonFlyer.draw(cx,fly5());if(D.dizzy>0)stars5(x+R*1.3,y-R*0.4);return;}
   var ang=Math.min(Math.max(vy/S*0.04,-0.45),0.65),f=D.tf;
   cx.save();cx.translate(x,y);if(RD4&&D.runK>0.02)drawLegs(D.runK);cx.rotate(ang);
   // neck
