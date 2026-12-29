@@ -20,7 +20,7 @@ if(RD4)RD2=true;
 var GATES_TOTAL=8,HEARTS=2;
 var DR_R0=26,GRAVITY0=0.17,FLAP0=-3.8,MAX_UP0=-9,MAX_DOWN0=12;
 var SPEED0=2.5;            // constant gate speed, no ramps
-var GATE_THICK0=55,EDGE_BUFFER0=60,ZONE_N=6,SPACING0=600;
+var GATE_THICK0=RD5?70:55,EDGE_BUFFER0=60,ZONE_N=6,SPACING0=600;
 var CELL0=13,TAIL_GRAVITY=0.04,TAIL_DIGITS=27;  // 27 = digits BANK gives for irrationals
 var SEG_GAP0=16;
 var EXPLODE_MS=1170,INVINC_MS=500,MSG_MS=1500,FINISH_MS=900,END_CARD_MS=2600;
@@ -372,7 +372,7 @@ function closeRound(success){
 function sing5(num,wrong){
   if(!D.r5)return;D.dizzy=0;
   var irr=parentOf(num)==='irrational';if(wrong&&!irr){if(window.DigitSong)DigitSong.stop();return;}
-  if(irr)D.dizzy=D.dizzyN=wrong?1900:1100;
+  if(irr&&wrong)D.dizzy=D.dizzyN=1900; // it ate one (a right irrational gets burned instead)
   if(window.DigitSong)try{var sg=DigitSong.songOf(num);if(irr&&sg.kind!=='never')sg={kind:'never',pre:String(num.dec).replace(/\D/g,'').replace(/^0/,'').slice(0,36)};DigitSong.play(sg,{max:wrong?1500:1300});}catch(e){}
 }
 function drawDizzy5(ex,ey){ // spiral eye and three stars circling the head
@@ -380,6 +380,37 @@ function drawDizzy5(ex,ey){ // spiral eye and three stars circling the head
   cx.fillStyle='#fff';cx.beginPath();cx.arc(ex,ey,R*0.33,0,6.283);cx.fill();
   cx.strokeStyle='#7a1fd1';cx.lineWidth=R*0.07;cx.beginPath();for(i=0;i<=40;i++){var q=i/40,t=a+q*13;cx.lineTo(ex+Math.cos(t)*q*R*0.29,ey+Math.sin(t)*q*R*0.29);}cx.stroke();
   for(i=0;i<3;i++){var b=a*0.9+i*2.094,sx=Math.cos(b)*R*1.25,sy=-R*1.35+Math.sin(b)*R*0.32,k;cx.fillStyle='#ffd700';cx.beginPath();for(k=0;k<10;k++){var rr=R*(k%2?0.1:0.24),c=k*0.628+a;cx.lineTo(sx+Math.cos(c)*rr,sy+Math.sin(c)*rr);}cx.closePath();cx.fill();}
+}
+
+// ── EAT OR BURN (rd5) ── Karl, 12/29: whatever the student flies through, the dragon does what the WORD says: RATIONAL = chomp the number, IRRATIONAL = breathe fire on it.
+// It starts just before the gate and looks the same for a right and a wrong number, so it never gives the answer away.
+var jet5=null;
+function mouth5(){var a=Math.min(Math.max((D.gnd?0:D.dr.vy*0.8)/S*0.04,-0.45),0.65),l=R*1.5;return{mx:D.dr.x+Math.cos(a)*l-Math.sin(a)*R*0.12,my:D.dr.y+Math.sin(a)*l+Math.cos(a)*R*0.12,dx:Math.cos(a),dy:Math.sin(a)};}
+function ash5(p,digits){ // sparks, or the digits that fly off
+  var y=p.cy,x=D.dr.x+R*1.5;for(var i=0;i<(digits?16:1);i++)D.particles.push(digits?{x:x+rnd(-20,50)*S,y:y+rnd(-26,26)*S,vx:rnd(-1,3.5)*S,vy:rnd(-4.5,-1)*S,life:1,decay:0.016,sz:rnd(20,34)*S,ch:String(Math.floor(Math.random()*10)),color:RAINBOW[i%RAINBOW.length],rot:rnd(-0.4,0.4),rv:rnd(-0.06,0.06)}
+    :{x:p.nx+rnd(-34,34)*S,y:y+rnd(-14,14)*S,vx:rnd(-0.5,2)*S,vy:rnd(-2.6,-0.6)*S,life:1,decay:0.035,sz:rnd(2,5)*S,spark:true,color:Math.random()<0.5?'#ff9a3d':'#7d7488'});
+}
+function act5(dt){
+  var g=null,p=null,d,i,open=0,fire=0,dr=D.dr,irr=D.target==='irrational';
+  if(D.state==='playing'&&!D.slap)for(i=0;i<D.gates.length;i++)if(!D.gates[i].scored){g=D.gates[i];break;}
+  if(g){
+    d=g.x+GATE_THICK/2-dr.x;
+    if(d<R*6.6)p=g.pick||g.portals.filter(function(q){return dr.y>q.y1-R*0.4&&dr.y<q.y2+R*0.4;})[0]||null;
+    g.portals.forEach(function(q){q.nx=g.x+GATE_THICK/2;if(q!==p&&q.k)q.k=Math.max(0,q.k-0.05*dt);}); // changed course: the number is still there
+  }
+  if(p){
+    p.how=irr?'burn':'eat';p.k=p.k||0;
+    if(irr){open=1;fire=p.k<1?1:0;if(d<R*5.6){p.k=Math.min(1,p.k+dt*spdMult()/36);if(p.k<0.95&&Math.random()<0.5*dt)ash5(p,false);}}
+    else if(d>R*2.2&&!p.k)open=clamp((6.6-d/R)/2.4,0,1);
+    else{
+      if(!p.k)D.chomp=D.tf;p.k=Math.min(1,p.k+dt*spdMult()/9);
+      if(Math.random()<0.45*dt&&D.tf-D.chomp<34){var m=mouth5();D.particles.push({x:m.mx+rnd(0,18)*S,y:m.my+rnd(-6,8)*S,vx:rnd(0.5,3)*S,vy:rnd(-2.4,0.2)*S,life:1,decay:0.035,sz:rnd(2.5,5.5)*S,spark:true,color:['#7cbcff','#ff777b','#ffd75e'][Math.floor(Math.random()*3)]});}
+    }
+  }
+  if(D.chomp!=null&&D.tf-D.chomp<48)open=p&&p.k<0.6?1:0.45-0.45*Math.cos((D.tf-D.chomp)*0.52); // three bites
+  D.busy5=(D.busy5||0)+((p||D.chomp!=null&&D.tf-D.chomp<48?1:0)-(D.busy5||0))*Math.min(1,0.2*dt);
+  D.jaw+=(open-D.jaw)*Math.min(1,0.34*dt);D.fire5+=(fire-D.fire5)*Math.min(1,0.25*dt);
+  if(jet5&&fire&&D.fire5>0.3){var q5=mouth5();jet5.emit(q5,{to:{x:p.nx+R*0.4,y:p.cy},dt:dt/60,u:R*1.7,spread:R*1.1});}
 }
 
 // ── PASS / CRASH ──
@@ -390,6 +421,7 @@ function passGate(g,portal){
   if(g.kind==='prezone')armZone(g,portal);
   if(portal&&(!RD4||parentOf(portal.num)===D.target)){ // RD4: only a right number becomes the tail
     if(RD4)D.eggT=EGG_MS;
+    if(D.r5&&D.target==='irrational'){D.eggT=0;ash5(portal,true);} // burned: nothing left to hold
     setNumber(portal.num); // the dragon eats the number: egg + tail rebuild
     correct=parentOf(portal.num)===D.target;
   }
@@ -631,8 +663,15 @@ function drawPortalFront(x,p,a,t){
   cx.strokeStyle='rgba(255,255,255,0.5)';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(pcx,p.cy,pw*0.52,ph*0.5,0,0,Math.PI*2);cx.stroke();
   cx.restore();
   // the number: big, white, on a dark pill
+  var k=D.r5&&p.k||0;if(k>=1)return;
   cx.save();cx.globalAlpha=a;
   var fs=Math.round((D.r5?42:30)*S),family="'Space Mono',monospace";
+  if(k){ // on its way: into the mouth, or up in flames
+    cx.shadowColor='#000';cx.shadowBlur=6*S;
+    if(p.how==='eat'){var mo=mouth5();cx.translate(pcx+(mo.mx-pcx)*k,p.cy+(mo.my-p.cy)*k);cx.scale(1-0.75*k,1-0.75*k);cx.globalAlpha=a*(k<0.7?1:(1-k)/0.3);cx.fillStyle='#fff';}
+    else{cx.translate(pcx+Math.sin(D.tf*1.7)*2*S,p.cy);cx.globalAlpha=a*(k<0.55?1:(1-k)/0.45);cx.fillStyle=k<0.2?'#ffe9b0':k<0.6?'#ff9a3d':'#a4553a';}
+    drawNum(p.num,0,fs*0.04,fs,family,700);cx.restore();return;
+  }
   if(p.word){fs=Math.round(21*S);family='Orbitron,monospace';}
   cx.font='700 '+fs+'px '+family;
   var label=p.word?p.word.toUpperCase():numText(p.num);
@@ -756,19 +795,28 @@ function drawHead(x,y,vy){
   cx.fillStyle='rgba(255,255,255,0.9)';cx.beginPath();cx.arc(ex-R*0.04,ey-R*0.05,R*0.04,0,Math.PI*2);cx.fill();
   if(D.r5&&D.dizzy>0)drawDizzy5(ex,ey);
   // snout
-  var sl=R*(D.r5?2.0:2.8),tip=R*0.10;
+  var jw=D.r5?D.jaw||0:0,hinge=function(a){cx.translate(R*0.6,R*0.08);cx.rotate(a);cx.translate(-R*0.6,-R*0.08);};
+  if(jw>0.05){cx.fillStyle='#5a1030';cx.beginPath();cx.moveTo(R*0.55,R*0.08);cx.arc(R*0.6,R*0.08,R*1.15,-0.42*jw,0.5*jw);cx.closePath();cx.fill();if(D.fire5>0.1){cx.globalAlpha*=D.fire5;cx.fillStyle='#ffb02e';cx.beginPath();cx.arc(R*0.95,R*0.1,R*0.3*jw,0,7);cx.fill();cx.globalAlpha/=D.fire5;}}
+  cx.save();hinge(-0.42*jw);
+  var sl=R*(D.r5?1.6:2.8),tip=R*0.10;
   cx.fillStyle=pc('body','#1c1c40');cx.beginPath();cx.moveTo(R*0.7,-R*0.15);cx.quadraticCurveTo(R*1.4,-R*0.22,R*0.7+sl,-tip*0.5);
   cx.lineTo(R*0.7+sl,tip*0.5);cx.quadraticCurveTo(R*1.4,R*0.05,R*0.7,R*0.08);cx.closePath();cx.fill();
   cx.strokeStyle=pc('line','rgba(140,120,255,0.45)');cx.lineWidth=1;cx.stroke();
+  cx.restore();cx.save();hinge(0.5*jw);
   cx.fillStyle=pc('leg','#161630');cx.beginPath();cx.moveTo(R*0.7,R*0.18);cx.quadraticCurveTo(R*1.4,R*0.30,R*0.7+sl,tip*0.5+2);
   cx.lineTo(R*0.7+sl,-tip*0.5);cx.quadraticCurveTo(R*1.4,R*0.08,R*0.7,R*0.08);cx.closePath();cx.fill();
   cx.strokeStyle=pc('line','rgba(130,110,255,0.38)');cx.lineWidth=1;cx.stroke();
+  cx.restore();cx.save();hinge(-0.42*jw);
   cx.fillStyle='rgba(235,230,255,0.9)';
   for(var t1=0;t1<5;t1++){var tx=R*0.85+t1*(sl-R*0.3)/5,ty=R*0.08-(t1/5)*R*0.08;cx.beginPath();cx.moveTo(tx-3*S,ty);cx.lineTo(tx,ty+7*S);cx.lineTo(tx+3*S,ty);cx.fill();}
+  cx.restore();cx.save();hinge(0.5*jw);cx.fillStyle='rgba(235,230,255,0.9)';
   for(var t2=0;t2<5;t2++){var tx2=R*0.85+t2*(sl-R*0.3)/5+R*0.05,ty2=R*0.18-(t2/5)*R*0.06;cx.beginPath();cx.moveTo(tx2-3*S,ty2-1);cx.lineTo(tx2,ty2-7*S);cx.lineTo(tx2+3*S,ty2-1);cx.fill();}
+  cx.restore();cx.save();hinge(-0.42*jw);
   cx.fillStyle=pc('dark','rgba(100,80,200,0.55)');
   cx.beginPath();cx.ellipse(R*0.7+sl-R*0.35,-R*0.08,3*S,2*S,0.2,0,Math.PI*2);cx.fill();
   cx.beginPath();cx.ellipse(R*0.7+sl-R*0.22,-R*0.04,2.5*S,1.5*S,0.2,0,Math.PI*2);cx.fill();
+  cx.restore();
+  var bz=D.r5?D.busy5||0:0;if(bz>0.97){cx.restore();return;}cx.globalAlpha*=1-bz; // the egg is out of the way while the mouth works
   // number egg
   var ex2=R*1.4,ey2=R*0.13,er=R*0.86;
   cx.save();cx.translate(ex2,ey2);
@@ -797,6 +845,7 @@ function drawParticles(){
   D.particles.forEach(function(p){
     cx.globalAlpha=Math.max(0,p.life);
     if(p.spark){cx.fillStyle=p.color;cx.beginPath();cx.arc(p.x,p.y,Math.max(0,p.sz*p.life),0,Math.PI*2);cx.fill();}
+    else if(p.ch){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.color;cx.font='700 '+Math.round(p.sz)+'px "Space Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.ch,0,0);cx.restore();}
     else{cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot||0);cx.fillStyle=p.color;cx.shadowColor=p.color;cx.shadowBlur=p.sz;
       var s=Math.max(0,p.sz*p.life);cx.beginPath();cx.roundRect(-s/2,-s/2,s,s,[s*0.2]);cx.fill();cx.shadowBlur=0;
       if(s>7&&p.ch){cx.fillStyle='rgba(0,0,0,0.7)';cx.font='700 '+Math.round(s*0.54)+'px Space Mono,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.ch,0,0);}
@@ -1326,13 +1375,13 @@ function stubMeteors(){return{open:function(next,tier,done){
 // ── tuning (per 60 Hz frame at 768 px height, times S) ── copied by other games: keep these numbers in this one object
 var FLY5={g:0.32,flap:-5.3,maxDown:9,jump:-9};   // a flap SETS the speed; one hop = 44 px, 1.8 flaps/s hold a height; a jump = 126 px, 0.94 s
 var LV5={ // calm = seconds of quiet after a gate, portal = height of an air portal, look = gates with look-alikes, tun = low-tunnel gates
-  1:{speed:1.0, calm:1.7,portal:164,look:0,tun:1,tier:2,news:'New: touch the green ground and you run!'},
-  2:{speed:1.12,calm:1.6,portal:160,look:4,tun:3,tier:3,news:'New: fire, spikes, tunnels, and roots up to √256 and ∛216.'},
-  3:{speed:1.25,calm:1.4,portal:146,look:6,tun:4,tier:3,news:'New: faster and tighter. Run, fly, run!'}
+  1:{speed:1.0, calm:1.7,portal:196,look:0,tun:1,tier:2,news:'New: touch the green ground and you run!'},
+  2:{speed:1.12,calm:1.6,portal:190,look:4,tun:3,tier:3,news:'New: fire, spikes, tunnels, and roots up to √256 and ∛216.'},
+  3:{speed:1.25,calm:1.4,portal:176,look:6,tun:4,tier:3,news:'New: faster and tighter. Run, fly, run!'}
 };
-var TUN5={h:128,top:208,cap:388,len:1.25};       // tunnel gate: heights above the floor, length in seconds
+var TUN5={h:128,top:208,cap:412,len:1.25};       // tunnel gate: heights above the floor, length in seconds
 var LOW5=134,FLAME5=22;
-var HOW5='Click to jump. Click in the air to fly. Catch the number that fits the word.';
+var HOW5='Click to jump. Click in the air to fly. Eat the rationals. Burn the irrationals.';
 var ROOT5=null;
 
 // ── numbers: digits by exact integer arithmetic, cut (never rounded) ──
@@ -1461,7 +1510,7 @@ function gate5(idx,x,tun,low,look,L,up){ // x = end of the stretch before; retur
     g.h=[(TUN5.top+TUN5.cap)/2*S,TUN5.h/2*S];g.half=[(TUN5.cap-TUN5.top)/2*S,TUN5.h/2*S];
     end=w+px5(TUN5.len);g.roof={x0:w,x1:end,h:TUN5.h*S,top:TUN5.top*S,cap:TUN5.cap*S,gate:g,sd:Math.random()*99};D.r5.roofs.push(g.roof);
   } else {
-    var a=low||idx===1?rnd(150,166):rnd(160,240),b=a+(low?rnd(182,194):rnd(190,225));
+    var a=low||idx===1?rnd(150,166):rnd(160,212),b=a+L.portal+(low?rnd(22,30):rnd(26,46));
     g.h=[b*S,a*S];g.half=[L.portal/2*S,L.portal/2*S];end=w+GATE_THICK;
     if(D.r5.level>1){var f0=Math.max(x+px5(low?0.75:0.6),w-px5(1.6));if(idx===1)f0=w-px5(1.5);g.fire=haz5(f0,w+GATE_THICK+px5(0.06),kind5());}
   }
@@ -1506,6 +1555,7 @@ function open5(opts,done){
   D.r5={level:lv,round:opts.round,done:done,points:0,floor:[],roofs:[],rocks:[],plats:[],low:[],hgt:0,hk:Math.random()<0.5?'fire':'spikes'};
   pickSkin();
   D.gates=[];D.particles=[];D.hearts=HEARTS;D.passed=0;D.spawned=GATES_TOTAL;D.invinc=0;D.switchWait=0;D.log=[];
+  D.jaw=0;D.fire5=0;D.busy5=0;D.chomp=null;
   D.cfg={kind:'r5',speed:L.speed,drift:false,climb:false,run:false,low:false,news:L.news};
   D.plan={look:{},zoneAt:{}};D.carry=null;D.hold=null;D.reveal=null;D.neutral=0;
   reset4({});introText5(true);elNew.textContent=L.news;
@@ -1671,7 +1721,7 @@ function step5(dt,ms){
   if(st==='intro'||st==='countdown')return;
   if(st==='finishing'){D.finishT-=ms;if(D.finishT<=0)endRound(D.hearts>0);return;}
   if(hurt5())return;
-  gates5();
+  gates5();act5(dt);
   if(D.passed>=GATES_TOTAL&&D.state==='playing'){D.state='finishing';D.finishT=FINISH_MS;}
 }
 
@@ -1849,6 +1899,7 @@ function drawRocks5(){
   });
 }
 function draw5(){
+  if(!jet5&&window.DragonHead)jet5=DragonHead.flames();
   D.obs.forEach(function(o){o.tip=surface(o.w)-o.hg;});
   drawBg();
   drawLayer(20,0.12,330*S,'rgba(110,90,200,0.13)',0.26);
@@ -1867,6 +1918,7 @@ function draw5(){
   if(D.state!=='exploding')drawTail();
   drawHead(D.dr.x,D.dr.y,D.gnd?0:D.dr.vy*0.8);
   if(!D.slap)seen.forEach(drawGateFront);
+  if(jet5)jet5.draw(cx,D.freeze?0:1/60);
   drawParticles();
   cx.restore();
   seen.forEach(function(g){if(g.flash>0){cx.globalAlpha=Math.min(1,g.flash/35)*0.45;cx.fillStyle=g.fc;cx.fillRect(0,0,W,H);cx.globalAlpha=1;}});
