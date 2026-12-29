@@ -13,11 +13,17 @@ ZONE_PARENT.neither='neither';ZONE_NAMES.neither='NEITHER';
 function N(d,a,x){var o={display:d,dec:'',cat:a,answer:a};for(var k in x||{})o[k]=x[k];return o;}
 function bank(f){return BANK.filter(f);}
 function each(s,a){return s.split(' ').map(function(d){return N(d,a);});}
-var EASY=bank(function(b){return b.tier===1;}),MID=bank(function(b){return b.tier<=2;}),ALL=BANK.slice();
+// Kept out of every list, because the lessons work them out: √36, √30, √400, √1.69, √0.0121, √0.4.
+function noRoot(b){return!/[√∛]/.test(b.display);}
+var ALL=bank(function(b){return b.display!=='√36';}),N5=window.N5||{pats:[],dots:[]};
+// Tier 1 has no roots (Karl, 12/29): integers, fractions, decimals, π and patterns. Repeating decimals written with dots keep "strange dots" from giving it away.
+var T1=ALL.filter(noRoot).concat(N5.pats,N5.dots),EASY=T1.filter(function(b){return b.tier===1&&!/^(0\.24|0\.149|0\.58|0\.1428|0\.456|2\.6)/.test(b.display)||/^(2π|0\.1010010001…|0\.313113111…)$/.test(b.display);}),MID=T1.filter(function(b){return b.tier<=2;});
+var DOTS=N5.dots,LIKE1=each('3.14 3.1416 6.28 0.33 0.101 0.12','frac-term').concat(each('22/7','frac-rep'),DOTS,T1.filter(function(b){return b.answer==='irr-dec';}));
 var ROOTS=each('√64 √81 √121 √144 √169 √196 √225 √256','whole').concat(each('√17 √50 √90 √120 √150 √200 √224 √250','irr-sqrt'));
 var CUBES=each('∛1 ∛8 ∛27 ∛64 ∛125 ∛216','whole').concat(each('∛2 ∛4 ∛9 ∛16 ∛25 ∛100','irr-sqrt'));
-var FRACROOTS=each('√(1/4) √(9/16)','frac-term').concat(each('√(4/9) √(1/9)','frac-rep'),each('√(2/3) √(1/2)','irr-sqrt'));
-var ALIKE=each('3.14 3.1416 0.33 1.414 2.236 0.101','frac-term').concat(each('22/7','frac-rep'),bank(function(b){return/^(π|1\/3|√2|√5|0\.1010010001…|0\.313113111…|2π)$/.test(b.display);}),each('√16 √36','whole'),each('√15 √37','irr-sqrt'));
+var FRACROOTS=each('√(1/4) √(9/16)','frac-term').concat(each('√(4/9) √(1/9)','frac-rep'),each('√(2/3) √(1/2) √(2/25)','irr-sqrt'),each('√(36/4) √(64/16)','whole'));
+var DECROOTS=each('√1.44 √0.09 √0.25 √2.25 √0.01 √1.21 √0.0144','frac-term').concat(each('√0.9 √1.6 √2.5 √14.4 √0.1','irr-sqrt'));
+var ALIKE=each('3.14 3.1416 0.33 1.414 2.236 0.101','frac-term').concat(each('22/7','frac-rep'),bank(function(b){return/^(π|1\/3|√2|√5|0\.1010010001…|0\.313113111…|2π)$/.test(b.display);}),each('√16 √49','whole'),each('√15 √50','irr-sqrt'));
 var SIGNS=each('−√4 −√25 0/5 ∛−8 ∛−27 −7 8/4','whole').concat(each('−√5 −√10 ∛−9','irr-sqrt'),each('−3/4 −0.5','frac-term'),each('−1/3','frac-rep'),bank(function(b){return/^(π\/2|0\.1221221122111…)$/.test(b.display);}));
 var NEI=each('√−4 √−9 √−1 √−25 √−7 5/0 1/0 12/0','neither');
 var TWINS=each('−√4 −√9 0/5 0/12 ∛−8 ∛−64','whole').concat(each('−√7 √7','irr-sqrt'));
@@ -41,16 +47,17 @@ var FOUR=['whole','frac-term','frac-rep','irrational'];
 
 // ── ROUNDS ── fresh = the new kind of number, about 5 of the 8
 var FIVE=['whole','frac-term','frac-rep','irr-sqrt','irr-dec'];
+var T1B=['whole','frac-term','frac-rep','irr-dec'];
 function sortCfg(r){
-  var c={1:{bins:['rational','irrational'],pool:EASY,strip:true,sub:'Two bins',news:'Rational or irrational?'},
-    3:{lesson:'twofive',pool:MID,strip:true,labels:true,groups:true,help:'digits',sub:'Five bins',news:'Does it stop? Does it repeat?'},
-    5:{pool:ALL,fresh:FRACROOTS,few:3,lesson:'rootfrac',help:'digits',sub:'Five bins, fewer hints',news:'Not sure about a fraction? Divide it out.'},
-    7:{lesson:'cuberoot',pool:ALL,fresh:ROOTS.concat(CUBES),shuffle:true,help:'bottom',sub:'New: the bins move!',news:'The colors stay. Bigger roots too: ∛8 = 2'},
-    9:{pool:ALL,fresh:ALIKE,shuffle:true,help:'bottom',sub:'Look-alikes',news:'3.14 is not π.'},
-    11:{pool:ROOTS.concat(CUBES),fresh:SIGNS,shuffle:true,help:'bottom',sub:'Watch the signs and the zeros',news:'−√4 = −2'},
-    13:{pool:ALL.concat(ROOTS),fresh:ALIKE.concat(CUBES),shuffle:true,timer:7000,sub:'Beat the clock',news:'7 seconds each'},
+  var c={1:{bins:['rational','irrational'],pool:EASY,fresh:EASY.filter(function(b){return DOTS.indexOf(b)>=0;}),few:2,strip:true,sub:'Two bins',news:'Rational or irrational?'},
+    3:{bins:T1B,lesson:'twofive',pool:MID,fresh:DOTS,few:2,strip:true,labels:true,groups:true,eg:'rd5-examples',help:'digits',sub:'Four bins',news:'Does it stop? Does it repeat?'},
+    5:{bins:T1B,pool:T1,fresh:LIKE1,help:'digits',sub:'Look-alikes',news:'3.14 is not π. And 0.121212… is not 0.1221221122…'},
+    7:{bins:['whole','irrational'],line:true,title:'PLACE IT',lesson:'squares',calm:'number line',pool:[],sub:'Square roots on a number line',news:'Where does it go? Does it land on an integer?'},
+    9:{pool:ALL.concat(ROOTS),fresh:FRACROOTS,few:3,half:{lesson:'decroot',fresh:DECROOTS,news:'Now decimals: 1.44 = 144/100'},lesson:'rootfrac',labels:true,eg:'rd5-examples2',help:'bottom',sub:'Roots of fractions and decimals',news:'Careful! √(25/4) = 5/2 = 2.5.<br>Between two integers, but rational.'},
+    11:{lesson:'cuberoot',pool:ALL.concat(ROOTS),fresh:CUBES,few:3,also:SIGNS,shuffle:true,help:'bottom',sub:'New: cube roots, and the bins move!',news:'∛8 = 2. And watch the signs: −√4 = −2'},
+    13:{pool:ALL.concat(ROOTS,N5.pats,DOTS),fresh:ALIKE.concat(CUBES,DECROOTS),shuffle:true,timer:7000,sub:'Beat the clock',news:'7 seconds each'},
     15:{lesson:'neither',pool:ROOTS.concat(CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,sub:'New bin: NEITHER',news:'√−4: no real number times itself is −4.<br>5/0: nothing times 0 is 5.<br><b style="color:#ff9fb4">Eating one is poison, and fire doesn\u2019t work. Put it in NEITHER.</b>'},
-    17:{pool:ALL.concat(ROOTS,CUBES),fresh:NEI,mix:TWINS,neither:true,shuffle:true,timer:6000,sub:'Everything, with the clock',news:'6 seconds each'},
+    17:{pool:ALL.concat(ROOTS,CUBES,DECROOTS,N5.pats,DOTS),fresh:NEI,mix:TWINS,neither:true,shuffle:true,timer:6000,sub:'Everything, with the clock',news:'6 seconds each'},
     19:{bins:FOUR,pool:POW,lesson:'negpow',calm:'powers',labels:true,sub:'Negative powers',news:sup('2⁻³')+' = 1/'+sup('2³')+' = 1/8. No clock. Work it out!'},
     21:{bins:FOUR,pool:MUL,lesson:'rootmult',calm:'× and ÷',labels:true,sub:'Multiply and divide roots',news:'√2 × √8 = √16 = 4'},
     23:{bins:FOUR,pool:ADD,lesson:'rootadd',calm:'+ and −',labels:true,sub:'Add and subtract roots',news:'Find each root first. Do they combine?'}}[r];
@@ -62,13 +69,24 @@ function wantOf(c,n){return c.bins.indexOf(n.answer)>=0?n.answer:ZONE_PARENT[n.a
 function tierOf(r){return Math.ceil(r/6);}
 function gameOf(r){return['','FLY','','METEORS','','CASTLE'][(r-1)%6];}
 function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+// Level 7: four roots on a line from 0 to 8, then four on a line from 0 to 16. One to three of each four are perfect squares.
+function lineDeck(){
+  function half(p,q){var a=1+Math.floor(Math.random()*3),x=mix(p),y=mix(q);return{c:mix(x.slice(0,a).concat(y.slice(0,4-a))),r:[x[a],y[4-a]]};}
+  function R(s){return s.split(' ').map(function(k){var r=Math.sqrt(+k);return N('√'+k,r%1?'irr-sqrt':'whole');});}
+  var a=half(R('4 9 16 25 49 64'),R('3 8 12 14 20 24 27 40 45 55 60')),b=half(R('81 100 121 144 169 196 225 256'),R('72 90 99 110 130 150 175 200 220 250'));
+  return{cards:a.c.concat(b.c),spare:b.r};
+}
 function makeDeck(c){ // spread over the bins, new kinds first in number, no repeats
   var seen={},out=[];
   function take(list,n){
     var by={};mix(list).forEach(function(x){var k=wantOf(c,x);(by[k]=by[k]||[]).push(x);});
     var keys=mix(Object.keys(by)),g=0;while(n>0&&g++<200){var l=by[keys[g%keys.length]],x=l.pop();if(x&&!seen[x.display]){seen[x.display]=1;out.push(x);n--;}}
   }
-  if(c.mix){take(c.fresh,3);take(c.mix,3);take(c.pool,2);}else if(c.fresh){take(c.fresh,c.few||5);take(c.pool,8-(c.few||5));}else take(c.pool,8);
+  if(c.line)return lineDeck();
+  if(c.half){ // first half: roots of fractions. After 4 right answers a short lesson, then roots of decimals
+    var a;take(c.fresh,3);take(c.pool,1);a=mix(out);out=[];take(c.half.fresh,3);take(c.pool,1);var b=mix(out);out=[];take(c.pool,6);return{cards:a,later:b,spare:out};
+  }
+  if(c.also){take(c.fresh,3);take(c.also,3);take(c.pool,2);}else if(c.mix){take(c.fresh,3);take(c.mix,3);take(c.pool,2);}else if(c.fresh){take(c.fresh,c.few||5);take(c.pool,8-(c.few||5));}else take(c.pool,8);
   out=mix(out);var spare=out.length;take(c.pool,6);return{cards:out.slice(0,spare),spare:out.slice(spare)};
 }
 
@@ -113,6 +131,7 @@ var css=document.createElement('style');css.textContent=[
 '.rr-tile sup{font-size:0.6em;vertical-align:0.6em;line-height:0;}.rr-got sup{font-size:0.7em;line-height:0;}',
 '.rr-help{display:flex;align-items:center;gap:0.7em;font-family:"Space Mono",monospace;font-weight:700;font-size:min(4.6vh,2.6vw);min-height:1.9em;white-space:nowrap;}.rr-help button{font-family:Syne,sans-serif;font-weight:800;font-size:0.72em;padding:0.35em 0.9em;border-radius:12px;border:2px solid #7a6cff;background:#2a2360;color:#fff;cursor:pointer;}.rr-help b{color:#ffd700;}',
 '.rr-sing{display:flex;flex-direction:column;align-items:center;gap:1.4vh;font-family:"Space Mono",monospace;font-weight:700;font-size:min(9.5vh,5vw);white-space:nowrap;line-height:1.12;}.rr-sing .ch{display:flex;align-items:center;gap:0.35em;font-size:0.8em;}.rr-sing sup{font-size:0.62em;vertical-align:0.55em;line-height:0;}.rr-sing .bar{border-top:0.08em solid #fff;}.rr-sing .r5d.z{visibility:hidden;}',
+'.rr-lineh{display:none;flex:1;min-height:0;}.rr-line .rr-lineh{display:block;}.rr-line .rr-tray,.rr-line .rr-bins,.rr-line .rr-groups,.rr-line .rr-clock{display:none!important;}',
 '.rr-321{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(7,6,15,0.72);font-family:Orbitron,sans-serif;font-weight:900;font-size:34vh;color:#ffd700;}.rr-321.on{display:flex;}'
 ].join('\n');document.head.appendChild(css);
 
@@ -141,7 +160,7 @@ function drawTop(){
   top.innerHTML='<button type="button">Home</button><span class="rr-round">LEVEL '+R.round+'</span><span class="rr-dots">'+(G?Array.apply(null,Array(8)).map(function(_,i){return'<i'+(i<G.right?' class="on"':'')+'></i>';}).join(''):'')+'</span><span class="rr-sp"></span><span>'+hearts()+'</span><span class="rr-score">'+R.score+'</span>';
   top.firstChild.onclick=function(){home();};top.insertBefore(soundBtn(),top.children[1]);
 }
-function home(){if(R&&R.hearts<=0)R.over=true;stopClock();stopCount();root.classList.remove('on');if(G)G.left=true;window.goToSplash();}
+function home(){if(R&&R.hearts<=0)R.over=true;stopClock();stopCount();root.classList.remove('on');if(G)G.left=true;lineOff();window.goToSplash();}
 
 // ── SOUND ── one setting for every game (js/song.js)
 function soundBtn(){var b=el('button','rr-snd'),S=window.DigitSong;b.type='button';if(!S){b.style.display='none';return b;}b.textContent=S.on?'🔊 Sound on':'🔇 Sound off';b.onclick=function(e){e.stopPropagation();b.blur();S.setOn(!S.on);if(S.on)S.play('1/3',{max:1500});};return b;}
@@ -152,21 +171,21 @@ var onCard=null,cardAt=0;
 function openCard(html,next){card.innerHTML='<div class="rr-in">'+html+'</div>';card.appendChild(soundBtn());card.classList.add('on');onCard=next;}
 function go(){if(!onCard)return;var f=onCard;onCard=null;card.classList.remove('on');f();}
 card.addEventListener('click',function(e){if(e.target.closest('button'))return;go();});
-function sortTag(r){var c=sortCfg(r);return c.calm?c.calm:c.bins.length===2?'2 bins':c.timer?c.timer/1000+' seconds':c.neither?'6 bins':c.shuffle?'moving bins':c.calm?c.calm:c.strip?'5 bins':'fewer hints';}
+function sortTag(r){var c=sortCfg(r);return c.calm?c.calm:c.bins.length===2?'2 bins':c.timer?c.timer/1000+' seconds':c.neither?'6 bins':c.bins.length===4?(c.eg?'4 bins':'look-alikes'):c.half?'5 bins':c.shuffle?'moving bins':c.calm?c.calm:c.strip?'5 bins':'fewer hints';}
 function map(){var t=tierOf(R.round),s='';for(var i=1;i<=6;i++){var r=(t-1)*6+i,x=R.results[r];s+='<div class="'+(r===R.round?'c':x===undefined?'':x?'d':'x')+'"><small>LEVEL '+r+'</small>'+(gameOf(r)||'SORT')+'<em>'+(gameOf(r)?'game':sortTag(r))+'</em></div>';}return'<div class="rr-map">'+s+'</div>';}
 function roundCard(res,back){ // back: two more numbers are waiting on the home screen
   var r=R.round,g=gameOf(r),c=g?null:sortCfg(r),lv=Math.min(3,tierOf(r));
   var sub=g?{FLY:'Fly or run through the right number',METEORS:'Protect the castle',CASTLE:'Eat rationals. Burn irrationals.'}[g]:c.sub;
   var news=g?(lv>1?'Harder this time':''):c.news;
   drawTop();
-  openCard((res?'<div class="res">'+res+'</div>':'')+'<div class="hs">'+hearts()+'</div>'+map()+'<div class="k">TIER '+tierOf(r)+' · LEVEL '+r+'</div><div class="h">'+(g||'SORT')+'</div><div class="s">'+sub+'</div>'+(news?'<div class="n">'+news+'</div>':'')+(back?'<button type="button" class="rr-back">🐉 Back to the dragons</button>':'')+'<div class="go">Click for next ▶</div>',
+  openCard((res?'<div class="res">'+res+'</div>':'')+'<div class="hs">'+hearts()+'</div>'+map()+'<div class="k">TIER '+tierOf(r)+' · LEVEL '+r+'</div><div class="h">'+(g||c.title||'SORT')+'</div><div class="s">'+sub+'</div>'+(news?'<div class="n">'+news+'</div>':'')+(back?'<button type="button" class="rr-back">🐉 Back to the dragons</button>':'')+'<div class="go">Click for next ▶</div>',
     function(){g?playGame(g,lv):lesson(c.lesson,startSort);});
   if(back)card.querySelector('.rr-back').onclick=function(){onCard=null;card.classList.remove('on');home();};
 }
 function gate(f,a,b){try{return window.HomeGate&&HomeGate[f]?HomeGate[f](a,b):false;}catch(e){return false;}} // js/gallery.js: when it is time to go back and wake more numbers
 function endRound(won,line){ // what happens after any round
-  R.results[R.round]=won;if(G&&G.eg)try{localStorage.setItem(EGKEY,'1');}catch(e){}
-  G=null;gate('roundDone',R.round,won);
+  R.results[R.round]=won;if(G&&G.eg)try{localStorage.setItem(G.eg,'1');}catch(e){}
+  if(G&&G.line)lineOff();  G=null;gate('roundDone',R.round,won);
   if(R.hearts<=0)return gameOver(line);
   if(R.round%6===0){
     var t=tierOf(R.round),s=saved();R.hearts++;if(!(s[t]>=R.score)){s[t]=R.score;window.RoundProgress.save(s);}
@@ -209,18 +228,20 @@ function playGame(g,lv){
 
 // ── SORTING ──
 // Karl, 12/29: the first time a student meets the five bins, each one shows an example. They stay until that level has been finished once. None of these is in a level's list.
-var EG={'whole':'12','frac-term':'1/5 = 0.2','frac-rep':'5/9 = 0.555…','irr-sqrt':'√19','irr-dec':'0.12345678910…'},EGKEY='rd5-examples';if(P.get('fresh')==='1')try{localStorage.removeItem(EGKEY);}catch(e){}
-function egNeeded(c){try{return c.strip&&c.bins.length===5&&!localStorage.getItem(EGKEY);}catch(e){return false;}}
+var EG={'whole':'12','frac-term':'1/5 = 0.2','frac-rep':'5/9 = 0.555…','irr-sqrt':'√19','irr-dec':'0.12345678910…'};if(P.get('fresh')==='1')try{localStorage.removeItem('rd5-examples');localStorage.removeItem('rd5-examples2');}catch(e){}
+function egNeeded(c){try{return c.eg&&!localStorage.getItem(c.eg)?c.eg:'';}catch(e){return'';}}
 // 0.09̄ with a real line over the digits that repeat, so the line is part of the number's box
 function barred(n){var d=n.display,k=barLen(n);if(!k)return n.displayHTML||d;d=d.replace(/[\u0304\u0305]/g,'');return d.slice(0,-k)+'<i class="rr-ov">'+d.slice(-k)+'</i>';}
 function barLen(n){return/[\u0304\u0305]/.test(n.display)?(n.repeat||'1').length:0;} // the list marks only the last digit: 0.09̄ repeats 09
 function startSort(){
   var c=sortCfg(R.round),d=makeDeck(c);
   G={c:c,cards:d.cards,spare:d.spare,right:0,order:c.bins.slice(),cur:null,busy:true,perBin:{},first:true};
+  G.later=d.later;root.classList.toggle('rr-line',!!c.line);
+  if(c.line)return startLine();
   root.classList.toggle('rr-two',c.bins.length===2);
   clock.style.visibility=c.timer?'visible':'hidden';clockBar(1);
   groups.style.display=c.groups?'flex':'none';
-  groups.innerHTML='<div style="flex:3;color:'+COL.rational+'">RATIONAL: feed</div><div style="flex:2;color:'+COL.irrational+'">IRRATIONAL: fire</div>';
+  groups.innerHTML='<div style="flex:3;color:'+COL.rational+'">RATIONAL: feed</div><div style="flex:2;color:'+COL.irrational+'">IRRATIONAL: fire</div>';if(c.bins.length===4){groups.lastChild.style.flex=1;groups.lastChild.style.fontSize='0.74em';}
   bins.innerHTML='';tray.innerHTML='';G.eg=egNeeded(c);
   c.bins.forEach(function(id){
     var b=el('div','rr-bin','<div class="rr-t">'+TITLE[id].map(function(l){return'<div>'+l+'</div>';}).join('')+(c.bins.length===2?'<div class="rr-do">'+(id==='rational'?'Feed it to the dragon':'Set it on fire')+'</div>':'')+'</div>'+(G.eg?'<div class="rr-eg"><small>like</small>'+EG[id].split(' = ').join('<br>= ')+'</div>':'')+'<div class="rr-got"></div>');b.dataset.id=id;b.style.setProperty('--c',COL[id]);
@@ -228,6 +249,32 @@ function startSort(){
   });
   fit();drawTop();
   if(c.timer)count321(nextCard);else nextCard();
+}
+// ── LEVEL 7: THE NUMBER LINE (js/rootline.js) ── one tap answers both: which bin, and where. A wrong kind costs a heart. The right kind in the wrong place does not, but it doesn't count either.
+var lineEl=el('div','rr-lineh');root.insertBefore(lineEl,say);
+function lineOff(){if(G&&G.line){G.line.stop();G.line=null;}root.classList.remove('rr-line');}
+function startLine(){
+  lineEl.innerHTML='';G.line=RootLine.open(lineEl);G.line.size(8,true);drawTop();clock.style.visibility='hidden';nextLine();
+}
+function nextLine(){
+  if(!G||G.left||!G.line)return;var me=G;if(!G.cards.length)G.cards.push(G.spare.pop()||lineDeck().cards[7]);
+  var n=G.cur=G.cards.shift(),k=+n.display.slice(1);if(k>64)G.line.size(16);
+  G.busy=false;G.live=true;G.line.ask(k,function(v){if(G===me)lineAnswer(n,k,v);});
+}
+function lineAnswer(n,k,v){
+  var me=G,dot=v%1===0,r=Math.sqrt(k),pf=r%1===0,type=dot===pf,right=pf?v===r:!dot&&Math.floor(r)===Math.floor(v),lo=Math.floor(v),msg='';G.busy=true;
+  if(right){var p=5*tierOf(R.round);R.score+=p;G.right++;drawTop();var e=el('div','rr-pts','+'+p),q=G.line.xOf(v);e.style.left=q.x+'px';e.style.top=q.y-260+'px';root.appendChild(e);setTimeout(function(){e.remove();},1000);}
+  else{
+    msg=dot?v+' × '+v+' = '+v*v+', not '+k+'.':pf?'It lands on a dot: '+r+' × '+r+' = '+k+'.':k+' is not between '+lo*lo+' and '+(lo+1)*(lo+1)+'.';
+    if(type)msg=(pf?'An integer, yes. ':'Irrational, yes. But ')+msg;
+    else{R.hearts--;drawTop();msg='❤️ −1   '+msg;try{if(window.MissLog)MissLog.add({display:n.display,answer:n.answer,picked:dot?'whole':'irr-sqrt'});}catch(e){}}
+  }
+  G.line.show({v:v,right:right,type:type,msg:msg},function(){
+    if(G!==me||me.left)return;
+    if(R.hearts<=0)return endRound(false,'');
+    if(!right)G.cards.splice(Math.min(2,G.cards.length),0,n);
+    G.right>=8?endRound(true,'8 roots placed! Score <span style="color:#35e39d">'+R.score+'</span>'):nextLine();
+  });
 }
 function binEl(id){return bins.querySelector('[data-id="'+id+'"]');}
 function fit(){ // titles as big as their column allows
@@ -260,6 +307,10 @@ function help(box){
 }
 function nextCard(){
   if(!G||G.left)return;var me=G;
+  if(G.later&&G.right>=4){ // the second half of level 9
+    var more=G.later,h=G.c.half;G.later=null;G.cards=mix(G.cards.concat(more));G.busy=true;tray.innerHTML='';drawTop();
+    return openCard('<div class="hs">'+hearts()+'</div><div class="k">HALFWAY</div><div class="h">√1.44</div><div class="s">Next: roots of decimals</div><div class="n">'+h.news+'</div><div class="go">Click for next ▶</div>',function(){lesson(h.lesson,function(){if(G===me&&!me.left)nextCard();});});
+  }
   tray.innerHTML='';G.busy=true;
   if(!G.cards.length)G.cards.push(G.spare.pop()||mix(G.c.pool)[0]);
   G.cur=G.cards.shift();
@@ -283,6 +334,7 @@ function dragOn(t){
 var SOFT={'whole':'frac-term','irr-sqrt':'irr-dec'};
 function drop(id){
   if(!G||G.busy||!G.cur)return;
+  if(G.line){var rt=Math.sqrt(+G.cur.display.slice(1));return G.line.tap(id==='whole'?Math.round(rt):Math.floor(rt)+0.5);} // for the test scripts
   var n=G.cur,want=wantOf(G.c,n);
   if(SOFT[want]===id){tell("True! But there's a more exact bin.");return;} // the clock keeps going
   var right=id===want,secs=(performance.now()-G.t0)/1000;
@@ -308,7 +360,7 @@ function rootSteps(a,b){ // '= √9/√16' and, when both are perfect squares, '
   var p=Math.sqrt(a),q=Math.sqrt(b);return f('√'+a,'√'+b)+(p%1===0&&q%1===0?f(p,q):'');
 }
 function sing(n,done){
-  var me=G,over=false,song=null,T0=620,max=G.c.timer?750:1250,box=el('div','rr-left'),r=el('div','rr-sing'),D=n.answer==='neither'?null:window.__rd3.decimalOf(n),rf=/^√\((\d+)\/(\d+)\)$/.exec(n.display),lag=rf?1500:0,total=T0+lag+(n.val?2600:max+(rf?900:450));
+  var me=G,over=false,song=null,T0=620,max=G.c.timer?750:1250,box=el('div','rr-left'),r=el('div','rr-sing'),D=n.answer==='neither'?null:window.__rd3.decimalOf(n),rf=/^√\((\d+)\/(\d+)\)$/.exec(n.display)||window.__rd3.decRoot(n.display),lag=rf?1500:0,total=T0+lag+(n.val?2600:max+(rf?900:450));
   function end(){if(over)return;over=true;tray.onclick=null;if(song)song.stop();if(G===me&&!me.left){act=null;done();}}
   tray.onclick=end;
   setTimeout(function(){
@@ -342,7 +394,7 @@ function miss(n,id){
   setTimeout(function(){if(!me||G!==me||me.left)return;after(n,'miss',function(){
     if(R.hearts<=0)return endRound(false,'');
     G.cards.splice(Math.min(2,G.cards.length),0,n); // it comes back two cards later
-    var key=id+'>'+n.answer,q=id&&!n.val&&G.c.bins.length>2&&!/∛|−√|√\(/.test(n.display)&&(VOCAB_Q[key]||VOCAB_ALIASES[key]);
+    var key=id+'>'+n.answer,q=id&&!n.val&&G.c.bins.length>2&&!/∛|−√|√\(|√\d*\.|…/.test(n.display)&&(VOCAB_Q[key]||VOCAB_ALIASES[key]);
     if(q){current=n;vocabNext=nextCard;showVocabPopup(id,n.answer,n.display);}else nextCard();
   });},id?(ate==='rational'&&real!=='rational'?2300:1500):900);
 }
@@ -377,7 +429,7 @@ function solid(s,x,y,px,o){ // a thick number, lit from the top left
 function crumb(x,y,o){bits.push(Object.assign({x:x,y:y,vx:(Math.random()-0.5)*220,vy:-60-Math.random()*170,a:1,g:560,r:3+Math.random()*4,c:'#ffd75e'},o));}
 function dLoop(now){
   requestAnimationFrame(dLoop);
-  var on=root.classList.contains('on')&&G&&!card.classList.contains('on')&&window.DragonHead&&!document.getElementById('rd3x');
+  var on=root.classList.contains('on')&&G&&!G.c.line&&!card.classList.contains('on')&&window.DragonHead&&!document.getElementById('rd3x');
   if(!on){if(dc.style.display!=='none')dc.style.display='none';return;}
   dc.style.display='block';
   var dt=Math.min(0.05,(now-dT)/1000);dT=now;var g=dGeo(),e=act?now-act.t0:0,W={yaw:-0.62,pitch:0.02+Math.sin(now/900)*0.02,open:0.04,x:0},dizzy=false,shut=false,gulp=null,item=null,fire=0,i,A=act;if(!jet)jet=DragonHead.flames();
@@ -429,6 +481,7 @@ function stopCount(){clearTimeout(cT);count.classList.remove('on');}
 // ── KEYS, START ──
 window.addEventListener('keydown',function(e){
   if(!root.classList.contains('on')||document.getElementById('rd3x')||document.getElementById('vocab-overlay').classList.contains('show'))return;
+  if(G&&G.line&&G.line.busy&&!card.classList.contains('on')&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)G.line.next();return;}
   if(card.classList.contains('on')&&(e.key===' '||e.key==='Enter')&&!e.repeat&&onCard){e.preventDefault();e.stopImmediatePropagation();go();}
 },true);
 root.querySelector('.rr-top').addEventListener('click',function(){if(document.activeElement)document.activeElement.blur();}); // or the space bar would press Home again

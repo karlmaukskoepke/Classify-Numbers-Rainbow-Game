@@ -15,8 +15,8 @@ function iroot(n,k){ // whole part of the k-th root
   if(n<2n)return n;var lo=1n,hi=1n;while(hi**k<=n)hi*=2n;
   while(hi-lo>1n){var m=(lo+hi)/2n;if(m**k<=n)lo=m;else hi=m;}return lo;
 }
-var REPS={'0.333…':[1n,3n],'0.666…':[2n,3n],'0.121212…':[4n,33n],'0.1666…':[1n,6n],'0.444…':[4n,9n]};
-var GROWS={'0.121121112…':function(k){return '1'.repeat(k)+'2';},'0.303003000…':function(k){return '3'+'0'.repeat(k);},'0.1010010001…':function(k){return '1'+'0'.repeat(k);}};
+var REPS={'0.333…':[1n,3n],'0.666…':[2n,3n],'0.121212…':[4n,33n],'0.1666…':[1n,6n],'0.444…':[4n,9n],'0.101101101…':[101n,999n]};
+var GROWS={'0.24681012…':function(k){return String(2*k);},'0.121121112…':function(k){return '1'.repeat(k)+'2';},'0.303003000…':function(k){return '3'+'0'.repeat(k);},'0.1010010001…':function(k){return '1'+'0'.repeat(k);}};
 function plainFrac(s){ // "-12", "3.14", "2/3" → [n,d]
   var m=s.split('/');if(m.length===2)return[BigInt(m[0]),BigInt(m[1])];
   var d=s.split('.');return d.length===2?[BigInt(d[0]+d[1]),10n**BigInt(d[1].length)]:[BigInt(s),1n];
@@ -90,7 +90,7 @@ var ROOTS=[
  ['∛8 ∛9','∛27 √27','√(2/8) √(2/9)','√(8/2) √(8/3)','√(12/3) √12','√0.04 √0.4','∛125 √125','∛216 ∛200','√(50/2) √50','∛(1/8) √(1/8)', '∛64 √64','∛1 √1','√(3/12) √256','∛-27 √0.01', '∛4 √8','∛2 ∛16','∛25 √(1/5)','√250 ∛100', '∛-8 √-8','√-256 √256','∛-1 √-1','∛-64 √-64','√-225 √225','-√4 √-4','√-9 -√9','√-16 √16']
 ];
 var OTHER=[
- ['3.14 π','0.121212… 0.121121112…','0.333… 0.303003000…','1.414 √2','22/7 2π','3 √3', '1/7 0.25','2/3 0.666…','-12 5/4','0.1666… 7','-3 1/3', 'π 2π','0.1010010001… π/2'],
+ ['3.14 π','0.121212… 0.121121112…','0.333… 0.303003000…','0.101101101… 0.1010010001…','0.25 0.24681012…','-7 -5/8','9 0.09','0.666… 0.75','0.303003000… 0.24681012…','0.121121112… π','3.1416 π','22/7 3.14','1.75 7/4','22/7 2π','3 √3', '1/7 0.25','2/3 0.666…','-12 5/4','0.1666… 7','-3 1/3', 'π 2π','0.1010010001… π/2'],
  ['22/7 π','1.732 √3','0.444… √0.4','3.1416 2π', '1/7 -0.5','11/9 2.25','0.1666… -8', 'π/2 √7','0.121121112… 2π'],
  ['1/17 √17','22/7 π/2','0.121212… 0.121121112…','2.236 √5', '1/17 1/19','-2.5 0.1666…','1/13 0.05', 'π √10','0.303003000… 2π', '0/9 9/0','-6/0 -0.6','1/0 0/1','0/5 5/0','8/0 0.8']
 ];
@@ -99,7 +99,7 @@ function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math
 function pairOf(t){return t.split(' ').map(info);}
 function kinds(p){return p.map(function(x){return x.kind;}).sort().join('');}
 function deal(visit){ // 7 pairs: hall, root room x2, sky x2, armory, dungeon
-  var ro=ROOTS[visit-1].map(pairOf),ot=OTHER[visit-1].map(pairOf);
+  var ot=OTHER[visit-1].map(pairOf),ro=visit===1?ot:ROOTS[visit-1].map(pairOf); // the first castle is in tier 1, before roots
   function bad(p){return kinds(p).indexOf('poi')>=0;}
   for(var tries=0;tries<4000;tries++){
     var r=shuf(ro).slice(0,4),o=shuf(ot).slice(0,3),seen={},dup=false,c={ratrat:0,irrirr:0},poi=0;
@@ -641,7 +641,7 @@ function card(){
   if(c.type==='intro'){
     para('THE CASTLE',x,y0+58,w,50,GOLD,HEAD,900);para('Clear every number. Reach the king. Beat the clock!',x,y0+116,w-60,28,'#fff',SANS,700);
     var nb=three?3:2,gap=(w-30)/nb,bw=Math.min(three?390:380,gap-16);
-    [['EAT','the rationals','Touch them.','#7dffc4',['3/4']],['BURN','the irrationals','Fire at them.','#ff9ad0',['√2']],['AVOID','the poison','Fire won’t work.','#ff5d73',['√-4','5/0']]].slice(0,nb).forEach(function(q,i){rule(x+(i-(nb-1)/2)*gap,y0+172,bw/380,q);});
+    [['EAT','the rationals','Touch them.','#7dffc4',['3/4']],['BURN','the irrationals','Fire at them.','#ff9ad0',[G.visit<2?'π':'√2']],['AVOID','the poison','Fire won’t work.','#ff5d73',['√-4','5/0']]].slice(0,nb).forEach(function(q,i){rule(x+(i-(nb-1)/2)*gap,y0+172,bw/380,q);});
     y=y0+400;
     para('← → run      ↓ drop down      SPACE fire',x,y+6,w-40,25,'#fff',MONO,700);
     para('↑ jump      ↑ ↑ ↑ fly      hold ↑: glide',x,y+46,w-40,25,'#fff',MONO,700);

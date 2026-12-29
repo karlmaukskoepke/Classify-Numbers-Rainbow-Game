@@ -1382,8 +1382,8 @@ function stubMeteors(){return{open:function(next,tier,done){
 var FLY5={g:0.32,flap:-5.3,maxDown:9,jump:-9};   // a flap SETS the speed; one hop = 44 px, 1.8 flaps/s hold a height; a jump = 126 px, 0.94 s
 var LV5={ // calm = seconds of quiet after a gate, portal = height of an air portal, look = gates with look-alikes, tun = low-tunnel gates
   1:{speed:1.0, calm:1.7,portal:196,look:0,tun:1,tier:2,news:'New: touch the green ground and you run!'},
-  2:{speed:1.12,calm:1.6,portal:190,look:4,tun:3,tier:3,news:'New: fire, spikes, tunnels, and roots up to √256 and ∛216.'},
-  3:{speed:1.25,calm:1.4,portal:176,look:6,tun:4,tier:3,news:'New: faster and tighter. Run, fly, run!'}
+  2:{speed:1.12,calm:1.6,portal:190,look:4,tun:3,tier:3,news:'New: fire, spikes, tunnels, and roots up to √256.'},
+  3:{speed:1.25,calm:1.4,portal:176,look:6,tun:4,tier:3,news:'New: faster and tighter, with cube roots. Run, fly, run!'}
 };
 var TUN5={h:128,top:208,cap:412,len:1.25};       // tunnel gate: heights above the floor, length in seconds
 var LOW5=134,FLAME5=22;
@@ -1417,15 +1417,32 @@ function say5(num){
   if(/^[√∛]/.test(t))return parentOf(num)==='rational'?t+' = '+num.dec+', so it is rational':t+' never ends or repeats: irrational';
   return null;
 }
+// Cube roots wait for level 11, so the second Fly round has none. The first one (tier 1) has no roots at all.
+function cubeOk(n){return D.r5.level>2||n.display.indexOf('∛')<0;}
+function cubesOk(p){return cubeOk(p[0])&&cubeOk(p[1]);}
+var LOOK5=null;
+function items5a(look){
+  var N5=window.N5||{pats:[],dots:[]},it,f=function(l,d){return l.filter(function(n){return n.display===d;})[0]||B(d);};
+  if(look){
+    if(!LOOK5)LOOK5=LOOK.filter(function(l){return l.irr==='π';}).concat([['0.121212…','0.1221221122111…'],['0.101101101…','0.1010010001…'],['0.313131…','0.313113111…'],['0.202020…','0.2020020002…'],['0.456456456…','0.454554555…']].map(function(p){return{irr:p[1],rat:f(N5.dots,p[0]),why:'repeats'};}).filter(function(l){return l.rat;}));
+    var la=LOOK5.filter(function(l){return !D.used.has(l.rat.display);});if(!la.length)la=LOOK5;
+    var lk=la[Math.floor(Math.random()*la.length)];D.used.add(lk.rat.display);it=[{num:lk.rat,look:lk},{num:f(N5.pats,lk.irr),look:lk}];
+  }else{
+    var pool={rational:[],irrational:[]};BANK.concat(N5.pats,N5.dots).forEach(function(n){if(!/[√∛]/.test(n.display)&&(n.tier<=2||n.pattern))pool[parentOf(n)].push(n);});
+    it=[{num:pickFrom(pool.rational)},{num:pickFrom(pool.irrational)}];
+  }
+  return Math.random()<0.5?it:[it[1],it[0]];
+}
 function items5(look,L){ // [rational side, irrational side] in random order
   var it,lv=D.r5.level;
-  if(look&&(lv===1||Math.random()<0.4)){var lk=pickLook();it=[{num:lk.rat,look:lk},{num:B(lk.irr),look:lk}];}
+  if(lv===1)return items5a(look);
+  if(look&&Math.random()<0.4){var lk=pickLook();it=[{num:lk.rat,look:lk},{num:B(lk.irr),look:lk}];}
   else if(look){
-    var ps=roots5().pairs.filter(function(p){return !D.used.has(p[0].display)&&!D.used.has(p[1].display);});if(!ps.length)ps=roots5().pairs;
+    var ps=roots5().pairs.filter(cubesOk).filter(function(p){return !D.used.has(p[0].display)&&!D.used.has(p[1].display);});if(!ps.length)ps=roots5().pairs.filter(cubesOk);
     var p=ps[Math.floor(Math.random()*ps.length)];D.used.add(p[0].display);D.used.add(p[1].display);it=[{num:p[0]},{num:p[1]}];
   } else {
     var pool={rational:[],irrational:[]};BANK.forEach(function(n){if(n.tier<=L.tier)pool[parentOf(n)].push(n);});
-    if(lv>1&&Math.random()<0.6)pool=roots5();
+    if(Math.random()<0.6)pool={rational:roots5().rational.filter(cubeOk),irrational:roots5().irrational.filter(cubeOk)};
     it=[{num:pickFrom(pool.rational)},{num:pickFrom(pool.irrational)}];
   }
   it.forEach(function(o){if(!o.look)o.say=say5(o.num);});

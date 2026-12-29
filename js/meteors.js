@@ -50,6 +50,8 @@ function digitsOf(d){
   if(d[0]==='∛')return dec(icbrt(BigInt(d.slice(1))*10n**BigInt(3*K)),K);
   if(d[0]==='√')return dec(isqrt(BigInt(d.slice(1))*10n**BigInt(2*K)),K);
   if(d.indexOf('π')>=0){var v=d==='2π'?2n*PI50:d==='π/2'?PI50/2n:PI50;return dec(v/10n**10n,K);}
+  var n5=window.N5&&window.N5.pats.filter(function(p){return p.display===d;})[0];if(n5)return window.__rd3.plan(n5).groups.reduce(function(s,g){return s+g.s;},'0.').slice(0,K+2);
+  if(d==='0.313113111…'||d==='0.1221221122111…'){var g='0.';for(var y=0;g.length<K+2;y++)g+=d[2]==='3'?'3'+'1'.repeat(y+1):y?'22'+'1'.repeat(y):'1';return g.slice(0,K+2);}
   m=d[2];var s='0.'+m;for(var z=1;s.length<K+2;z++)s+='0'.repeat(z)+m; // 1 0 1 00 1 000 1 …
   return s.slice(0,K+2);
 }
@@ -616,15 +618,18 @@ function loop(now){
 // Points: 1 per meteor cleared, 1 per piece eaten, +2 for a whole fraction. Hearts and the main score belong to the caller.
 function RN(d,n,q){var r=R(d,n,q);r.neg=true;return r;}
 function X(d,why){return{d:d,rat:false,poison:true,why:why};}
+// Tier 1 has no roots, and cube roots wait for level 11 (js/rounds.js), so only the third Meteors has them.
+function noRt(i){return!/[√∛]/.test(i.d);}
+function noCb(i){return i.d.indexOf('∛')<0;}
 var R5={
-  1:RAT.easy.concat(RAT.mid,[R('1/4',1,4),R('2/5',2,5),R('4/3',4,3),R('4',4,1),R('6',6,1)]),
+  1:RAT.easy.concat(RAT.mid,[R('1/4',1,4),R('2/5',2,5),R('4/3',4,3),R('4',4,1),R('6',6,1),R('0.111…',1,9),R('0.222…',2,9),R('0.444…',4,9),R('0.1666…',1,6),R('1.333…',4,3)]).filter(noRt),
   2:[R('5/8',5,8),R('7/8',7,8),R('7/4',7,4),R('5/6',5,6),R('0.6',3,5),R('0.75',3,4),R('1.5',3,2),R('0.333…',1,3),R('0.666…',2,3),R('1.25',5,4),
-     R('√16',4,1),R('√25',5,1),R('√36',6,1),R('√49',7,1),R('√64',8,1),R('√81',9,1),R('√100',10,1),R('√121',11,1),R('√144',12,1),R('√169',13,1),R('√196',14,1),R('√225',15,1),R('√256',16,1),
+     R('√16',4,1),R('√25',5,1),R('√49',7,1),R('√64',8,1),R('√81',9,1),R('√100',10,1),R('√121',11,1),R('√144',12,1),R('√169',13,1),R('√196',14,1),R('√225',15,1),R('√256',16,1),
      R('∛8',2,1),R('∛27',3,1),R('∛64',4,1),R('∛125',5,1),R('∛216',6,1)]
 };
 R5[3]=R5[2].concat([RN('−√9',3,1),RN('−√16',4,1),RN('−3/4',3,4),R('0/3',0,3)]);
 var I5={
-  1:['√2','√3','√5','√6','√7','√8','√10','√11','√13','√15','π','2π','π/2','0.1010010001…'].map(I),
+  1:['π','2π','π/2','0.1010010001…','0.313113111…','0.1221221122111…','0.2020020002…','0.454554555…','0.24681012141618…'].map(I),
   2:['√8','√12','√15','√24','√50','√63','√80','√99','√120','√150','√200','√250','π','2π','π/2','0.1010010001…','∛2','∛4','∛9','∛16','∛25','∛100','∛200'].map(I)
 };
 I5[3]=I5[2].concat(['−√5','−√10','−π'].map(I));
@@ -633,10 +638,10 @@ var POISON=[['4','−√4',2],['9','−√9',3],['16','−√16',4],['25','−�
 }).concat([5,3,7,2].map(function(k){return{it:X(k+'/0',k+'/0: you can\'t divide by 0'),twin:R('0/'+k,0,k)};}));
 var TWINS={2:[[R('√64',8,1),I('√63')],[R('√81',9,1),I('√80')],[R('√100',10,1),I('√99')],[R('√121',11,1),I('√120')],[R('√144',12,1),I('√143')],[R('√225',15,1),I('√224')],[R('√256',16,1),I('√255')],
   [R('∛8',2,1),I('√8')],[R('∛27',3,1),I('√27')],[R('∛64',4,1),I('∛60')],[R('√9',3,1),I('∛9')],[R('√16',4,1),I('∛16')],[R('√4',2,1),I('∛4')],[R('0.111…',1,9),I('0.1010010001…')],[R('1.5',3,2),I('π/2')]]};
-TWINS[1]=PAIRS;TWINS[3]=TWINS[2];
+TWINS[1]=PAIRS.filter(function(p){return noRt(p[0])&&noRt(p[1]);}).concat([[R('0.222…',2,9),I('0.2020020002…')]]);TWINS[3]=TWINS[2];TWINS[2]=TWINS[3].filter(function(p){return noCb(p[0])&&noCb(p[1]);});R5[2]=R5[2].filter(noCb);I5[2]=I5[2].filter(noCb);
 var LV5={ // v = phase 1 speeds (first, 8th); ahead = shifts the bonus ramp (seconds; less than 0 = gentler, for the harder numbers); twin = how often a look-alike follows
   1:{v:[40,56],ahead:0, twin:0.15,shells:0,rocks:0,news:''},
-  2:{v:[43,60],ahead:-5, twin:0.35,shells:1,rocks:1,news:'New: look-alikes, bigger roots, <sup>3</sup>√. Rocky shell: 3 hits.'},
+  2:{v:[43,60],ahead:-5, twin:0.35,shells:1,rocks:1,news:'New: look-alikes and roots. Rocky shell: 3 hits.'},
   3:{v:[45,62],ahead:-5, twin:0.35,shells:1,rocks:1,news:'√−4 and 5/0 are NEITHER. Fire doesn\'t work, and eating one is poison. Let them fall!'}
 };
 var NEED=8,UP5=1.75,LUNGE5=110,LIE=6,BLINK=2;

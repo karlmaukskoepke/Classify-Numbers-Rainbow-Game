@@ -26,7 +26,11 @@ var BIN_COLOR={};ZONES.forEach(function(z){BIN_COLOR[z.id]=z.color;});
 var PATTERNS={
   '0.101001':{groups:6,group:function(k){return '0'.repeat(k)+'1';},label:function(k){return k===0?'no zeros':k+' zero'+(k>1?'s':'');}},
   '0.313113':{groups:5,group:function(k){return '3'+'1'.repeat(k+1);},label:function(k){return (k+1)+' one'+(k?'s':'');}},
-  '0.1221221':{groups:6,group:function(k){return k===0?'1':'22'+'1'.repeat(k);},label:function(k){return k===0?'':k+' one'+(k>1?'s':'');}}
+  '0.1221221':{groups:6,group:function(k){return k===0?'1':'22'+'1'.repeat(k);},label:function(k){return k===0?'':k+' one'+(k>1?'s':'');}},
+  '0.202002000':{groups:6,group:function(k){return '0'.repeat(k)+'2';},label:function(k){return k===0?'no zeros':k+' zero'+(k>1?'s':'');}},
+  '0.454554555':{groups:5,group:function(k){return '4'+'5'.repeat(k+1);},label:function(k){return (k+1)+' five'+(k?'s':'');}},
+  '0.24681012141618':{groups:10,group:function(k){return String(2*k+2);},label:function(k){return k?'+2':'';}},
+  '0.149162536496481':{groups:9,group:function(k){return String((k+1)*(k+1));},label:function(k){return (k+1)+'\u00b2';}}
 };
 
 // '0.101001' and '0.1010010001' are the same number, written shorter or longer
@@ -424,11 +428,12 @@ function picFor(n,d){
 }
 function cbrt(n){var r=1n;if(n<1n)return 0n;while((r+1n)*(r+1n)*(r+1n)<=n)r++;return r;}
 function cbrtDigits(n,k){var N=big(n)*pow10(3*k),lo=0n,hi=1n;while(hi*hi*hi<=N)hi*=2n;while(hi-lo>1n){var m=(lo+hi)/2n;if(m*m*m<=N)lo=m;else hi=m;}return scaledToStr(lo,k);}
+function decRoot(s){var m=/^√(\d*)\.(\d+)$/.exec(s);return m?[s,String(+(m[1]+m[2])),'1'+'0'.repeat(m[2].length)]:null;} // √1.44 is √(144/100)
 function plan4(num){
   if(num.val){var wv=valOf(num.val);return{type:'work',rational:!!wv.rational,shown:num.display,digits:wv.digits};}
   if(num.answer==='neither')return{type:'neither',rational:false,shown:num.display};
-  var rf=/^√\((\d+)\/(\d+)\)$/.exec(norm(num.display));
-  if(rf&&num.answer==='irr-sqrt')return{type:'pi',rational:false,shown:num.display,digits:scaledToStr(isqrt(big(rf[1])*pow10(640)/big(rf[2])),320)};
+  var rf=/^√\((\d+)\/(\d+)\)$/.exec(norm(num.display)),dr=decRoot(norm(num.display));if(dr)rf=dr;
+  if(rf&&num.answer==='irr-sqrt')return{type:'pi',rational:false,shown:num.display,of:dr?rf[1]+'/'+rf[2]:null,digits:scaledToStr(isqrt(big(rf[1])*pow10(640)/big(rf[2])),320)};
   if(num.answer==='irr-sqrt'&&/^-?[√∛]/.test(norm(num.display))&&!/^√/.test(norm(num.display))){var ds=norm(num.display),ng=ds[0]==='-',cu=ds.indexOf('∛')>=0,rd=ds.replace(/[^0-9]/g,'');
     return{type:'pi',rational:false,shown:num.display,digits:(ng?'\u2212':'')+(cu?cbrtDigits(rd,320):sqrtDigits(rd,320))};}
   if(ZONE_PARENT[num.answer]==='irrational'){var b=planFor(num);b.rational=false;b.shown=num.display;return b;}
@@ -859,14 +864,15 @@ function squarePic(host,cap,q){
 }
 function perfect(n){var r=isqrt(big(n));return r*r===big(n);}
 function pqLabels(a,b){return'<span class="r5pq">'+[a,b].map(function(n){return'<span class="'+(perfect(n)?'y':'n')+'">◀ '+(perfect(n)?'perfect square':'not a perfect square')+'</span>';}).join('')+'</span>';}
+function fitRow(e){requestAnimationFrame(function(){var r=e.getBoundingClientRect(),w=Math.max(e.scrollWidth,e.lastElementChild.getBoundingClientRect().right-r.left),m=innerWidth*0.985-r.left;if(w>m){e.style.transformOrigin='0 50%';e.style.transform='scale('+m/w+')';}});} // √144/√100 is wider than √9/√16
 function rat5(o,q,fast){
   var L=o.L,R=o.R,t,tall=q.type==='rootf',S=song5(fast?(q.block?1700:1200):4600);
   function frIn(html){var e=el('span','',html);e.style.cssText='display:inline-flex;align-items:center;';return e;}
   var fEl=frIn(fr4(q.n,q.d,'cu',q.neg)),slot=el('div','r4slot');
   function digits(host,tt){return q.block?rep5(host,q,S,tt):dec5(host,plainDec(q),S,tt,q.pre?o.R2:null);}
-  function rootRow(){return'<span class="r5row">'+rootHTML(q.shown)+'</span>';}
+  function rootRow(){return'<span class="r5row">'+(rootHTML(q.shown)||esc(q.shown))+'</span>';}
   if(fast){
-    if(tall){L.innerHTML='<span class="r5row" style="font-size:0.72em">'+rootHTML(q.shown)+'<span>=</span>'+fr4(q.n,q.d,'cu')+'</span>';slam(L.firstChild);}
+    if(tall){L.innerHTML='<span class="r5row" style="font-size:0.72em">'+(rootHTML(q.shown)||esc(q.shown))+'<span>=</span>'+fr4(q.n,q.d,'cu')+'</span>';slam(L.firstChild);}
     else{L.appendChild(fEl);slam(fEl);}
     if(q.type==='root'){R.appendChild(el('span','',esc(q.shown)+' =&nbsp;'));}
     vis(o.eq,false);at(210,function(){vis(o.eq,true);});
@@ -877,10 +883,10 @@ function rat5(o,q,fast){
   var sqr=q.type==='root'&&!q.cube&&q.n>0n&&q.n<=20n,pic=(sqr?squarePic:makePic)(o.pic,o.cap,q);vis(o.eq,false);
   if(tall){ // √(9/16) = √9/√16 = 3/4, then its decimal
     var ab=q.of.split('/'),z=[],row=el('div','r5row');L.innerHTML=rootRow();L.firstChild.style.fontSize='0.82em';slam(L.firstChild);
-    row.style.fontSize='0.72em';row.innerHTML='<span>'+fr4(rad(ab[0]),rad(ab[1]))+'</span>'+pqLabels(ab[0],ab[1])+'<span class="r5row"><span>=</span>'+fr4(q.n,q.d,'cu')+'</span>';R.appendChild(row);z=[row.children[0],row.children[2],row.children[1]];
+    row.style.fontSize='0.72em';row.innerHTML='<span>'+fr4(rad(ab[0]),rad(ab[1]))+'</span>'+pqLabels(ab[0],ab[1])+'<span class="r5row"><span>=</span>'+fr4(q.n,q.d,'cu')+'</span>';R.appendChild(row);fitRow(row);z=[row.children[0],row.children[2],row.children[1]];
     z.forEach(function(e){vis(e,false);});
     at(750,function(){vis(o.eq,true);slam(z[0]);});at(1500,function(){slam(z[2]);});at(2500,function(){slam(z[1]);});
-    var ck=el('div','r4stops',q.n+'/'+q.d+' × '+q.n+'/'+q.d+' = '+q.of);ck.style.color='#ffd700';vis(ck,false);
+    var ck=el('div','r4stops',rootHTML(q.shown)?q.n+'/'+q.d+' × '+q.n+'/'+q.d+' = '+q.of:esc(q.shown.replace('√',''))+' = '+q.of);ck.style.color='#ffd700';vis(ck,false);
     t=pic.play(3100);
     var dl=el('div','r5row'),dh=el('div','');dl.style.cssText='width:100%;font-size:min(9vh,5.4vw);gap:0.3em;line-height:1.15;';dh.style.cssText='flex:1;position:relative;height:1.15em;display:flex;align-items:center;';
     dl.innerHTML='<span>=</span>';dl.appendChild(dh);o.R2.appendChild(ck);o.R2.appendChild(dl);vis(dl.firstChild,false);
@@ -923,8 +929,8 @@ function run5(o,top,fs,s,col,S,t,also){
 }
 function place(s){var dot=s.indexOf('.');return function(i){return placeColor(i<=dot?0:i-dot);};}
 function rootIrr(o,p,S){ // √(2/3) = √2/√3: is the 2 a perfect square? is the 3?
-  var H=o.R.clientHeight,m=/(\d+)\/(\d+)/.exec(p.shown),row=el('div','r4run r5row');o.R.innerHTML='';
-  row.style.cssText='left:0;top:'+H*0.02+'px;font-size:'+H*0.145+'px;';row.innerHTML='<span>'+rootHTML(p.shown)+'</span><span class="r5row"><span>=</span>'+fr4(rad(m[1]),rad(m[2]))+'</span>'+pqLabels(m[1],m[2]);o.R.appendChild(row);
+  var H=o.R.clientHeight,m=/(\d+)\/(\d+)/.exec(p.of||p.shown),row=el('div','r4run r5row');o.R.innerHTML='';
+  row.style.cssText='left:0;top:'+H*0.02+'px;font-size:'+H*0.145+'px;';row.innerHTML='<span>'+(rootHTML(p.shown)||esc(p.shown))+'</span><span class="r5row"><span>=</span>'+fr4(rad(m[1]),rad(m[2]))+'</span>'+pqLabels(m[1],m[2]);o.R.appendChild(row);fitRow(row);
   var pq=row.lastChild,L=pq.children,rule=el('div','r4run','In lowest terms, both must<br>be perfect squares.');pq.style.fontSize='min(4.2vh,2.5vw)';
   rule.style.cssText='left:0;top:'+H*0.79+'px;line-height:1.2;font-family:Syne,sans-serif;font-weight:800;color:#ffd700;font-size:min('+H*0.075+'px,2.7vw);';o.R.appendChild(rule);
   [row.children[1],L[0],L[1],rule].forEach(function(e){vis(e,false);});slam(row.firstChild);
@@ -974,7 +980,7 @@ var IRR5={
   },
   pi:function(o,p,fast){
     var H=o.R.clientHeight,tall=rootHTML(p.shown),name=el('div','r4run',(tall||esc(p.shown))+' ='),S=song5(fast?1700:6000);
-    if(tall&&!fast)return rootIrr(o,p,S);
+    if((tall||p.of)&&!fast)return rootIrr(o,p,S);
     name.style.cssText='display:flex;align-items:center;gap:0.3em;top:'+H*(tall?0.05:0.13)+'px;color:#ff8fae;font-size:'+H*(tall?0.17:0.22)+'px';o.R.innerHTML='';o.R.appendChild(name);slam(name);
     var t=fast?210:550,e=run5(o,H*0.5,H*0.27,p.digits,place(p.digits),S,t);
     noFrac(o,t+S.ms*0.6,fast);
@@ -1094,6 +1100,6 @@ if(exQ){
 }
 if(P.get('training')==='1')setTimeout(function(){if(typeof startTraining==='function')startTraining();},300);
 
-window.__rd3={log:[],plan:RD4?plan4:planFor,open:function(){return open.apply(null,arguments);},rootHTML:rootHTML,decimalOf:function(n){return decimalOf(n);},songNum:function(n){return songNum(n);},valOf:valOf,finish:finish,patterns:PATTERNS,findNum:findNum,piFamily:piFamily,sqrtDigits:sqrtDigits,
+window.__rd3={log:[],decRoot:function(d){return decRoot(norm(d));},plan:RD4?plan4:planFor,open:function(){return open.apply(null,arguments);},rootHTML:rootHTML,decimalOf:function(n){return decimalOf(n);},songNum:function(n){return songNum(n);},valOf:valOf,finish:finish,patterns:PATTERNS,findNum:findNum,piFamily:piFamily,sqrtDigits:sqrtDigits,
   get running(){return run?{display:run.num.display,kind:run.kind,type:run.plan.type,end:run.end}:null;}};
 })();
