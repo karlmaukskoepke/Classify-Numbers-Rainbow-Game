@@ -11,25 +11,31 @@ var splash=document.getElementById('splash-screen'),garland=document.getElementB
 if(!splash||!garland)return;
 
 // ── THE COLLECTION ── s = when it arrives: '' from the start, a lesson id, or 'tier1'. Any 12 awake crack the first egg. les = tap replays that lesson.
-var ITEMS=[
+var ITEMS=[ // no roots before tier 2 (Karl, 12/29). dg = its digits when explain.js can't work them out, np = no picture before the how-to page
   {l:'7',a:'whole'},
-  {l:'√49',a:'whole'},
   {l:'3/4',a:'frac-term'},
   {l:'1/8',a:'frac-term'},
-  {l:'1/7',a:'frac-rep',long:1},
-  {l:'√7',a:'irr-sqrt',long:1},
+  {l:'3.14',a:'frac-term'},
   {l:'1/3',a:'frac-rep',long:1},
-  {l:'√5',a:'irr-sqrt',long:1},
+  {l:'1/7',a:'frac-rep',long:1},
   {l:'5/11',a:'frac-rep',long:1},
-  {l:'√11',a:'irr-sqrt',long:1},
-  {l:'0.1010010001…',a:'irr-dec',long:1},
+  {l:'0.121212…',tag:'0.12…',a:'frac-rep',long:1,num:{display:'0.121212…',frac:'4/33',dec:'0.121212121212',repeat:'12',cat:'frac-rep',answer:'frac-rep'}},
+  {l:'0.1010010001…',tag:'0.101…',a:'irr-dec',long:1},
+  {l:'0.313113111…',tag:'0.313…',a:'irr-dec',long:1},
+  {l:'0.1221221122111…',tag:'0.1221…',a:'irr-dec',long:1},
   {l:'π',a:'irr-dec',long:1},
   {l:'3/8',a:'frac-term',s:'twofive',les:'twofive'},
+  {l:'22/7',a:'frac-rep',s:'tier1'},
+  {l:'√49',a:'whole',s:'squares',les:'squares'},
+  {l:'√5',a:'irr-sqrt',long:1,s:'squares'},
+  {l:'√7',a:'irr-sqrt',long:1,s:'squares'},
+  {l:'√11',a:'irr-sqrt',long:1,s:'squares'},
   {l:'√(4/9)',a:'frac-rep',s:'rootfrac',les:'rootfrac'},
   {l:'√(1/4)',a:'frac-term',s:'rootfrac'},
   {l:'√(2/3)',a:'irr-sqrt',s:'rootfrac'},
-  {l:'22/7',a:'frac-rep',s:'tier1'},
-  {l:'3.14',a:'frac-term',s:'tier1'},
+  {l:'√1.69',a:'frac-term',s:'decroot',les:'decroot',dg:{head:'1.3',loop:'',more:false}},
+  {l:'√0.09',a:'frac-term',s:'decroot',np:1,dg:{head:'0.3',loop:'',more:false}},
+  {l:'√0.9',a:'irr-sqrt',s:'decroot',np:1,dg:{head:'0.948683298050513799599668063329815560115866',loop:'',more:true}},
   {l:'∛27',a:'whole',s:'cuberoot',les:'cuberoot'},
   {l:'∛−8',a:'whole',s:'cuberoot'},
   {l:'∛16',a:'irr-sqrt',s:'cuberoot'},
@@ -42,6 +48,11 @@ var ITEMS=[
 // m = the line, m0 = the line before its question is answered, n = the note beside it (two notes point at the top and the bottom), q = the question, right choice first, w = why the others miss
 var LOW={n:'Already in lowest terms'};
 var HOW={
+  '0.121212…':{r:[{m:'0.12 12 12…',n:'Cut it after every 2.'},{m0:'12, 12, 12…',m:'12, 12, 12…',n:'12 every time',q:'Is it the same block every time?',o:['Yes','No'],w:['','Look at the blocks: 12, 12, 12…']},{m:'0.1212… = [4|33]',n:'Try it: 4 ÷ 33'}],e:'One block repeats forever, so it’s a fraction.'},
+  '0.313113111…':{r:[{m:'0.31 311 3111…',n:'Cut it before every 3.'},{m0:'31, 311, 3111…',m:'31, 311, 3111…',n:'One more 1 each time',q:'Is it the same block every time?',o:['No','Yes'],w:['','Count the 1s in each block.']}],e:'It never stops, and no block repeats.'},
+  '0.1221221122111…':{r:[{m:'0.1 221 2211 22111…',n:'Cut it before every 22.'},{m0:'221, 2211, 22111…',m:'221, 2211, 22111…',n:'One more 1 each time',q:'It starts like 122 repeats. Does it?',o:['No','Yes'],w:['','Count the 1s in each block.']}],e:'It never stops, and no block repeats.'},
+  '√0.09':{r:[{m0:'0.09 = [?|100]',m:'0.09 = [9|100]',n:'9 hundredths',q:'0.09 is how many hundredths?',o:['9','90','0.9'],w:['','90 hundredths is 0.9.','0.09 ends in the hundredths place.']},{m:'√{[9|100]} = [√{9}|√{100}]',n:['9 is a perfect square','100 is a perfect square']},{m:'[3|10] = 0.3',n:'0.3 × 0.3 = 0.09'}],e:'It’s a fraction.'},
+  '√0.9':{r:[{m0:'0.9 = [?|100]',m:'0.9 = [90|100]',n:'90 hundredths',q:'0.9 is how many hundredths?',o:['90','9','900'],w:['','9 hundredths is 0.09.','900 hundredths is 9.']},{m:'√{[90|100]} = [√{90}|√{100}]',n:['90 is not a perfect square','100 is a perfect square']}],e:'It never stops, and no block repeats.',tip:'It’s not 0.3, because 0.3 × 0.3 = 0.09.'},
   '7':{r:[{m0:'7 = [7|?]',m:'7 = [7|1]',n:'Any whole number can go over 1.',q:'What goes under the 7?',o:['1','7','0'],w:['','7/7 is just 1.','You can’t divide by 0.']}],e:'It’s a fraction.'},
   '0.1010010001…':{r:[{m:'0.1 01 001 0001…',n:'Cut it after every 1.'},{m0:'1, 01, 001, 0001…',m:'1, 01, 001, 0001…',n:'One more 0 each time',q:'Is it the same block every time?',o:['No','Yes'],w:['','Count the 0s in each block.']}],e:'It never stops, and no block repeats.'},
   'π':{r:[{m:'3.14 = [314|100]',n:'Close to π, but not π'},{m:'[22|7] = 3.1428…',n:'Close to π, but not π'},{m0:'π = 3.1415…',m:'π = 3.1415…',n:'No fraction lands on it.',q:'Does any fraction land on π exactly?',o:['No','Yes'],w:['','Mathematicians proved that none of them do.']}],e:'It never stops, and no block repeats.'},
@@ -60,9 +71,9 @@ function X(s){ // [a|b] and √{…} into tall fractions and roots
   for(var i=0;i<4;i++)s=s.replace(/([√∛])\{([^{}\[\]]*)\}/g,function(m,r,x){return'<span class="rt"><svg viewBox="0 0 40 100" preserveAspectRatio="none"><path d="M2 60 L12 53 L23 96 L40 3" fill="none" stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke"/></svg>'+(r==='∛'?'<sup>3</sup>':'')+'<span>'+x+'</span></span>';}).replace(/\[([^{}\[\]|]*)\|([^{}\[\]|]*)\]/g,'<span class="fr"><b>$1</b><b>$2</b></span>');
   return s;
 }
-function name(l){return X(l.replace(/√\((\d+)\/(\d+)\)/,'√{[$1|$2]}').replace(/^(\d+)\/(\d+)$/,'[$1|$2]').replace(/([√∛])([−\d]+)$/,'$1{$2}'));}
+function name(l){return X(l.replace(/√\((\d+)\/(\d+)\)/,'√{[$1|$2]}').replace(/^(\d+)\/(\d+)$/,'[$1|$2]').replace(/([√∛])([−\d.]+)$/,'$1{$2}'));}
 var COL={whole:'#4fb4f0','frac-term':'#2ecc8e','frac-rep':'#a596ff','irr-sqrt':'#ff9f43','irr-dec':'#ff7f9d',neither:'#dfe4ff'};
-var ORDER=['1/7','√7','1/3','√5','5/11','√11','0.1010010001…','π','1/8','3/4','√49','7']; // look-alikes wake up together
+var ORDER=['1/3','π','0.121212…','0.1221221122111…','1/7','0.1010010001…','3.14','0.313113111…','5/11','1/8','3/4','7','√5','√7','√11','√0.09','√0.9']; // look-alikes wake up together
 var G=window.HomeGate;
 
 // digits of one number: head (before any loop), loop (the repeating block), more = goes on forever
@@ -72,13 +83,13 @@ function digitsOf(it){
   else{
     var p=__rd3.plan(numOf(it));
     if(it.a.slice(0,3)==='irr'){var s='';
-      if(it.l==='0.1010010001…'){s='0.';for(var k=0;s.length<90;k++)s+='0'.repeat(k)+'1';}else s=p.digits;
+      if(it.l==='0.1010010001…'){s='0.';for(var k=0;s.length<90;k++)s+='0'.repeat(k)+'1';}else s=p.digits||numOf(it).dec;
       if(s.indexOf('.')<0)s=s[0]+'.'+s.slice(1);d={head:s.slice(0,90),loop:'',more:true};}
     else d={head:(p.neg?'−':'')+p.ip+(p.pre||p.block?'.'+p.pre:''),loop:p.block,more:!!p.block};
   }
   return it.dg=d;
 }
-function numOf(it){return __rd3.findNum(it.l)&&!/[∛(]|^−√|^0\//.test(it.l)?__rd3.findNum(it.l):{display:it.l,dec:'',cat:it.a,answer:it.a};}
+function numOf(it){return it.num||(__rd3.findNum(it.l)&&!/[∛(]|^−√|^0\//.test(it.l)?__rd3.findNum(it.l):{display:it.l,dec:'',cat:it.a,answer:it.a});}
 function charAt(d,i){return i<d.head.length?d.head[i]:d.loop?d.loop[(i-d.head.length)%d.loop.length]:'';}
 
 // ── SAVED ── behind load/save, so it can move to a signed-in account later (and skins can read it)
@@ -93,7 +104,8 @@ if(awake['0.101001…']){awake['0.1010010001…']=1;delete awake['0.101001…'];
 if(awake['√2']){awake['√5']=1;delete awake['√2'];window.GalleryProgress.save(awake);} // √5 took the place of √2 on 12/29
 function lessonSeen(id){return!!(window.NumberLesson&&window.NumberLesson.seen(id));}
 function tiers(){try{return Object.keys(window.RoundProgress.load()||{}).length;}catch(e){return 0;}}
-function here(it){return ALL||!it.s||G.levels()>=(it.s==='neither'?12:6)||(it.s!=='tier1'&&lessonSeen(it.s));} // the second dozen comes with tier 1, the strange ones with tier 2
+var LATEST={tier1:6,twofive:6,squares:12,rootfrac:12,decroot:12,cuberoot:12,neither:18}; // a new kind hangs up with its lesson, and at the latest after this many levels
+function here(it){return ALL||!it.s||G.levels()>=LATEST[it.s]||(it.s!=='tier1'&&lessonSeen(it.s));}
 function lit(it){return ALL||(it.les?lessonSeen(it.les):!!awake[it.l]);}
 function awakeCount(){return shown().filter(lit).length;}
 function shown(){return ITEMS.filter(here);}
@@ -234,8 +246,8 @@ function draw(){
       else{var s=bead(p.ch,on),q=(B+4*r.k)*(1+0.18*p.f);cx.drawImage(s,p.x-q/2,p.y-q/2,q,q);}
     }
     // the name tag
-    var t=N[1],px=Math.max(9,Math.min(22,B*0.8,(r.gap*1.7-12)/(r.it.l.length*0.6)));cx.font='700 '+px+'px "Space Mono",monospace';var w=cx.measureText(r.it.l).width+12;
-    cx.beginPath();cx.roundRect(t.x-w/2,t.y-px*0.72,w,px*1.44,7);cx.fillStyle='#14141f';cx.fill();cx.lineWidth=2;cx.strokeStyle=wake?'#ffd700':col;cx.stroke();cx.fillStyle=on?col:'#d0d0e2';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.it.l,t.x,t.y+1);
+    var t=N[1],px=Math.max(9,Math.min(22,B*0.8,(r.gap*1.7-12)/((r.it.tag||r.it.l).length*0.6)));cx.font='700 '+px+'px "Space Mono",monospace';var w=cx.measureText(r.it.tag||r.it.l).width+12;
+    cx.beginPath();cx.roundRect(t.x-w/2,t.y-px*0.72,w,px*1.44,7);cx.fillStyle='#14141f';cx.fill();cx.lineWidth=2;cx.strokeStyle=wake?'#ffd700':col;cx.stroke();cx.fillStyle=on?col:'#d0d0e2';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(r.it.tag||r.it.l,t.x,t.y+1);
   });
   cx.setTransform(base);
   drops.forEach(function(q){cx.globalAlpha=Math.max(0,1-q.t/1.1);cx.drawImage(bead(q.ch,true),q.x-B/2,q.y-B/2,B,B);cx.globalAlpha=1;});
@@ -301,7 +313,7 @@ function tell(it){
   c.querySelector('.x').onclick=shut;
   [].forEach.call(c.querySelectorAll('[data-g]'),function(b){b.onclick=function(){picture(it,b.dataset.g);};});
 }
-function picture(it,guess){shut();window.__rd3.open(numOf(it),'learn',function(){fact(it,guess);});}
+function picture(it,guess){shut();if(it.np)return fact(it,guess);window.__rd3.open(numOf(it),'learn',function(){fact(it,guess);});}
 function shuffled(a){return a.map(function(x){return[Math.random(),x];}).sort(function(p,q){return p[0]-q[0];}).map(function(x){return x[1];});}
 function fact(it,guess){ // how to see it: one line at a time. The first time, one line waits for an answer.
   var irr=it.a.slice(0,3)==='irr',kind=irr?'irrational':'rational',fresh=!lit(it),h=HOW[it.l];DS.stop();
