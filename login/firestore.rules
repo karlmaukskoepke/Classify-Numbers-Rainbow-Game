@@ -1,0 +1,32 @@
+rules_version = '2';
+// Feed or Fire and Karl's other math sites.
+// The teacher's private sheet makes the student records (it signs in as the owner, so these rules don't apply to it).
+// A signed-in ticket can reach only its own record, and only if the sheet made that record.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && exists(/databases/$(db)/documents/students/$(uid));
+    }
+    match /students/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+
+      // one saved game per site
+      match /saves/{site} {
+        allow get: if mine(uid);
+        allow create, update: if mine(uid) && site.size() <= 40
+          && request.resource.data.keys().hasOnly(['data', 'at'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 60000
+          && request.resource.data.at == request.time;
+      }
+      // mistakes, sent in small bundles; nobody but the teacher can read them back
+      match /misses/{id} {
+        allow create: if mine(uid)
+          && request.resource.data.keys().hasOnly(['site', 'items', 'at'])
+          && request.resource.data.site is string && request.resource.data.site.size() <= 40
+          && request.resource.data.items is string && request.resource.data.items.size() <= 8000
+          && request.resource.data.at == request.time;
+      }
+    }
+  }
+}
