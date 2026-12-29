@@ -1,5 +1,5 @@
 /* LESSONS: short predict-first lessons before a new kind of number. TEST ONLY: on with ?rd5=1&gallery=1.
-   NumberLesson.open(id, done, {again:true}) : id = 'twofive' | 'rootfrac' | 'cuberoot' | 'neither' | 'negpow' | 'rootmult' | 'rootadd' (the last three belong to tier 4). done() runs exactly once, after the overlay is gone.
+   NumberLesson.open(id, done, {again:true}) : id = 'twofive' | 'squares' | 'rootfrac' | 'decroot' | 'cuberoot' | 'neither' | 'negpow' | 'rootmult' | 'rootadd' (the last three belong to tier 4). done() runs exactly once, after the overlay is gone.
    A lesson already seen on this computer returns at once, unless again:true. It never touches lives, score or streak.
    Each lesson: guess a VALUE (the wrong choices are real mistakes), then the animation answers, twice, then the rule.
    Every scene is a pure function of time, draw(t), so a click can jump to the finished picture. */
@@ -278,7 +278,70 @@ function howCube(t){ // ∛16 sits between two cubes we know
   var y=640-18*prog(t,10.1,0.4);[['2.5 × 2.5 × 2.5 = 15.625',400,7.4,'too small'],['2.6 × 2.6 × 2.6 = 17.576',1140,8.5,'too big']].forEach(function(q){text(q[0],q[1]-70,y,36,INK,{f:MONO,a:prog(t,q[2],0.35)});text(q[3],q[1]+225,y,32,PINK,{al:'left',a:prog(t,q[2]+0.4,0.3)});});
   var d=prog(t,10.4,0.3);if(d>0)text('∛16 =',330,712,54,INK,{f:MONO,a:d});digitsRun('2.5198420997897463295344212145564867',430,712,54,t-10.6);stamp('irr',prog(t,12.6,0.35),815);
 }
+// ── ANY AREA ── before tier 2: √ asks for the side of the square, whatever its area is
+function squaresA(t){ // √36 grows ring by ring, so every perfect square is on the way
+  var X=230,Y=130,u=82,k,i,j;
+  for(k=1;k<=6;k++){var a=prog(t,0.5+(k-1)*0.62,0.3);if(a<=0)continue;
+    for(i=0;i<k;i++)for(j=0;j<k;j++)if(i===k-1||j===k-1)box(X+i*u,Y+(5-j)*u,u,u,t<1.12+(k-1)*0.62?GOLD:BLUE,a);
+    math(k+' × '+k+' = '+k*k,1130,150+(k-1)*70,46,k===6?GOLD:INK,prog(t,0.6+(k-1)*0.62,0.3));}
+  var l=prog(t,4.3,0.3),f=prog(t,5,0.5);flip('√36','6',X+3*u,Y+6*u+42,52,l,f);flip('√36','6',X-66+(f>0.5?22:0),Y+3*u,52,l,f);
+  math('7 × 7 = 49',1130,570,46,GREEN,prog(t,6.4,0.3));
+  slam('1, 4, 9, 16, 25, 36, 49… are the perfect squares.',800,735,46,GOLD,prog(t,7,0.35),{max:1400});stamp('rat',prog(t,7.8,0.35),830);
+}
+function squaresB(t){ // 30 tiles can't make a square, but a square with area 30 is still there
+  var X=230,Y=130,u=80,i,m=prog(t,5,0.6),miss=prog(t,3.3,0.3)*(1-m),e=prog(t,2.3,0.3)*(1-m);
+  cx.save();cx.globalAlpha=1-m;
+  for(i=0;i<25;i++)box(X+(i%5)*u,Y+(5-((i/5)|0))*u,u,u,BLUE,prog(t,0.4+i*0.03,0.2));
+  for(i=0;i<5;i++)box(X+5*u,Y+(5-i)*u,u,u,GOLD,prog(t,1.5+i*0.1,0.25));cx.restore();
+  for(i=0;i<6;i++){cx.save();cx.globalAlpha=e;cx.setLineDash([10,9]);cx.lineWidth=4;cx.strokeStyle=miss>0.5?PINK:'#8b8ba6';cx.strokeRect(X+i*u+5,Y+5,u-10,u-10);cx.restore();text(String(i+1),X+i*u+u/2,Y+u/2+3,34,PINK,{f:MONO,a:miss});}
+  var w=1-prog(t,6.8,0.3);math('5 × 5 = 25',1130,170,50,INK,prog(t,1.1,0.3)*w);slam('5 tiles left over',1130,245,44,GOLD,prog(t,2,0.3)*w);
+  math('6 × 6 = 36',1130,340,50,INK,prog(t,3.4,0.3)*w);slam('30 tiles can’t make a square.',1130,425,46,PINK,prog(t,4,0.35)*w);
+  if(m>0){var z=Math.sqrt(30)*u;cx.save();cx.globalAlpha=m;cx.fillStyle=GOLD;cx.fillRect(X,Y+6*u-z,z,z);cx.lineWidth=5;cx.strokeStyle='#fff';cx.strokeRect(X,Y+6*u-z,z,z);text('area 30',X+z/2,Y+6*u-z/2,56,'#14141f');cx.restore();
+    var l=prog(t,5.8,0.3);math('√30',X+z/2,Y+6*u+42,50,GOLD,l);math('√30',X-66,Y+6*u-z/2,50,GOLD,l);}
+  slam('But a square with area 30 does exist.',1130,540,44,GOLD,prog(t,5.3,0.35)*w,{max:800});
+  var g=prog(t,7,0.4);if(g>0){var x0=880,x1=1480,y=330;cx.save();cx.globalAlpha=g;cx.fillStyle=INK;cx.fillRect(x0-40,y-3,x1-x0+80,6);for(i=0;i<=10;i++)cx.fillRect(x0+(x1-x0)*i/10-2,y-(i%10?12:26),4,i%10?24:52);cx.restore();
+    math('5',x0,y+62,54,BLUE,g);math('6',x1,y+62,54,BLUE,g);math('= √25',x0,y+125,40,DIM,g);math('= √36',x1,y+125,40,DIM,g);
+    var d=prog(t,7.6,0.5),px=x0+(x1-x0)*(Math.sqrt(30)-5);if(d>0){cx.save();cx.globalAlpha=d;cx.fillStyle=GOLD;cx.beginPath();cx.arc(px,y-(1-d)*120,17,0,7);cx.fill();cx.restore();math('√30',px,y-62-(1-d)*120,50,GOLD,d);}}
+  if(prog(t,8.6,0.3)>0)math('√30 =',330,722,54,INK,prog(t,8.6,0.3));digitsRun('5.4772255750516611345696978280080213',430,722,54,t-8.8);stamp('irr',prog(t,10.6,0.35),825);
+}
+function squaresC(t){ // an area nobody learns by heart: same question, look for the side
+  var X=230,B=612,g=prog(t,4.3,0.6),z=430*(1+0.118*g),i=prog(t,0.4,0.4),f=prog(t,3,0.5),o=1-prog(t,4,0.3),n=t<4.3?'400':'500';if(i>0){cx.save();cx.globalAlpha=i;cx.fillStyle=t<4.3?BLUE:GOLD;cx.fillRect(X,B-z,z,z);cx.lineWidth=5;cx.strokeStyle='#fff';cx.strokeRect(X,B-z,z,z);text('area '+n,X+z/2,B-z/2,62,'#14141f');cx.restore();}
+  if(t<4.3){flip('√400','20',X+z/2,B+44,50,i*o,f);flip('√400','20',X-84+(f>0.5?30:0),B-z/2,50,i*o,f);}else{math('√500',X+z/2,B+44,50,GOLD,g);math('√500',X-84,B-z/2,50,GOLD,g);}
+  slam('? × ? = 400',1130,170,56,GOLD,prog(t,0.8,0.3)*o,{f:MONO});math('10 × 10 = 100',1080,290,48,INK,prog(t,1.4,0.3)*o);text('too small',1300,290,38,PINK,{al:'left',a:prog(t,1.7,0.3)*o});math('20 × 20 = 400',1080,380,48,GREEN,prog(t,2.6,0.3)*o);
+  slam('? × ? = 500',1130,170,56,GOLD,prog(t,4.7,0.3),{f:MONO});math('22 × 22 = 484',1080,290,48,INK,prog(t,5.4,0.3));text('too small',1300,290,38,PINK,{al:'left',a:prog(t,5.7,0.3)});math('23 × 23 = 529',1080,380,48,INK,prog(t,6.3,0.3));text('too big',1300,380,38,PINK,{al:'left',a:prog(t,6.6,0.3)});
+  slam('√500 is between 22 and 23.',1130,500,46,GOLD,prog(t,7.4,0.35));slam('Big or small, it’s the same question:',800,745,42,INK,prog(t,8.2,0.35),{max:1300});slam('How long is the side of the square?',800,815,54,GOLD,prog(t,8.6,0.35),{max:1300});
+}
+// ── ROOTS OF DECIMALS ── one whole is 100 little squares, and each one is 0.1 by 0.1
+function ro(a,b,x,y,px,k,each,ca,cb){ // a tall fraction under one root, or a root on each part. x = middle
+  if(k<=0)return;var c=px*0.6,n=Math.max(a.length,b.length)*c,w=n+px*0.3+(each?px*0.75:0);cx.save();cx.globalAlpha*=k;
+  [[a,y-px*(each?0.72:0.6),ca||BLUE],[b,y+px*(each?0.76:0.62),cb||RED]].forEach(function(q){if(each)math('√'+q[0],x,q[1],px,q[2],1);else text(q[0],x,q[1],px,q[2],{f:MONO});});cx.fillStyle=INK;cx.fillRect(x-w/2,y-2.5,w,5);if(!each)radical(x-w/2,y-px*1.32,w,px*2.6);cx.restore();}
+function decA(t){ // √1.69: 169 little squares make 13 by 13
+  var X=230,Y=140,u=37,i,j;for(i=0;i<13;i++)for(j=0;j<13;j++){var inn=i<10&&j<10,a=inn?prog(t,0.4+j*0.05,0.25):prog(t,1.8+(i+j)*0.03,0.25);if(a>0){cx.save();cx.globalAlpha=a;cx.fillStyle=inn?BLUE:GOLD;cx.fillRect(X+i*u+1,Y+(12-j)*u+1,u-2,u-2);cx.restore();}}
+  var h=prog(t,1,0.3);if(h>0){cx.save();cx.globalAlpha=h;cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeRect(X,Y+3*u,10*u,10*u);rr(X+5*u-86,Y+8*u-30,172,60,12);cx.fillStyle='#14141f';cx.fill();text('1 whole',X+5*u,Y+8*u+2,38,INK);cx.restore();}
+  slam('1.69 = 169 hundredths',1130,170,50,INK,prog(t,1.9,0.35));math('13 × 13 = 169',1130,250,50,GOLD,prog(t,2.9,0.35));
+  var z=prog(t,3.4,0.3);if(z>0){cx.save();cx.globalAlpha=z;cx.fillStyle=BLUE;cx.fillRect(1010,320,110,110);cx.strokeStyle='#fff';cx.lineWidth=4;cx.strokeRect(1010,320,110,110);cx.restore();math('0.1',1065,462,40,GOLD,z);math('0.1',955,375,40,GOLD,z);slam('one little square',1300,375,36,DIM,z);}
+  var l=prog(t,4.4,0.35);math('1.3',X+6.5*u,Y+13*u+42,54,GREEN,l);math('1.3',X-62,Y+6.5*u,54,GREEN,l);
+  var y=590;ro('169','100',905,y,50,prog(t,5.1,0.3));math('=',1015,y,50,INK,prog(t,5.6,0.3));ro('169','100',1130,y,50,prog(t,5.6,0.3),1);math('=',1245,y,50,INK,prog(t,6.2,0.3));math('13|10',1320,y,54,INK,prog(t,6.2,0.3));math('= 1.3',1460,y,54,GREEN,prog(t,6.8,0.3));
+  stamp('rat',prog(t,7.5,0.35),810);
+}
+function decB(t){ // √0.4 is not 0.2
+  var X=230,Y=130,u=48,i,mv=prog(t,4.7,0.8),g=1-prog(t,4.5,0.3);
+  for(i=0;i<100;i++){var c=i%10,q=(i/10)|0;cx.save();cx.globalAlpha=prog(t,0.3,0.4);cx.strokeStyle='#4a4a78';cx.lineWidth=2;cx.strokeRect(X+c*u+1,Y+q*u+1,u-2,u-2);cx.restore();}
+  for(i=0;i<40;i++){var c0=(i/10)|0,r0=i%10,c1=i<36?i%6:6,r1=i<36?(i/6)|0:i-36,a=prog(t,0.9+i*0.02,0.25);if(a>0){cx.save();cx.globalAlpha=a;cx.fillStyle=mv>0.5&&i>=36?PINK:BLUE;cx.fillRect(X+(c0+(c1-c0)*mv)*u+2,Y+(9-(r0+(r1-r0)*mv))*u+2,u-4,u-4);cx.restore();}}
+  cx.save();cx.globalAlpha=prog(t,0.6,0.3);cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeRect(X,Y,10*u,10*u);cx.restore();text('1 whole',X+5*u,Y-28,36,DIM,{a:prog(t,0.6,0.3)});
+  var k=prog(t,2.2,0.3)*g;if(k>0){cx.save();cx.globalAlpha=k;cx.fillStyle=GOLD;cx.fillRect(X,Y+8*u,2*u,2*u);cx.strokeStyle='#14141f';cx.lineWidth=2;cx.strokeRect(X,Y+8*u,u,u);cx.strokeRect(X+u,Y+9*u,u,u);cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeRect(X,Y+8*u,2*u,2*u);cx.restore();math('0.2',X+u,Y+10*u+38,46,GOLD,k);math('0.2',X-58,Y+9*u,46,GOLD,k);}
+  slam('0.4 = 40 hundredths',1160,170,50,BLUE,prog(t,1.6,0.35));math('0.2 × 0.2 = 0.04',1160,260,50,GOLD,prog(t,3.2,0.35));slam('Only 4 hundredths. Too small!',1160,330,42,PINK,prog(t,3.7,0.35),{max:760});
+  math('0.6 × 0.6 = 0.36',1060,450,46,INK,prog(t,6.6,0.3));text('too small',1310,450,36,PINK,{al:'left',a:prog(t,6.9,0.3)});math('0.7 × 0.7 = 0.49',1060,530,46,INK,prog(t,7.3,0.3));text('too big',1310,530,36,PINK,{al:'left',a:prog(t,7.6,0.3)});
+  if(t>8.2){math('√0.4 =',330,722,54,INK,prog(t,8.2,0.3));digitsRun('0.6324555320336758663997787088865437',450,722,54,t-8.4);}stamp('irr',prog(t,10.2,0.35),825);
+}
+function decC(t){ // √0.0121: see the 121
+  var a=prog(t,0.2,0.3),b=prog(t,1,0.35),h=prog(t,2.2,0.3);if(a>0){cx.save();cx.font='700 110px '+MONO;var c=cx.measureText('0').width;cx.restore();var x0=300;'0.0121'.split('').forEach(function(d,i){text(d,x0+i*c,160,110,h>0&&i>2?GOLD:INK,{f:MONO,a:a});});bracket(x0+1.6*c,235,x0+5.4*c,235,DIM,b);slam('4 decimal places',x0+3.5*c,280,38,DIM,b);}
+  math('= 121|10000',1080,160,72,INK,prog(t,1.6,0.35));math('11 × 11 = 121',1080,310,50,GOLD,prog(t,2.6,0.35));
+  var y=490;ro('121','10000',330,y,56,prog(t,3.3,0.3));math('=',510,y,56,INK,prog(t,3.8,0.3));ro('121','10000',690,y,56,prog(t,3.8,0.3),1);math('=',870,y,56,INK,prog(t,5,0.3));math('11|100',970,y,60,INK,prog(t,5,0.3));math('= 0.11',1180,y,64,GREEN,prog(t,5.6,0.3));
+  math('0.11 × 0.11 = 0.0121',800,655,52,GREEN,prog(t,6.3,0.35));slam('4 decimal places inside the root, 2 in the answer.',800,725,40,DIM,prog(t,7,0.35),{max:1300});stamp('rat',prog(t,7.8,0.35),825);
+}
 var HOWTO={
+  '√1.69':function(){return{n:'√1.69',dur:8.5,stops:[],draw:decA};},
   '√5':function(){return howSquare(5,'2.23606797749978969640917366873127623');},'√7':function(){return howSquare(7,'2.64575131106459059050161575363926042');},'√11':function(){return howSquare(11,'3.31662479035539984911493273667068668');},
   '√49':function(){return howPerfect(49);},
   '1/3':function(){return howDivide(1,3,3,'0.3',1,{long:'0.333…'});},'1/7':function(){return howDivide(1,7,6,'0.142857',6,{px:46,y:75,say:'The 1 came back, so all 6 digits start over.'});},'5/11':function(){return howDivide(5,11,4,'0.45',2,{px:52,long:'0.4545…'});},
@@ -327,7 +390,7 @@ function math(s,x,y,px,col,k,o){
   if(k<=0)return;o=o||{};cx.save();cx.globalAlpha*=clamp(k*2);cx.font='700 '+px+'px '+MONO;var c=cx.measureText('0').width,gap=c*0.55;
   var W=s.split(' ').map(function(w){var m=w.match(/^(\(?)([^|^()]+)\|([^|^()]+)(\)?)(?:\^(.+))?$/),q;
     if(m){q=Math.max(m[2].length,m[3].length)*c;return{f:m,b:q+c*0.2,w:q+c*0.2+(m[1]?1.3*c:0)+(m[5]?m[5].length*c*0.6:0)};}
-    if(m=w.match(/^(\d*)√(\d+)$/))return{r:m,w:(m[1].length+m[2].length+0.75)*c};
+    if(m=w.match(/^(\d*)√([\d.]+)$/))return{r:m,w:(m[1].length+m[2].length+0.75)*c};
     if(m=w.match(/^(.+)\^(.+)$/))return{p:m,w:m[1].length*c+m[2].length*c*0.62};
     return{t:w,w:w.length*c};});
   var tw=W.reduce(function(a,w){return a+w.w;},0)+gap*(W.length-1),X=o.al==='left'?x:x-tw/2,z=o.al==='left'?1:1+(1-ease(k))*0.3;
@@ -431,10 +494,22 @@ var L={
     {n:'7/40',sm:1,ask:'Your turn. What will the decimal for 7/40 do?',opts:['Stop (terminate)','Repeat'],right:0,brief:1,why:{1:'Every factor of 40 is a 2 or a 5, so it stops.'},plain:'<span class="nl-ch">40 = <b>2</b>×<b>2</b>×<b>2</b>×<b class="f">5</b></span>',say:'Two more 5s make 1000. 7/40 = 175/1000 = 0.175'},
     {n:'4/15',sm:1,ask:'One more. What will the decimal for 4/15 do?',opts:['Stop (terminate)','Repeat'],right:1,brief:1,why:{0:'The 5 is fine, but the 3 can’t make a 10.'},plain:'<span class="nl-ch">15 = <b class="o">3</b>×<b class="f">5</b></span>',say:'The 3 can’t make 10, 100 or 1000. 4/15 = 0.2666…'}],
     rule:['Split the bottom into factors.<br>Only <code>2</code>s and <code>5</code>s? They pair into 10s, so the decimal stops (terminates).','Simplify first! ^3/6^ = ^1/2^, so its decimal stops.']},
+  squares:{title:'Square roots',steps:[
+    {n:'√36',ask:'A square has area 36. How long is its side?',opts:['18','6','9'],right:1,why:{0:'That’s half. 18 × 18 is way more than 36.',2:'That’s 36 ÷ 4. But 9 × 9 = 81.'},stops:[{t:5.8,q:'Which area is the next perfect square?',o:['42','49','72'],r:1,w:['42 = 6 × 7. That’s a rectangle.','','That’s 36 + 36. What is 7 × 7?']}],draw:squaresA,dur:8.8},
+    {n:'√30',sm:1,ask:'You have 30 tiles. Can they make a square?',opts:['Yes, 5 by 6','Yes, 15 by 15','No'],right:2,brief:1,why:{0:'5 by 6 is a rectangle, not a square.',1:'15 × 15 = 225 tiles.'},stops:[{t:3,q:'How many more tiles would fill a 6 by 6 square?',o:['5','6','11'],r:1,w:['Don’t miss the corner.','','That’s from 25. You already have 30.']},{t:6.5,q:'How long is its side?',o:['7.5','Exactly 5.5','Between 5 and 6'],r:2,w:['That’s 30 ÷ 4. But 7.5 × 7.5 = 56.25.','So close! 5.5 × 5.5 = 30.25.','']}],draw:squaresB,dur:11.6},
+    {n:'√400',sm:1,ask:'Nobody knows this one by heart. What are you looking for?',opts:['Half of 400','A number times itself that makes 400','400 ÷ 4'],right:1,brief:1,why:{0:'Half of 400 is 200, but 200 × 200 = 40000.',2:'400 ÷ 4 = 100, but 100 × 100 = 10000.'},stops:[{t:2.2,q:'10 is too small. What would you try next?',o:['5','20','200'],r:1,w:['That’s even smaller.','','200 × 200 = 40000. Way too big.']},{t:7.1,q:'So how long is the side now?',o:['250','Exactly 22.5','Between 22 and 23'],r:2,w:['That’s half. A root is not a half.','22.5 × 22.5 = 506.25. Close, but no.','']}],draw:squaresC,dur:9.8},
+    {n:'√70',sm:1,ask:'Your turn. Where does √70 live?',opts:['At 35','Between 7 and 8','Between 8 and 9'],right:2,brief:1,why:{0:'35 is half of 70. A root is not a half.',1:'7 × 7 = 49 and 8 × 8 = 64. Both are too small.'},plain:'<code>8 × 8 = 64</code> and <code>9 × 9 = 81</code>',say:'70 is not a perfect square, so √70 is irrational.'}],
+    rule:['√ asks one question: how long is the side<br>of the square with this area?','Whole number inside? A perfect square gives a whole number. All the others are irrational.']},
   rootfrac:{title:'Roots of fractions',steps:[
     {n:'√(4/9)',ask:'What number times itself makes 4/9?',opts:['2/3','2/9','It’s irrational'],right:0,why:{1:'2/9 × 2/9 = 4/81, not 4/9.',2:'It looks irrational, but 2/3 × 2/3 is exactly 4/9.'},stops:[{side:1,t:4.8,q:'How many thirds long is one side?',o:['2','3','4'],r:0,w:['','The whole side is 3 thirds. Look at the red.','4 is how many pieces there are.']},{side:1,t:6.9,q:'So what is √4 over √9?',o:['4/9','2/3','2/9'],r:1,w:['Take the root of each: √4 = 2 and √9 = 3.','','Both parts get a root: √9 = 3.']}],draw:rootFrac1,dur:9.3},
     {n:'√(2/9)',ask:'Now the top is 2. What is it?',opts:['1/9','1/3','It’s irrational'],right:2,why:{0:'1/9 × 1/9 = 1/81, not 2/9.',1:'1/3 × 1/3 = 1/9, not 2/9.'},stops:[{side:1,t:4.6,q:'This red square’s area is…',o:['1/9','2/9','4/9'],r:1,w:['It’s made of 2 pieces.','','It’s made of 2 pieces, cut up.']},{side:1,t:7.5,q:'Where does its side stop?',o:['At 1/3','Between them','At 2/3'],r:1,w:['Look at the gold arrow. It’s past 1/3.','','Look at the gold arrow. It’s not that far.']}],draw:rootFrac2,dur:12.3}],
     rule:['~4/9~ = ^2/3^ because 4 and 9 are BOTH perfect squares.','Simplify first! ~2/8~ = ~1/4~ = ^1/2^']},
+  decroot:{title:'Roots of decimals',steps:[
+    {n:'√1.69',ask:'What number times itself makes 1.69?',opts:['1.3','0.13','0.845'],right:0,why:{1:'0.13 × 0.13 = 0.0169',2:'That’s half of 1.69.'},stops:[{t:4.1,q:'Each little side is 0.1. How long is the whole side?',o:['13','1.3','0.13'],r:1,w:['There are 13 little sides, but each one is only 0.1.','','Each little side is a tenth, not a hundredth.']}],draw:decA,dur:8.5},
+    {n:'√0.4',ask:'√4 = 2. So what is √0.4?',opts:['0.2','0.02','It’s irrational'],right:2,why:{0:'0.2 × 0.2 = 0.04, not 0.4.',1:'0.02 × 0.02 = 0.0004, not 0.4.'},stops:[{t:2.9,q:'How many little squares are in 0.2 × 0.2?',o:['2','4','40'],r:1,w:['It’s 2 wide and 2 tall.','','That’s how many we need.']},{t:6.2,q:'Can 40 little squares make one big square?',o:['Yes','No'],r:1,w:['6 × 6 = 36 and 7 × 7 = 49. Nothing lands on 40.','']}],draw:decB,dur:11.2},
+    {n:'√0.0121',ask:'Look for a perfect square. What is the root?',opts:['1.1','0.011','0.11'],right:2,why:{0:'1.1 × 1.1 = 1.21',1:'0.011 × 0.011 = 0.000121'},stops:[{t:4.4,q:'What is √10000?',o:['100','1000','5000'],r:0,w:['','1000 × 1000 is a million.','That’s half. A root is not a half.']}],draw:decC,dur:8.8},
+    {n:'√3.6',sm:1,ask:'Your turn. What kind of number is √3.6?',opts:['Rational: it’s 0.6','Rational: it’s 1.8','Irrational'],right:2,brief:1,why:{0:'0.6 × 0.6 = 0.36, not 3.6.',1:'That’s half. 1.8 × 1.8 = 3.24.'},plain:'3.6 = ^360/100^',say:'360 is not a perfect square, so √3.6 is irrational.'}],
+    rule:['Write it over 100 or 10000.<br>Is the top a perfect square?','√1.69 = ~169/100~ is rational. √0.4 = ~40/100~ is not.']},
   cuberoot:{title:'Cube roots',steps:[
     {n:'∛27',ask:'This is a cube root. What is it?',opts:['9','3','It’s irrational'],right:1,why:{0:'9 is 27 ÷ 3. But 9 × 9 × 9 = 729.',2:'27 is not a perfect square, but it is a perfect cube.'},stops:[{t:4.7,q:'How many small cubes long is the edge?',o:['3','9','27'],r:0,w:['','9 is one whole layer.','27 is all of them.']}],draw:cube1,dur:8.5},
     {n:'∛9',ask:'<code>√9 = 3</code>. So what is <code>∛9</code>?',opts:['3','4.5','It’s irrational'],right:2,why:{0:'3 × 3 = 9, but 3 × 3 × 3 = 27.',1:'4.5 is half of 9. 4.5 × 4.5 × 4.5 is more than 91.'},stops:[{side:1,t:3.9,q:'How many cubes does the next big cube need?',o:['12','16','27'],r:2,w:['It’s 3 long, 3 wide and 3 tall.','That’s 4 × 4. A cube is 3 × 3 × 3.','']}],draw:cube2,dur:9.2}],
@@ -520,7 +595,7 @@ function pick(i){
   play();
 }
 function plain(){ // a quick answer without a movie
-  var q=S.L.steps[S.i];S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+V(q.n)+'</div><div class="nl-r">'+q.plain+'</div><div class="nl-r b">'+M(q.say)+'</div><div class="nl-q" style="font-size:min(4.6vh,3vw)">'+line()+'</div><div class="nl-o"><button type="button" class="nx">Next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
+  var q=S.L.steps[S.i];S.root.innerHTML='<div class="nl-in"><div class="nl-n">'+V(q.n)+'</div><div class="nl-r">'+V(q.plain)+'</div><div class="nl-r b">'+M(q.say)+'</div><div class="nl-q" style="font-size:min(4.6vh,3vw)">'+line()+'</div><div class="nl-o"><button type="button" class="nx">Next ▶</button></div></div>';S.root.querySelector('.nx').onclick=next;}
 function strange(){ // the pictures belong to the castle: PoisonIntro (js/castle.js)
   var me=S,q=S.L.steps[S.i];
   S.root.style.display='none';

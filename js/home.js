@@ -34,7 +34,7 @@ window.HomeGate={
   roundDone:function(n,won){
     var over=false;try{over=window.__rounds.R.hearts<=0;}catch(e){}
     st.owe=PAIR;if(!over||won)st.done[n]=1;
-    if(over&&!st.fix){var k=Object.keys(st.miss).filter(function(k){return st.miss[k]>0;}).sort(function(a,b){return st.miss[b]-st.miss[a];})[0]||['perfect','loop','grow'].concat(levels()>2?['stops']:[])[Math.floor(Math.random()*(levels()>2?4:3))];if(!room())st.fix=k;}
+    if(over&&!st.fix){var k=Object.keys(st.miss).filter(function(k){return st.miss[k]>0;}).sort(function(a,b){return st.miss[b]-st.miss[a];})[0]||(function(a){return a[Math.floor(Math.random()*a.length)];})(['loop','grow'].concat(levels()>2?['stops']:[],levels()>6?['perfect']:[]));if(!room())st.fix=k;}
     if(levels()%3===0)Object.keys(st.miss).forEach(function(k){if(st.miss[k]>0)st.miss[k]--;});save(); // old misses fade
   },
   due:function(){return!free&&(!!st.fix||toWake()>0);},
@@ -48,7 +48,7 @@ var boost=0; // the things to do first glow brighter for a moment when someone t
 
 // ── 2. QUICK FIXES ── q: question, o: [choice, reason], the right choice first
 var FIX={
-  perfect:{t:'Square roots',qs:[
+  perfect:{t:'Square roots',les:'squares',qs:[
     {q:'Which root is rational?',o:[['√36','6 × 6 = 36.'],['√35','5 × 5 = 25 and 6 × 6 = 36. Nothing lands on 35.'],['√18','18 is 2 × 9, but no fraction times itself makes 18.']]},
     {q:'√20 is…',o:[['between 4 and 5','4 × 4 = 16 and 5 × 5 = 25.'],['10','10 is half of 20. But 10 × 10 = 100.'],['4.5','4.5 × 4.5 = 20.25. Close, but no.']]},
     {q:'Why is √81 rational?',o:[['9 × 9 = 81','A whole number times itself makes 81.'],['81 is odd','15 is odd too, and √15 is irrational.'],['All roots are rational','√2 is a root, and it’s irrational.']]},
@@ -62,7 +62,7 @@ var FIX={
     {q:'What does the decimal for 3/12 do?',o:[['Stops','Simplify first! 3/12 = 1/4 = 0.25.'],['Repeats','12 has a 3 in it, but it cancels: 3/12 = 1/4.'],['Never settles','A fraction always stops or repeats.']]}]},
   loop:{t:'Repeating decimals',qs:[
     {q:'0.272727… is…',o:[['rational','It loops, so it’s a fraction: 3/11.'],['irrational','Never ending is fine. It loops, so it’s a fraction: 3/11.'],['a whole number','It’s between 0 and 1.']]},
-    {q:'Which one is irrational?',o:[['√5','2 × 2 = 4 and 3 × 3 = 9. Its digits never loop.'],['0.555…','It loops: 5/9.'],['5/9','It’s already a fraction.']]},
+    {q:'Which one is irrational?',o:[['π','3.14159265… Its digits never loop.'],['0.555…','It loops: 5/9.'],['5/9','It’s already a fraction.']]},
     {q:'Is 5/7 = 0.714285714285… rational?',o:[['Yes, it’s a fraction','5/7 is a ratio of whole numbers.'],['No, it’s too long','Long is fine. Look: 714285 loops.'],['No, it never ends','1/3 never ends either, and it’s a fraction.']]},
     {q:'Which one is 1/3?',o:[['0.333…','The 3s go on forever.'],['0.3','0.3 = 3/10, a little less than 1/3.'],['0.33','0.33 = 33/100. Still a little less.']]},
     {q:'Every repeating decimal is…',o:[['a fraction','So every one is rational.'],['irrational','Repeating means there’s a fraction behind it.'],['a whole number','1/3 = 0.333… is not whole.']]}]},
@@ -76,6 +76,11 @@ var FIX={
     {q:'√(9/16) = ?',o:[['3/4','3 × 3 = 9 and 4 × 4 = 16.'],['4.5/8','That’s half of 9 and half of 16. A root is not a half.'],['irrational','9 and 16 are both perfect squares.']]},
     {q:'√(5/9) is…',o:[['irrational','9 is a perfect square, but 5 is not.'],['5/3','5/3 × 5/3 = 25/9, not 5/9.'],['5/18','That’s half. 5/18 × 5/18 is not 5/9.']]},
     {q:'√(2/18) = ?',o:[['1/3','Simplify first! 2/18 = 1/9, and 1/3 × 1/3 = 1/9.'],['irrational','Simplify first! 2/18 = 1/9.'],['1/9','2/18 = 1/9. Now take its root.']]}]},
+  decroot:{t:'Roots of decimals',les:'decroot',qs:[
+    {q:'√0.16 = ?',o:[['0.4','0.4 × 0.4 = 0.16.'],['0.04','0.04 × 0.04 = 0.0016.'],['0.08','That’s half. A root is not a half.']]},
+    {q:'√0.9 is…',o:[['irrational','0.9 = 90/100, and 90 is not a perfect square.'],['0.3','0.3 × 0.3 = 0.09, not 0.9.'],['0.45','That’s half. A root is not a half.']]},
+    {q:'√1.21 = ?',o:[['1.1','1.1 × 1.1 = 1.21.'],['0.11','0.11 × 0.11 = 0.0121.'],['irrational','1.21 = 121/100. Both are perfect squares.']]},
+    {q:'Which one is rational?',o:[['√0.25','0.5 × 0.5 = 0.25.'],['√2.5','2.5 = 250/100, and 250 is not a perfect square.'],['√0.025','0.025 = 250/10000, and 250 is not a perfect square.']]}]},
   cuberoot:{t:'Cube roots',les:'cuberoot',qs:[
     {q:'∛64 = ?',o:[['4','4 × 4 × 4 = 64.'],['8','8 × 8 = 64, but 8 × 8 × 8 = 512.'],['32','32 is half of 64.']]},
     {q:'Which one is irrational?',o:[['∛25','2 × 2 × 2 = 8 and 3 × 3 × 3 = 27. Nothing lands on 25.'],['∛125','5 × 5 × 5 = 125.'],['∛8','2 × 2 × 2 = 8.']]},
@@ -97,6 +102,7 @@ function kindOf(m){ // which quick fix fits this miss
   if(a==='neither'||m.picked==='neither')return'neither';
   if(/∛/.test(d))return'cuberoot';
   if(/√\(?-?[\d.]+\//.test(d))return'rootfrac';
+  if(/√\d*\.\d/.test(d))return'decroot';
   if(/√/.test(d))return'perfect';
   k=d.match(/^-?(\d+)\/(\d+)$/);
   if(k){var q=k[2]/gcd(+k[1],+k[2]);if(q===1)return'whole';while(q%2===0)q/=2;while(q%5===0)q/=5;return m.picked&&m.picked.slice(0,3)==='irr'&&q!==1?'loop':'stops';}
@@ -161,7 +167,7 @@ function openFix(k,done){
 }
 function goFix(){var k=st.fix;if(!k)return;openFix(k,function(){st.fix=null;st.miss[k]=0;save();st.owe=Math.max(0,st.owe);if(window.NumberGallery)window.NumberGallery.refresh();cheer();});}
 window.HomeGate.openFix=goFix;
-var WHEN={twofive:2,rootfrac:4,cuberoot:6,neither:14,negpow:18,rootmult:20,rootadd:22}; // the level to finish first
+var WHEN={twofive:2,squares:6,rootfrac:8,decroot:8,cuberoot:10,neither:14,negpow:18,rootmult:20,rootadd:22}; // the level to finish first
 function shelf(){ // the open book: every lesson is a chapter
   if(window.HomeGate.fix)return goFix();
   var NL=window.NumberLesson,ls=NL.list(),half=Math.ceil(ls.length/2),many=ls.length>4;
