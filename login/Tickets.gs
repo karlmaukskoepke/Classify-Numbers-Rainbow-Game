@@ -15,7 +15,7 @@ var SITE = 'feed-or-fire';
 var GAME_URL = 'https://karlmaukskoepke.github.io/Classify-Numbers-Rainbow-Game/?rd5=1&gallery=1&login=1';
 var GAME_NAME = 'Feed or Fire';
 var MAIL = '@tickets.example.com';
-var HEAD = ['Name', 'Period', 'Code name', 'Secret code', 'Id (leave alone)', 'Last played'];
+var HEAD = ['Name', 'Period', 'Code name', 'Secret code', 'Id (leave alone)', 'Last played', 'Student ID'];
 var MISS_HEAD = ['Time', 'Name', 'Period', 'Code name', 'Level', 'Number', 'It is', 'They said', 'Bundle'];
 var ANIMALS = ['OTTER', 'FALCON', 'KOALA', 'BADGER', 'HERON', 'LYNX', 'PANDA', 'RAVEN', 'TIGER', 'WALRUS', 'GECKO', 'MOOSE', 'PUFFIN', 'BISON', 'COBRA', 'DINGO', 'FERRET', 'IGUANA', 'JAGUAR', 'LEMUR', 'MARLIN', 'NARWHAL', 'OSPREY', 'PARROT', 'QUAIL', 'SALMON', 'TOUCAN', 'URCHIN', 'WOMBAT', 'ZEBRA', 'CRANE', 'EAGLE', 'FINCH', 'HARE', 'IBIS', 'KIWI', 'LLAMA', 'MANTIS', 'NEWT', 'ORCA'];
 var LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no 0 O 1 I L
@@ -23,6 +23,7 @@ var SAY = { whole: 'whole number', 'frac-term': 'decimal that stops', 'frac-rep'
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Tickets')
+    .addItem('Bring in students from my mother file', 'importStudents')
     .addItem('Make tickets for new students', 'makeTickets')
     .addItem('Print tickets', 'printTickets')
     .addItem('New secret code for the selected student', 'newCode')
@@ -33,6 +34,42 @@ function onOpen() {
     .addItem('Delete the selected student’s online data', 'deleteOnline')
     .addToUi();
   roster_();
+}
+
+// ---------- Students from the mother file ----------
+
+// Reads First, Last, Period and StudentID from the "Roster Import" tab, and only reads: it never changes the mother file.
+// Run it again any time. New students are added, and a changed period or name is updated. Nobody is removed. Nothing goes online.
+function importStudents() {
+  var props = PropertiesService.getScriptProperties(), url = props.getProperty('MOTHER_FILE');
+  if (!url) {
+    var ui = SpreadsheetApp.getUi(), a = ui.prompt('Your mother file', 'Paste its web address. You only do this once.', ui.ButtonSet.OK_CANCEL);
+    url = a.getResponseText().trim();
+    if (a.getSelectedButton() !== ui.Button.OK || !url) return;
+  }
+  var tab = SpreadsheetApp.openByUrl(url).getSheetByName('Roster Import');
+  if (!tab) throw new Error('That file has no tab called Roster Import.');
+  props.setProperty('MOTHER_FILE', url);
+  var rows = tab.getDataRange().getValues(), clean = function (v) { return String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim(); };
+  var head = rows[0].map(function (h) { return clean(h).toLowerCase(); }), at = ['first', 'last', 'period', 'studentid'].map(function (n) {
+    var i = head.indexOf(n); if (i < 0) throw new Error('I could not find a "' + n + '" column in Roster Import.'); return i;
+  });
+  var sh = roster_(), here = body_(sh, HEAD.length), byId = {}, byName = {}, seen = {}, add = [], changed = 0;
+  here.forEach(function (r, i) { if (clean(r[6])) byId[clean(r[6])] = i; else if (clean(r[0])) byName[clean(r[0]).toLowerCase() + '|' + clean(r[1])] = i; });
+  rows.slice(1).forEach(function (r) {
+    var name = clean(clean(r[at[0]]) + ' ' + clean(r[at[1]])), period = clean(r[at[2]]), id = clean(r[at[3]]);
+    if (!name || !period || !id || seen[id]) return;
+    seen[id] = true;
+    var i = byId[id]; if (i === undefined) i = byName[name.toLowerCase() + '|' + period];   // typed in by hand before
+    if (i === undefined) { add.push([name, period, '', '', '', '', id]); return; }
+    var old = here[i]; if (clean(old[0]) === name && clean(old[1]) === period && clean(old[6]) === id) return;
+    sh.getRange(i + 2, 1, 1, 2).setValues([[name, period]]); sh.getRange(i + 2, 7).setValue(id); changed++;
+  });
+  add.sort(function (a, b) { return a[1].localeCompare(b[1], undefined, { numeric: true }) || a[0].localeCompare(b[0]); });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, HEAD.length).setValues(add);
+  var gone = here.filter(function (r) { return clean(r[6]) && !seen[clean(r[6])]; }).length;
+  tell_(add.length + ' added, ' + changed + ' updated.' + (gone ? ' ' + gone + ' here are no longer in the mother file; I left them alone.' : ''));
+  return { added: add.length, changed: changed, gone: gone };
 }
 
 // ---------- Tickets ----------
@@ -240,7 +277,11 @@ function tab_(ss, name, head) {
   if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]); sh.setFrozenRows(1); }
   return sh;
 }
-function roster_() { return tab_(SpreadsheetApp.getActiveSpreadsheet(), 'Roster', HEAD); }
+function roster_() {
+  var sh = tab_(SpreadsheetApp.getActiveSpreadsheet(), 'Roster', HEAD), last = sh.getRange(1, HEAD.length);
+  if (last.getValue() === '') last.setValue(HEAD[HEAD.length - 1]);   // a sheet made before the Student ID column
+  return sh;
+}
 function body_(sh, cols) { var n = sh.getLastRow() - 1; return n < 1 ? [] : sh.getRange(2, 1, n, cols).getValues(); }
 function obj_(v) { return v && typeof v === 'object' ? v : {}; }
 function safe_(v) { var s = String(v === undefined || v === null ? '' : v).slice(0, 60); return /^[=+@]/.test(s) ? "'" + s : s; }   // never let a saved answer become a formula

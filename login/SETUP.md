@@ -23,6 +23,7 @@ They go in the `FB` line at the top of `js/login.js`.
 
 ## Good to know
 - **Lost ticket:** the code is in the Roster tab. To replace it, click the student's row, then **New secret code for the selected student**.
+- **Real students:** **Bring in students from my mother file** copies names, periods and IDs into the Roster tab. It never changes the mother file, and nothing goes online until you make tickets.
 - **A student leaves, or a family asks:** **Delete the selected student's online data**.
 - Only code names, secret codes, periods and game data are online. Names stay in the sheet.
 - A student could fake their own progress from the browser. They can't see or change anyone else's.
