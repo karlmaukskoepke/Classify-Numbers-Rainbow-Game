@@ -10,7 +10,7 @@
    To use it on another site: load this file with its own SITE and KEYS (the localStorage names that hold a student's progress). */
 (function(){
 'use strict';
-var FB={key:'',project:''};            // ← from Firebase: Project settings > Your apps (both are meant to be public). Empty = login is off.
+var FB={key:'AIzaSyAUPrcQCrVnJOQKH8vXG6qL3ULlCGEB6rc',project:'math-tickets'};            // ← from Firebase: Project settings > Your apps (both are meant to be public). Empty = login is off.
 var SITE='feed-or-fire';
 var KEYS=['rd5-tiers','gallery-awake','lessons-seen','home-gate','dragon-pals','rd5-pictures'];
 var NEWEST=['owe','miss','fix','pick']; // when two computers disagree, the newer one wins on these. Everything else only ever grows.
